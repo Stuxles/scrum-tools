@@ -211,7 +211,9 @@ screen, neither of them a bug.
   `public/themes.css` does: Montserrat, dark grey #333840 for bars and
   buttons, coral #EA515C only as an accent (a full stop after titles, the
   tab underline, the picked card), pill buttons, flat 15px cards with a
-  shadow only on floating elements. No logo, on purpose. On reveal, lines
+  shadow only on floating elements. The wordmark (`public/img`, rebuilt
+  from the live xcore.nl files) replaces the spade on the start screen and
+  the card emoji in the headers. On reveal, lines
   run from every card into the average, like an integration flow. A saved
   `coral` maps to `xcore` (`LEGACY_THEMES` in `theme.js` and the head
   bootstraps). Classic is now dark and light only.

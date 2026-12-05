@@ -918,13 +918,32 @@
 [data-theme="xcore"] .create-mode-option input { accent-color: #333840; }
 [data-theme="xcore"] ::selection { background: rgba(234,81,92,0.25); color: inherit; }
 
+/* The xCore wordmark (public/img, rebuilt from the live xcore.nl files)
+   stands in for the spade box on the start screen and for the card emoji
+   in the dark header bars. The emoji stays in the markup for the other
+   themes; here it is hidden behind the logo. */
 [data-theme="xcore"] .hero-logo {
-  background: #333840;
-  color: #ffffff;
-  border-radius: 15px;
+  width: 180px;
+  height: 36px;
+  background: url("img/logo-xcore.svg") center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+  border-radius: 0;
   box-shadow: none;
   animation: none;
+  margin-bottom: 8px;
 }
+[data-theme="xcore"] .header-brand-icon {
+  display: inline-block;
+  width: 82px;
+  height: 16px;
+  background: url("img/logo-xcore-white.svg") center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+  vertical-align: middle;
+}
+/* The presenter header is light, so it takes the dark wordmark. */
+[data-theme="xcore"] .presenter-headline .header-brand-icon { width: 113px; height: 22px; background-image: url("img/logo-xcore.svg"); margin-right: 6px; }
 
 /* Cards: white, 15px, no shadow. The picked card turns dark grey with a
    coral bar under the number. */
