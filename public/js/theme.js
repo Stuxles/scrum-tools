@@ -1,9 +1,13 @@
 /**
  * Theme picker.
  *
- * Themes come in groups. Dark, light and coral are one look — the original
- * glass design — in three accents, so they form one group ("Classic") and
- * the pickers show them that way. The character themes are a group of one.
+ * Themes come in groups. Dark and light are one look — the original glass
+ * design — in two variants, so they form one group ("Classic") and the
+ * pickers show them that way. The other themes are a group of one.
+ *
+ * There used to be a coral variant of Classic: the xCore colours on the
+ * glass design. The xCore theme replaces it, so a stored 'coral' reads as
+ * 'xcore' (LEGACY_THEMES below and in each page-head bootstrap).
  * What is stored and what lands on <html data-theme> is still the single
  * theme name, so existing stored choices keep working.
  *
@@ -28,7 +32,8 @@ import { t } from './utils/i18n.js';
     and what the inline bootstrap in each page head applies when nothing is
     stored. Changing the order changes the default — keep them in step. */
 export const GROUPS = [
-  ['coral', 'dark', 'light'],
+  ['xcore'],
+  ['dark', 'light'],
   ['table'],
   ['paper'],
   ['blueprint'],
@@ -38,10 +43,13 @@ export const RANDOM = 'random';
 
 /** What Random can land on: one theme per group. Random picks a look, not an
     accent, so the classic group always comes up as dark. */
-export const RANDOM_POOL = ['dark', 'table', 'paper', 'blueprint'];
+export const RANDOM_POOL = ['xcore', 'dark', 'table', 'paper', 'blueprint'];
+
+/** Themes that were removed, and what a stored choice of one reads as. */
+export const LEGACY_THEMES = { coral: 'xcore' };
 
 const THEMES = {
-  coral: { icon: '🪸', label: 'theme-coral', sub: 'theme-mode-coral' },
+  xcore: { icon: '🔗', label: 'theme-xcore', sub: 'theme-mode-xcore' },
   dark:  { icon: '🌙', label: 'theme-dark',  sub: 'theme-mode-dark'  },
   light: { icon: '☀️', label: 'theme-light', sub: 'theme-mode-light' },
   // These live in themes.css rather than style.css.
@@ -51,7 +59,7 @@ const THEMES = {
   [RANDOM]:  { icon: '🎲', label: 'theme-random',    sub: 'theme-mode-random'    },
 };
 /** Display name of a group of more than one theme, by its first theme. */
-const GROUP_LABEL = { coral: 'theme-classic' };
+const GROUP_LABEL = { dark: 'theme-classic' };
 
 const CHOICE_KEY = 'scrumpoker_theme';
 const LEGACY_CHOICE_KEY = 'stuxpoker_theme';
@@ -60,6 +68,7 @@ const ROLL_KEY = 'scrumpoker_random_theme';
 /** The stored theme is user-writable, so anything unknown reads as the first.
     Tested against ORDER, not THEMES: `THEMES['constructor']` is truthy. */
 export function normalizeTheme(mode) {
+  if (Object.hasOwn(LEGACY_THEMES, mode)) mode = LEGACY_THEMES[mode];
   return ORDER.includes(mode) ? mode : ORDER[0];
 }
 

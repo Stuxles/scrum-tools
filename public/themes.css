@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════
-   Character themes: card table, paper, blueprint
+   Character themes: xCore, card table, paper, blueprint
 
-   Loaded after style.css on every page. The original dark, light and
-   coral themes live in style.css and are not touched by anything here:
+   Loaded after style.css on every page. The original dark and light
+   themes live in style.css and are not touched by anything here:
    every rule below is scoped to one of their data-theme values.
 
    style.css only knows how to move hue — it hard-codes Inter, frosted
@@ -14,23 +14,23 @@
 
    The fonts come from Google Fonts like Inter does. A browser only
    downloads a font file once a rendered glyph needs it, so someone on
-   the coral default pays for this stylesheet's @import and nothing more.
+   dark or light pays for this stylesheet's @import and nothing more.
 ═══════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Caveat:wght@600;700&family=Architects+Daughter&family=Barlow:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Caveat:wght@600;700&family=Architects+Daughter&family=Barlow:wght@400;500;600;700&display=swap');
 
 /* ════════════════════════════════════════════════════════════════
    THEME LAYER — shared by the themes below
 ════════════════════════════════════════════════════════════════ */
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) body {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) body {
   font-family: var(--font-ui);
 }
 
 /* Flat backgrounds: no orbs, no frosted glass. Dropping backdrop-filter
    also takes the per-frame blur cost off the presenter TV. */
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .bg-orb { display: none; }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .bg-gradient { background: var(--t-backdrop); }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.glass, .toast, .modal-overlay, .room-header, .mobile-sm-bar) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .bg-orb { display: none; }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .bg-gradient { background: var(--t-backdrop); }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.glass, .toast, .modal-overlay, .room-header, .mobile-sm-bar) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -39,138 +39,138 @@
 /* In style.css the panel's backdrop-filter is what lifts it over the fixed
    .bg-gradient (z-index 0) on the index page. Without the filter it needs
    its own stacking context, or the felt paints over the whole form. */
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .index-card { position: relative; z-index: 1; }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .glass {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .index-card { position: relative; z-index: 1; }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .glass {
   background: var(--t-panel);
   border: var(--t-edge-w) solid var(--glass-border);
   box-shadow: var(--t-panel-shadow);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-header {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-header {
   background: var(--t-bar);
   border-bottom: var(--t-edge-w) solid var(--glass-border);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participants-panel {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participants-panel {
   background: var(--t-side);
   border-right: var(--t-edge-w) solid var(--glass-border);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .sm-panel {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .sm-panel {
   background: var(--t-side);
   border-left: var(--t-edge-w) solid var(--glass-border);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .mobile-sm-bar:not(.hidden) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .mobile-sm-bar:not(.hidden) {
   background: var(--t-bar);
   border-top: var(--t-edge-w) solid var(--glass-border);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .modal-overlay,
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .presenter-closed {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .modal-overlay,
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .presenter-closed {
   background: var(--t-overlay);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .modal-box {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .modal-box {
   background: var(--bg-raised);
   border: var(--t-edge-w) solid var(--glass-border);
   box-shadow: var(--t-panel-shadow);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-bar   { background: var(--bg-surface); }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-panel { background: var(--bg-raised); }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-btn.active::after { background: var(--t-fill); }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .results-stats,
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-status-bar:not(.voted-state),
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .qr-section {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-bar   { background: var(--bg-surface); }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-panel { background: var(--bg-raised); }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-btn.active::after { background: var(--t-fill); }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .results-stats,
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-status-bar:not(.voted-state),
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .qr-section {
   background: var(--t-field);
   border: var(--t-edge-w) solid var(--glass-border);
 }
 
 /* Fields */
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.input, .story-title-input) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.input, .story-title-input) {
   background: var(--t-field);
   border-color: var(--t-field-edge);
   color: var(--text-100);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .input:focus {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .input:focus {
   border-color: var(--purple-500);
   box-shadow: 0 0 0 3px var(--accent-glow2);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) select.input option {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) select.input option {
   background: var(--bg-raised);
   color: var(--text-100);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.option-row, .create-mode-option) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.option-row, .create-mode-option) {
   background: var(--t-field);
 }
 
 /* Buttons: one flat fill, no gradient, no glow pulse */
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.btn-primary, .reveal-btn) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.btn-primary, .reveal-btn) {
   background: var(--t-fill);
   color: var(--t-on-fill);
   box-shadow: var(--t-btn-shadow);
   animation: none;
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.btn-primary, .reveal-btn):hover:not(:disabled) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.btn-primary, .reveal-btn):hover:not(:disabled) {
   background: var(--t-fill-hover);
   box-shadow: var(--t-btn-shadow-hover);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .btn-secondary {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .btn-secondary {
   background: var(--t-field);
   border: var(--t-edge-w) solid var(--glass-border);
   color: var(--text-300);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .btn-secondary:hover:not(:disabled) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .btn-secondary:hover:not(:disabled) {
   background: var(--glass-hover);
   color: var(--text-100);
 }
 
 /* Type */
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.hero-title, .header-brand, .presenter-room-name) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.hero-title, .header-brand, .presenter-room-name) {
   font-family: var(--font-display);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.phase-title, .modal-title) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.phase-title, .modal-title) {
   font-family: var(--font-heading);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.hero-title, .stat-value) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.hero-title, .stat-value) {
   background: none;
   -webkit-text-fill-color: currentColor;
   color: var(--t-title);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .stat-value { font-family: var(--font-num); }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-code-pill { font-family: var(--font-mono); }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .stat-value { font-family: var(--font-num); }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-code-pill { font-family: var(--font-mono); }
 
 /* Bars */
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-track, .vote-progress-track, .presenter-progress .progress-track) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-track, .vote-progress-track, .presenter-progress .progress-track) {
   background: var(--t-track);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-fill, .vote-progress-fill, .presenter-progress .progress-fill) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-fill, .vote-progress-fill, .presenter-progress .progress-fill) {
   background: var(--t-fill);
 }
 
 /* People */
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-avatar {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-avatar {
   background: var(--t-avatar-bg);
   color: var(--t-avatar-ink);
   border-radius: var(--t-avatar-radius);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-status.not-voted { background: var(--t-track); }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .online-dot { box-shadow: none; }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-status.not-voted { background: var(--t-track); }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .online-dot { box-shadow: none; }
 
 /* Toasts: an opaque slip with a coloured edge reads on any background,
    where style.css's tinted glass assumed a dark one. */
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.toast-error, .toast-success, .toast-info) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.toast-error, .toast-success, .toast-info) {
   background: var(--bg-raised);
   color: var(--text-100);
   border: var(--t-edge-w) solid var(--glass-border);
   border-left: 5px solid var(--toast-edge);
   box-shadow: var(--t-panel-shadow);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-error   { --toast-edge: var(--red); }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-success { --toast-edge: var(--green); }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-info    { --toast-edge: var(--purple-500); }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-error   { --toast-edge: var(--red); }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-success { --toast-edge: var(--green); }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-info    { --toast-edge: var(--purple-500); }
 
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) ::-webkit-scrollbar-thumb { background: var(--glass-border); }
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) ::-webkit-scrollbar-thumb { background: var(--glass-border); }
 
 /* Cards: the face is the theme's, not a purple gradient. style.css uses
    ::before on both card types as a decorative overlay; it goes here, and
    the card table puts its corner indices there instead. */
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card,
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .result-card-face {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card,
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .result-card-face {
   background: var(--t-card-bg);
   color: var(--t-card-ink);
   border: var(--t-card-edge);
@@ -178,12 +178,12 @@
   box-shadow: var(--t-card-shadow);
   font-family: var(--font-num);
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card::before,
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card:hover:not(.selected):not(.disabled)::before,
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .result-card-face::before {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card::before,
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card:hover:not(.selected):not(.disabled)::before,
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .result-card-face::before {
   display: none;
 }
-:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card:hover:not(.selected):not(.disabled) {
+:is([data-theme="xcore"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card:hover:not(.selected):not(.disabled) {
   color: var(--t-card-ink);
 }
 
@@ -757,4 +757,278 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [data-theme="blueprint"] .results-cards-grid.is-flipping-in .result-card-face { animation: none !important; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   XCORE — data-theme="xcore"
+   The xCore house style: Montserrat (400 and 700, 600 for small caps
+   labels), dark grey #333840 for type, the header and every button,
+   light greys #F4F6F8 / #EAEBED for the page and edges, #595E66 for
+   secondary text. Coral #EA515C is an accent only — never a button
+   fill: the focus ring, the mark under a picked card, the full stop
+   after the title and the node where the votes meet. Pill buttons,
+   15px corners, no blur and no shadow except on things that float
+   (modals, toasts). No logo on purpose.
+
+   The reveal is the one wink at what xCore does: every card gets a
+   connector down to a shared line, and that line runs into the
+   results, like an integration flow joining at one point.
+   Replaces the old coral variant of the glass design; a stored
+   'coral' reads as 'xcore' (js/theme.js, LEGACY_THEMES).
+════════════════════════════════════════════════════════════════ */
+[data-theme="xcore"] {
+  --bg-base:    #f4f6f8;
+  --bg-surface: #eaebed;
+  --bg-raised:  #ffffff;
+
+  --glass:        #ffffff;
+  --glass-border: #eaebed;
+  --glass-hover:  #f4f6f8;
+
+  --accent-rgb: 234,81,92;
+  --purple-900: #333840;
+  --purple-700: #333840;
+  --purple-600: #333840;
+  --purple-500: #ea515c;
+  --purple-400: #ea515c;
+  /* The light end of the ramp is text on a tint in style.css. */
+  --purple-300: #333840;
+  --purple-200: #333840;
+  --purple-100: #f4f6f8;
+  --indigo-500: #333840;
+  --indigo-400: #595e66;
+  --accent-glow:  rgba(234,81,92,0.18);
+  --accent-glow2: rgba(234,81,92,0.18);
+
+  --text-100: #333840;
+  --text-300: #595e66;
+  --text-500: #6b7079;
+  --text-700: #9a9ea5;
+
+  --green: #1f8a5b;
+  --red:   #c8323c;
+  --amber: #9a6200;
+  --blue:  #333840;
+
+  --r-sm: 8px;
+  --r-md: 15px;
+  --r-lg: 15px;
+  --r-xl: 15px;
+  --r-full: 50px;
+
+  --shadow-sm:   none;
+  --shadow-md:   none;
+  --shadow-lg:   0 12px 32px rgba(51,56,64,0.16);
+  --shadow-card: none;
+  --shadow-glow: none;
+
+  --font-ui:      'Montserrat', system-ui, sans-serif;
+  --font-display: 'Montserrat', system-ui, sans-serif;
+  --font-heading: 'Montserrat', system-ui, sans-serif;
+  --font-num:     'Montserrat', system-ui, sans-serif;
+  --font-mono:    'Montserrat', system-ui, sans-serif;
+
+  --t-edge-w: 1px;
+  --t-backdrop: #f4f6f8;
+  --t-panel: #ffffff;
+  --t-panel-shadow: none;
+  --t-float-shadow: 0 12px 32px rgba(51,56,64,0.16);
+  --t-bar: #333840;
+  --t-side: #ffffff;
+  --t-field: #ffffff;
+  --t-field-edge: #d9dbdf;
+  --t-track: #eaebed;
+  --t-overlay: rgba(51,56,64,0.55);
+  --t-fill: #333840;
+  --t-fill-hover: #595e66;
+  --t-on-fill: #ffffff;
+  --t-btn-shadow: none;
+  --t-btn-shadow-hover: none;
+  --t-title: #333840;
+
+  --t-card-bg: #ffffff;
+  --t-card-ink: #333840;
+  --t-card-edge: 1.5px solid #eaebed;
+  --t-card-radius: 15px;
+  --t-card-shadow: none;
+
+  --t-avatar-bg: #eaebed;
+  --t-avatar-ink: #333840;
+  --t-avatar-radius: 50%;
+
+  --xc-line: #c9ccd1;
+}
+
+/* The header is the one dark band. Re-pointing the tokens inside it
+   flips everything there (text, pills, fields, buttons) at once. */
+[data-theme="xcore"] .room-header {
+  border-bottom: none;
+  --text-100: #ffffff;
+  --text-300: #eaebed;
+  --text-500: #c9ccd1;
+  --purple-300: #ffffff;
+  --purple-400: #ffffff;
+  --glass: transparent;
+  --glass-border: rgba(255,255,255,0.35);
+  --glass-hover: rgba(255,255,255,0.1);
+  --t-field: rgba(255,255,255,0.08);
+  --t-field-edge: rgba(255,255,255,0.3);
+  --t-fill: #ffffff;
+  --t-fill-hover: #eaebed;
+  --t-on-fill: #333840;
+  color: #ffffff;
+}
+[data-theme="xcore"] .mobile-sm-bar:not(.hidden) { border-top: 1px solid #eaebed; background: #ffffff; }
+
+/* Floating things keep a soft shadow; nothing else has one. */
+[data-theme="xcore"] .modal-box,
+[data-theme="xcore"] :is(.toast-error, .toast-success, .toast-info) { box-shadow: var(--t-float-shadow); border-radius: 15px; }
+
+/* Pill buttons, at every size. */
+[data-theme="xcore"] :is(.btn, .reveal-btn, .theme-select, .lang-toggle) { border-radius: 50px; }
+[data-theme="xcore"] .btn { font-weight: 700; }
+[data-theme="xcore"] .btn-primary,
+[data-theme="xcore"] .reveal-btn { border: 2px solid var(--t-fill); }
+[data-theme="xcore"] .btn-secondary { border-width: 2px; border-color: currentColor; color: var(--text-100); background: transparent; }
+[data-theme="xcore"] .btn-secondary:hover:not(:disabled) { background: var(--text-100); color: var(--bg-raised); }
+[data-theme="xcore"] .room-header .btn-secondary:hover:not(:disabled) { color: #333840; }
+[data-theme="xcore"] .btn:active:not(:disabled) { transform: scale(0.97); }
+
+/* Type */
+[data-theme="xcore"] :is(.hero-title, .phase-title, .modal-title, .presenter-room-name) { font-weight: 700; letter-spacing: -0.01em; }
+[data-theme="xcore"] .hero-title { font-weight: 800; }
+/* The xCore full stop. */
+[data-theme="xcore"] :is(.hero-title, .phase-title)::after { content: '.'; color: #ea515c; }
+[data-theme="xcore"] .header-brand { font-weight: 700; color: #ffffff; }
+[data-theme="xcore"] :is(.panel-title, .sm-section-title, .presenter-section-title, .stat-label, label.field-label, .theme-gallery-title) {
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #6b7079;
+}
+[data-theme="xcore"] .stat-value { font-weight: 700; }
+[data-theme="xcore"] .presenter-code { color: #333840; font-weight: 700; }
+[data-theme="xcore"] .room-code-pill { letter-spacing: 0.12em; }
+[data-theme="xcore"] .participant-item { border-radius: 15px; }
+[data-theme="xcore"] .participant-status.voted { background: #333840; color: #ffffff; }
+[data-theme="xcore"] .vote-status-bar.voted-state { background: #ffffff; border-color: #eaebed; color: #1f8a5b; }
+[data-theme="xcore"] .tab-btn.active::after { background: #ea515c; }
+/* A picked option is grey, not a coral block: coral stays a thin accent. */
+[data-theme="xcore"] .create-mode-option:has(input:checked) { border-color: #333840; background: #f4f6f8; }
+[data-theme="xcore"] .theme-tile-btn { font-size: 0.66rem; letter-spacing: -0.02em; padding-left: 2px; padding-right: 2px; }
+[data-theme="xcore"] .create-mode-option input { accent-color: #333840; }
+[data-theme="xcore"] ::selection { background: rgba(234,81,92,0.25); color: inherit; }
+
+[data-theme="xcore"] .hero-logo {
+  background: #333840;
+  color: #ffffff;
+  border-radius: 15px;
+  box-shadow: none;
+  animation: none;
+}
+
+/* Cards: white, 15px, no shadow. The picked card turns dark grey with a
+   coral bar under the number. */
+[data-theme="xcore"] .vote-card { font-size: 1.6rem; font-weight: 700; }
+[data-theme="xcore"] .result-card-face { font-size: 1.6rem; font-weight: 700; }
+[data-theme="xcore"] .presenter-page .result-card-face { font-size: calc(var(--card-w) * 0.36); border-radius: 15px; }
+[data-theme="xcore"] .vote-card:hover:not(.selected):not(.disabled) {
+  border-color: #595e66;
+  transform: translateY(-4px);
+  box-shadow: none;
+}
+[data-theme="xcore"] .vote-card.selected {
+  background: #333840;
+  color: #ffffff;
+  border-color: #333840;
+  transform: translateY(-10px);
+  box-shadow: none;
+}
+[data-theme="xcore"] .vote-card.selected::after {
+  content: '';
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  bottom: 12px;
+  height: 3px;
+  border-radius: 3px;
+  background: #ea515c;
+}
+[data-theme="xcore"] .vote-card.is-jackpot { border-color: #ea515c; }
+[data-theme="xcore"] .result-card-face.no-vote {
+  background: transparent;
+  color: var(--text-700);
+  border: 1.5px dashed #c9ccd1;
+}
+[data-theme="xcore"] .result-card-name { color: var(--text-300); font-weight: 600; }
+
+/* ── The reveal as an integration flow ─────────────────────────────
+   Each result card drops a connector, the connectors land on one shared
+   line under the grid, and a trunk carries that line into the results
+   with a coral node where it arrives. All of it is pseudo-elements on
+   the markup render-results.js already writes. The connectors are as
+   long as the grid's bottom padding and shorter than its row gap, so
+   with several rows only the last one touches the line and the others
+   stop short instead of crossing the names below them. */
+[data-theme="xcore"] .results-cards-grid {
+  position: relative;
+  row-gap: 22px;
+  padding-bottom: 16px;
+}
+[data-theme="xcore"] .results-cards-grid::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--xc-line);
+  transform-origin: center;
+}
+[data-theme="xcore"] .result-card { position: relative; }
+[data-theme="xcore"] .result-card::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 1px);
+  top: 100%;
+  width: 2px;
+  height: 16px;
+  background: var(--xc-line);
+}
+[data-theme="xcore"] .results-stats { position: relative; overflow: visible; }
+[data-theme="xcore"] .results-stats::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 1px);
+  bottom: 100%;
+  width: 2px;
+  height: 24px;
+  background: var(--xc-line);
+}
+[data-theme="xcore"] .results-stats::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 6px);
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ea515c;
+  box-shadow: 0 0 0 3px var(--bg-raised);
+}
+/* On a fresh reveal the connectors draw down after their card lands, then
+   the shared line spreads out from the middle. */
+[data-theme="xcore"] .results-cards-grid.is-flipping-in .result-card::after {
+  animation: xcoreDrop 0.25s ease-out backwards;
+  animation-delay: min(calc((var(--card-index, 0) + 1) * 50ms + 450ms), 1050ms);
+  transform-origin: top;
+}
+[data-theme="xcore"] .results-cards-grid.is-flipping-in::after {
+  animation: xcoreSpread 0.4s ease-out 0.8s backwards;
+}
+@keyframes xcoreDrop   { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes xcoreSpread { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="xcore"] .results-cards-grid.is-flipping-in .result-card::after,
+  [data-theme="xcore"] .results-cards-grid.is-flipping-in::after { animation: none !important; }
 }

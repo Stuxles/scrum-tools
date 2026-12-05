@@ -1575,48 +1575,6 @@ html.australia-mode body {
 [data-theme="light"] .sm-section-title { color: #9ca3af; }
 [data-theme="light"] .phase-subtitle { color: #9ca3af; }
 
-/* ════════════════════════════════════════════════════════════════
-   CORAL MODE
-   Activated by data-theme="coral" on <html>
-
-   A dark theme like the default, so it only moves the hue: warm slate
-   instead of near-black, coral instead of purple. --accent-glow and
-   friends are left alone on purpose — they are declared on :root as
-   rgba(var(--accent-rgb),…), so redefining --accent-rgb here is enough
-   to carry every tint in the sheet across.
-════════════════════════════════════════════════════════════════ */
-[data-theme="coral"] {
-  --bg-base:    #23272e;
-  --bg-surface: #2b3037;
-  --bg-raised:  #333840;
-
-  --accent-rgb: 234,81,92;
-
-  --purple-900: #4a1118;
-  --purple-700: #7f2630;
-  --purple-600: #a3333f;
-  --purple-500: #ea515c;
-  --purple-400: #ef6f78;
-  --purple-300: #f4939a;
-  --purple-200: #f8b9bd;
-  --purple-100: #fde9ea;
-
-  --indigo-500: #d13a63;
-  --indigo-400: #e05c7f;
-
-  --text-100: #f5f6f8;
-  --text-300: #b2b7be;
-  --text-500: #7c838d;
-  --text-700: #4a5058;
-}
-
-[data-theme="coral"] .bg-gradient {
-  background:
-    radial-gradient(ellipse 80% 50% at 20% 0%,  rgba(234,81,92,0.16) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(209,58,99,0.12) 0%, transparent 60%),
-    var(--bg-base);
-}
-
 /* ── Theme & Language toggle buttons ─────────────────────────── */
 .lang-toggle {
   width: 36px;
@@ -1687,7 +1645,7 @@ html.australia-mode body {
   color: var(--text-500);
 }
 .theme-gallery-sub { font-size: 0.78rem; color: var(--text-500); text-align: right; }
-.theme-gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.theme-gallery { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .theme-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .theme-tile-btn {
   width: 100%;
@@ -1744,8 +1702,9 @@ html.australia-mode body {
 .theme-accent[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--text-100); }
 
 /* Swatches, in each theme's own colours. */
-[data-swatch="coral"].theme-swatch { background: radial-gradient(ellipse at 20% 0%, rgba(234,81,92,0.35), transparent 70%), #23272e; }
-[data-swatch="coral"] .theme-swatch-card { background: linear-gradient(145deg, #a3333f, #d13a63); border: 1.5px solid #ef6f78; border-radius: 5px; color: #fff; font-family: 'Inter', sans-serif; }
+[data-swatch="xcore"].theme-swatch { background: linear-gradient(#333840 0 12px, transparent 12px), #f4f6f8; }
+[data-swatch="xcore"] .theme-swatch-card { position: relative; margin-top: 10px; background: #fff; border: 1px solid #eaebed; border-radius: 6px; color: #333840; font-family: 'Montserrat', sans-serif; font-weight: 700; }
+[data-swatch="xcore"] .theme-swatch-card::after { content: ''; position: absolute; left: 7px; right: 7px; bottom: 4px; height: 2px; border-radius: 2px; background: #ea515c; }
 [data-swatch="dark"].theme-swatch { background: radial-gradient(ellipse at 20% 0%, rgba(124,58,237,0.4), transparent 70%), #07070f; }
 [data-swatch="dark"] .theme-swatch-card { background: linear-gradient(145deg, #4c1d95, #4f46e5); border: 1.5px solid #8b5cf6; border-radius: 5px; color: #fff; font-family: 'Inter', sans-serif; }
 [data-swatch="light"].theme-swatch { background: radial-gradient(ellipse at 20% 0%, rgba(167,139,250,0.35), transparent 70%), #f4f5fb; }
@@ -1756,16 +1715,15 @@ html.australia-mode body {
 [data-swatch="paper"] .theme-swatch-card { background: linear-gradient(180deg, #fffef8 0 8px, rgba(200,50,60,0.55) 8px 9px, transparent 9px), repeating-linear-gradient(180deg, transparent 0 6px, rgba(29,58,138,0.15) 6px 7px), #fffef8; border: 1px solid #ddd3bb; color: #1d3a8a; font-family: 'Caveat', cursive; font-size: 1.3rem; padding-top: 6px; box-shadow: 1px 2px 0 rgba(27,42,78,0.18); transform: rotate(3deg); }
 [data-swatch="blueprint"].theme-swatch { background: linear-gradient(rgba(232,241,255,0.12) 1px, transparent 1px) 0 0 / 8px 8px, linear-gradient(90deg, rgba(232,241,255,0.12) 1px, transparent 1px) 0 0 / 8px 8px, #1d4e89; }
 [data-swatch="blueprint"] .theme-swatch-card { border: 1.5px solid #e8f1ff; box-shadow: inset 0 0 0 2px #1d4e89, inset 0 0 0 3px rgba(232,241,255,0.6); color: #f4f8ff; font-family: 'Architects Daughter', cursive; font-weight: 400; }
-[data-swatch="random"].theme-swatch { background: conic-gradient(from 45deg, #ea515c, #7c3aed, #1d4e89, #1f4d3a, #f4efe3, #ea515c); }
+[data-swatch="random"].theme-swatch { background: conic-gradient(from 45deg, #333840, #7c3aed, #1d4e89, #1f4d3a, #f4efe3, #ea515c); }
 [data-swatch="random"] .theme-swatch-card { background: #fff; border-radius: 4px; color: #111; box-shadow: 0 2px 6px rgba(0,0,0,0.35); font-family: 'Inter', sans-serif; }
 
 /* Accent dots: base and accent split diagonally. */
-.theme-accent[data-swatch="coral"] { background: linear-gradient(135deg, #23272e 50%, #ea515c 50%); }
 .theme-accent[data-swatch="dark"]  { background: linear-gradient(135deg, #07070f 50%, #7c3aed 50%); }
 .theme-accent[data-swatch="light"] { background: linear-gradient(135deg, #ffffff 50%, #7c3aed 50%); }
 
 @media (max-width: 440px) {
-  .theme-gallery { gap: 6px; }
+  .theme-gallery { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .theme-tile-btn { font-size: 0.68rem; padding: 4px 3px 6px; }
   .theme-swatch { height: 40px; }
 }

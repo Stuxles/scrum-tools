@@ -204,6 +204,18 @@ screen, neither of them a bug.
 - **Escape closes modals**; a modal taller than a phone screen scrolls inside
   itself; two quick taps on a card no longer zoom on iOS.
 
+### xCore house-style theme replaces coral (December 2026)
+
+- **Coral is gone; xCore is the default theme** — coral was meant as the
+  company accent but did not follow the house style. The xCore theme in
+  `public/themes.css` does: Montserrat, dark grey #333840 for bars and
+  buttons, coral #EA515C only as an accent (a full stop after titles, the
+  tab underline, the picked card), pill buttons, flat 15px cards with a
+  shadow only on floating elements. No logo, on purpose. On reveal, lines
+  run from every card into the average, like an integration flow. A saved
+  `coral` maps to `xcore` (`LEGACY_THEMES` in `theme.js` and the head
+  bootstraps). Classic is now dark and light only.
+
 ### Card table and paper themes (December 2026)
 
 - **Two themes with their own material, not just a new accent** — the

@@ -114,15 +114,13 @@ router.get('/rooms/:id/qr', normalizeRoomParam, roomLimiter, async (req, res) =>
   if (!room) return res.status(404).json({ error: 'Room not found' });
 
   const url   = `${resolveQrOrigin(req).replace(/\/$/, '')}/room.html?id=${room.id}`;
-  // Coral is the default theme, so its QR is the common case: without an arm
-  // of its own it fell through to the dark palette and put a purple code in a
-  // coral UI. Anything unrecognised still lands on dark.
-  // The character themes get dark modules on a light ground in their own
-  // colours: felt on card stock, ink on paper, a print of
-  // the blueprint.
+  // Every picker theme gets a code in its own colours; anything
+  // unrecognised lands on dark. The character themes use dark modules on a
+  // light ground: felt on card stock, ink on paper, a print of the
+  // blueprint, xCore grey on white.
   const QR_COLORS = {
     light:  { dark: '#0f172a', light: '#ffffff' },
-    coral:  { dark: '#ea515c', light: '#23272e' },
+    xcore:  { dark: '#333840', light: '#ffffff' },
     dark:   { dark: '#a78bfa', light: '#0d0d1a' },
     table:  { dark: '#173d2d', light: '#f8f2e2' },
     paper:  { dark: '#1d3a8a', light: '#fffdf7' },

@@ -13,9 +13,10 @@
       // Copies of ORDER and RANDOM_POOL in js/theme.js; tests/theme.test.js
       // keeps them in step. 'random' rolls once per browser session, so it
       // holds across pages and changes on the next visit.
-      var THEMES = ['coral', 'dark', 'light', 'table', 'paper', 'blueprint'];
-      var POOL = ['dark', 'table', 'paper', 'blueprint'];
-      var t = localStorage.getItem('scrumpoker_theme') || localStorage.getItem('stuxpoker_theme') || 'coral';
+      var THEMES = ['xcore', 'dark', 'light', 'table', 'paper', 'blueprint'];
+      var POOL = ['xcore', 'dark', 'table', 'paper', 'blueprint'];
+      var t = localStorage.getItem('scrumpoker_theme') || localStorage.getItem('stuxpoker_theme') || 'xcore';
+      if (t === 'coral') t = 'xcore'; // coral was replaced by xCore; see LEGACY_THEMES
       if (t === 'random') {
         t = sessionStorage.getItem('scrumpoker_random_theme');
         if (THEMES.indexOf(t) < 0) {
@@ -23,6 +24,7 @@
           sessionStorage.setItem('scrumpoker_random_theme', t);
         }
       }
+      if (THEMES.indexOf(t) < 0) t = THEMES[0];
       document.documentElement.setAttribute('data-theme', t);
       if (localStorage.getItem('scrum_australia_mode') === 'true') {
         document.documentElement.classList.add('australia-mode');
