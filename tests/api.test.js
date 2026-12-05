@@ -52,6 +52,20 @@ describe('REST API Routes (/api & /health)', () => {
     assert.strictEqual(res.body.name, 'Sprint Planning');
   });
 
+  test('GET /api/rooms/:id finds a room when the code is typed in lowercase', async () => {
+    rooms['ABC123'] = { id: 'ABC123', name: 'Lowercase Lookup', participants: {} };
+    const res = await request(app).get('/api/rooms/abc123');
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.body.name, 'Lowercase Lookup');
+  });
+
+  test('GET /api/rooms/:id/qr finds a room by a lowercase code and links the canonical id', async () => {
+    rooms['QRCASE'] = { id: 'QRCASE', name: 'QR Case', participants: {} };
+    const res = await request(app).get('/api/rooms/qrcase/qr');
+    assert.strictEqual(res.status, 200);
+    assert.ok(res.body.url.endsWith('/room.html?id=QRCASE'));
+  });
+
   test('GET /api/rooms/:id/qr should return 404 if room does not exist', async () => {
     const res = await request(app).get('/api/rooms/NONEXISTENT/qr');
     assert.strictEqual(res.status, 404);
