@@ -1659,6 +1659,117 @@ html.australia-mode body {
   .index-page .hero { margin-top: 52px; }
 }
 
+/* ── Theme gallery (index page) ──────────────────────────────────
+   One tile per theme group plus Random, built by js/theme.js. The tile
+   itself follows the current theme; the swatch inside always shows the
+   theme it stands for, in that theme's own colours, so the row reads as
+   a preview whichever theme is on. */
+.theme-gallery-section {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: -16px auto 20px;
+}
+.theme-gallery-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 0 4px;
+}
+.theme-gallery-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-500);
+}
+.theme-gallery-sub { font-size: 0.78rem; color: var(--text-500); text-align: right; }
+.theme-gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.theme-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.theme-tile-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 5px 7px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-md);
+  color: var(--text-300);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, transform 0.2s;
+}
+.theme-tile-btn:hover { color: var(--text-100); transform: translateY(-2px); }
+.theme-tile.is-active .theme-tile-btn {
+  border-color: var(--purple-400);
+  color: var(--text-100);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb),0.35);
+}
+.theme-tile-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.theme-swatch {
+  width: 100%;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: max(0px, calc(var(--r-md) - 3px));
+}
+.theme-swatch-card {
+  width: 24px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.theme-accents { display: flex; gap: 8px; }
+.theme-accent {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--bg-base);
+  box-shadow: 0 0 0 1px var(--glass-border);
+  cursor: pointer;
+}
+.theme-accent[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--text-100); }
+
+/* Swatches, in each theme's own colours. */
+[data-swatch="coral"].theme-swatch { background: radial-gradient(ellipse at 20% 0%, rgba(234,81,92,0.35), transparent 70%), #23272e; }
+[data-swatch="coral"] .theme-swatch-card { background: linear-gradient(145deg, #a3333f, #d13a63); border: 1.5px solid #ef6f78; border-radius: 5px; color: #fff; font-family: 'Inter', sans-serif; }
+[data-swatch="dark"].theme-swatch { background: radial-gradient(ellipse at 20% 0%, rgba(124,58,237,0.4), transparent 70%), #07070f; }
+[data-swatch="dark"] .theme-swatch-card { background: linear-gradient(145deg, #4c1d95, #4f46e5); border: 1.5px solid #8b5cf6; border-radius: 5px; color: #fff; font-family: 'Inter', sans-serif; }
+[data-swatch="light"].theme-swatch { background: radial-gradient(ellipse at 20% 0%, rgba(167,139,250,0.35), transparent 70%), #f4f5fb; }
+[data-swatch="light"] .theme-swatch-card { background: #fff; border: 1.5px solid rgba(100,80,200,0.3); border-radius: 5px; color: #5b21b6; font-family: 'Inter', sans-serif; }
+[data-swatch="table"].theme-swatch { background: radial-gradient(ellipse at 50% 40%, #2a6450, #1f4d3a 60%, #12301f); }
+[data-swatch="table"] .theme-swatch-card { background: #f8f2e2; border-radius: 3px; color: #b3202a; font-family: 'Fraunces', Georgia, serif; box-shadow: inset 0 0 0 2px #f8f2e2, inset 0 0 0 3px rgba(179,32,42,0.3), 0 2px 4px rgba(0,0,0,0.4); transform: rotate(-6deg); }
+[data-swatch="paper"].theme-swatch { background: linear-gradient(90deg, transparent 10px, rgba(200,50,60,0.4) 10px 11px, transparent 11px), repeating-linear-gradient(180deg, transparent 0 9px, rgba(29,58,138,0.12) 9px 10px), #f4efe3; }
+[data-swatch="paper"] .theme-swatch-card { background: linear-gradient(180deg, #fffef8 0 8px, rgba(200,50,60,0.55) 8px 9px, transparent 9px), repeating-linear-gradient(180deg, transparent 0 6px, rgba(29,58,138,0.15) 6px 7px), #fffef8; border: 1px solid #ddd3bb; color: #1d3a8a; font-family: 'Caveat', cursive; font-size: 1.3rem; padding-top: 6px; box-shadow: 1px 2px 0 rgba(27,42,78,0.18); transform: rotate(3deg); }
+[data-swatch="blueprint"].theme-swatch { background: linear-gradient(rgba(232,241,255,0.12) 1px, transparent 1px) 0 0 / 8px 8px, linear-gradient(90deg, rgba(232,241,255,0.12) 1px, transparent 1px) 0 0 / 8px 8px, #1d4e89; }
+[data-swatch="blueprint"] .theme-swatch-card { border: 1.5px solid #e8f1ff; box-shadow: inset 0 0 0 2px #1d4e89, inset 0 0 0 3px rgba(232,241,255,0.6); color: #f4f8ff; font-family: 'Architects Daughter', cursive; font-weight: 400; }
+[data-swatch="random"].theme-swatch { background: conic-gradient(from 45deg, #ea515c, #7c3aed, #1d4e89, #1f4d3a, #f4efe3, #ea515c); }
+[data-swatch="random"] .theme-swatch-card { background: #fff; border-radius: 4px; color: #111; box-shadow: 0 2px 6px rgba(0,0,0,0.35); font-family: 'Inter', sans-serif; }
+
+/* Accent dots: base and accent split diagonally. */
+.theme-accent[data-swatch="coral"] { background: linear-gradient(135deg, #23272e 50%, #ea515c 50%); }
+.theme-accent[data-swatch="dark"]  { background: linear-gradient(135deg, #07070f 50%, #7c3aed 50%); }
+.theme-accent[data-swatch="light"] { background: linear-gradient(135deg, #ffffff 50%, #7c3aed 50%); }
+
+@media (max-width: 440px) {
+  .theme-gallery { gap: 6px; }
+  .theme-tile-btn { font-size: 0.68rem; padding: 4px 3px 6px; }
+  .theme-swatch { height: 40px; }
+}
+
 /* ── Options Modal Uniform Buttons ───────────────────────────── */
 .options-list .btn,
 .options-list .lang-toggle {

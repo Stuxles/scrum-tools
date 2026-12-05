@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   Character themes: card table, paper
+   Character themes: card table, paper, blueprint
 
    Loaded after style.css on every page. The original dark, light and
    coral themes live in style.css and are not touched by anything here:
@@ -17,20 +17,20 @@
    the coral default pays for this stylesheet's @import and nothing more.
 ═══════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Caveat:wght@600;700&family=Architects+Daughter&family=Barlow:wght@400;500;600;700&display=swap');
 
 /* ════════════════════════════════════════════════════════════════
    THEME LAYER — shared by the themes below
 ════════════════════════════════════════════════════════════════ */
-:is([data-theme="table"], [data-theme="paper"]) body {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) body {
   font-family: var(--font-ui);
 }
 
 /* Flat backgrounds: no orbs, no frosted glass. Dropping backdrop-filter
    also takes the per-frame blur cost off the presenter TV. */
-:is([data-theme="table"], [data-theme="paper"]) .bg-orb { display: none; }
-:is([data-theme="table"], [data-theme="paper"]) .bg-gradient { background: var(--t-backdrop); }
-:is([data-theme="table"], [data-theme="paper"]) :is(.glass, .toast, .modal-overlay, .room-header, .mobile-sm-bar) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .bg-orb { display: none; }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .bg-gradient { background: var(--t-backdrop); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.glass, .toast, .modal-overlay, .room-header, .mobile-sm-bar) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -39,138 +39,138 @@
 /* In style.css the panel's backdrop-filter is what lifts it over the fixed
    .bg-gradient (z-index 0) on the index page. Without the filter it needs
    its own stacking context, or the felt paints over the whole form. */
-:is([data-theme="table"], [data-theme="paper"]) .index-card { position: relative; z-index: 1; }
-:is([data-theme="table"], [data-theme="paper"]) .glass {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .index-card { position: relative; z-index: 1; }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .glass {
   background: var(--t-panel);
   border: var(--t-edge-w) solid var(--glass-border);
   box-shadow: var(--t-panel-shadow);
 }
-:is([data-theme="table"], [data-theme="paper"]) .room-header {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-header {
   background: var(--t-bar);
   border-bottom: var(--t-edge-w) solid var(--glass-border);
 }
-:is([data-theme="table"], [data-theme="paper"]) .participants-panel {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participants-panel {
   background: var(--t-side);
   border-right: var(--t-edge-w) solid var(--glass-border);
 }
-:is([data-theme="table"], [data-theme="paper"]) .sm-panel {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .sm-panel {
   background: var(--t-side);
   border-left: var(--t-edge-w) solid var(--glass-border);
 }
-:is([data-theme="table"], [data-theme="paper"]) .mobile-sm-bar:not(.hidden) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .mobile-sm-bar:not(.hidden) {
   background: var(--t-bar);
   border-top: var(--t-edge-w) solid var(--glass-border);
 }
-:is([data-theme="table"], [data-theme="paper"]) .modal-overlay,
-:is([data-theme="table"], [data-theme="paper"]) .presenter-closed {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .modal-overlay,
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .presenter-closed {
   background: var(--t-overlay);
 }
-:is([data-theme="table"], [data-theme="paper"]) .modal-box {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .modal-box {
   background: var(--bg-raised);
   border: var(--t-edge-w) solid var(--glass-border);
   box-shadow: var(--t-panel-shadow);
 }
-:is([data-theme="table"], [data-theme="paper"]) .tab-bar   { background: var(--bg-surface); }
-:is([data-theme="table"], [data-theme="paper"]) .tab-panel { background: var(--bg-raised); }
-:is([data-theme="table"], [data-theme="paper"]) .tab-btn.active::after { background: var(--t-fill); }
-:is([data-theme="table"], [data-theme="paper"]) .results-stats,
-:is([data-theme="table"], [data-theme="paper"]) .vote-status-bar:not(.voted-state),
-:is([data-theme="table"], [data-theme="paper"]) .qr-section {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-bar   { background: var(--bg-surface); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-panel { background: var(--bg-raised); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-btn.active::after { background: var(--t-fill); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .results-stats,
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-status-bar:not(.voted-state),
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .qr-section {
   background: var(--t-field);
   border: var(--t-edge-w) solid var(--glass-border);
 }
 
 /* Fields */
-:is([data-theme="table"], [data-theme="paper"]) :is(.input, .story-title-input) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.input, .story-title-input) {
   background: var(--t-field);
   border-color: var(--t-field-edge);
   color: var(--text-100);
 }
-:is([data-theme="table"], [data-theme="paper"]) .input:focus {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .input:focus {
   border-color: var(--purple-500);
   box-shadow: 0 0 0 3px var(--accent-glow2);
 }
-:is([data-theme="table"], [data-theme="paper"]) select.input option {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) select.input option {
   background: var(--bg-raised);
   color: var(--text-100);
 }
-:is([data-theme="table"], [data-theme="paper"]) :is(.option-row, .create-mode-option) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.option-row, .create-mode-option) {
   background: var(--t-field);
 }
 
 /* Buttons: one flat fill, no gradient, no glow pulse */
-:is([data-theme="table"], [data-theme="paper"]) :is(.btn-primary, .reveal-btn) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.btn-primary, .reveal-btn) {
   background: var(--t-fill);
   color: var(--t-on-fill);
   box-shadow: var(--t-btn-shadow);
   animation: none;
 }
-:is([data-theme="table"], [data-theme="paper"]) :is(.btn-primary, .reveal-btn):hover:not(:disabled) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.btn-primary, .reveal-btn):hover:not(:disabled) {
   background: var(--t-fill-hover);
   box-shadow: var(--t-btn-shadow-hover);
 }
-:is([data-theme="table"], [data-theme="paper"]) .btn-secondary {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .btn-secondary {
   background: var(--t-field);
   border: var(--t-edge-w) solid var(--glass-border);
   color: var(--text-300);
 }
-:is([data-theme="table"], [data-theme="paper"]) .btn-secondary:hover:not(:disabled) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .btn-secondary:hover:not(:disabled) {
   background: var(--glass-hover);
   color: var(--text-100);
 }
 
 /* Type */
-:is([data-theme="table"], [data-theme="paper"]) :is(.hero-title, .header-brand, .presenter-room-name) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.hero-title, .header-brand, .presenter-room-name) {
   font-family: var(--font-display);
 }
-:is([data-theme="table"], [data-theme="paper"]) :is(.phase-title, .modal-title) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.phase-title, .modal-title) {
   font-family: var(--font-heading);
 }
-:is([data-theme="table"], [data-theme="paper"]) :is(.hero-title, .stat-value) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.hero-title, .stat-value) {
   background: none;
   -webkit-text-fill-color: currentColor;
   color: var(--t-title);
 }
-:is([data-theme="table"], [data-theme="paper"]) .stat-value { font-family: var(--font-num); }
-:is([data-theme="table"], [data-theme="paper"]) .room-code-pill { font-family: var(--font-mono); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .stat-value { font-family: var(--font-num); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-code-pill { font-family: var(--font-mono); }
 
 /* Bars */
-:is([data-theme="table"], [data-theme="paper"]) :is(.dist-bar-track, .vote-progress-track, .presenter-progress .progress-track) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-track, .vote-progress-track, .presenter-progress .progress-track) {
   background: var(--t-track);
 }
-:is([data-theme="table"], [data-theme="paper"]) :is(.dist-bar-fill, .vote-progress-fill, .presenter-progress .progress-fill) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-fill, .vote-progress-fill, .presenter-progress .progress-fill) {
   background: var(--t-fill);
 }
 
 /* People */
-:is([data-theme="table"], [data-theme="paper"]) .participant-avatar {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-avatar {
   background: var(--t-avatar-bg);
   color: var(--t-avatar-ink);
   border-radius: var(--t-avatar-radius);
 }
-:is([data-theme="table"], [data-theme="paper"]) .participant-status.not-voted { background: var(--t-track); }
-:is([data-theme="table"], [data-theme="paper"]) .online-dot { box-shadow: none; }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-status.not-voted { background: var(--t-track); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .online-dot { box-shadow: none; }
 
 /* Toasts: an opaque slip with a coloured edge reads on any background,
    where style.css's tinted glass assumed a dark one. */
-:is([data-theme="table"], [data-theme="paper"]) :is(.toast-error, .toast-success, .toast-info) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.toast-error, .toast-success, .toast-info) {
   background: var(--bg-raised);
   color: var(--text-100);
   border: var(--t-edge-w) solid var(--glass-border);
   border-left: 5px solid var(--toast-edge);
   box-shadow: var(--t-panel-shadow);
 }
-:is([data-theme="table"], [data-theme="paper"]) .toast-error   { --toast-edge: var(--red); }
-:is([data-theme="table"], [data-theme="paper"]) .toast-success { --toast-edge: var(--green); }
-:is([data-theme="table"], [data-theme="paper"]) .toast-info    { --toast-edge: var(--purple-500); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-error   { --toast-edge: var(--red); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-success { --toast-edge: var(--green); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-info    { --toast-edge: var(--purple-500); }
 
-:is([data-theme="table"], [data-theme="paper"]) ::-webkit-scrollbar-thumb { background: var(--glass-border); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) ::-webkit-scrollbar-thumb { background: var(--glass-border); }
 
 /* Cards: the face is the theme's, not a purple gradient. style.css uses
    ::before on both card types as a decorative overlay; it goes here, and
    the card table puts its corner indices there instead. */
-:is([data-theme="table"], [data-theme="paper"]) .vote-card,
-:is([data-theme="table"], [data-theme="paper"]) .result-card-face {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card,
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .result-card-face {
   background: var(--t-card-bg);
   color: var(--t-card-ink);
   border: var(--t-card-edge);
@@ -178,12 +178,12 @@
   box-shadow: var(--t-card-shadow);
   font-family: var(--font-num);
 }
-:is([data-theme="table"], [data-theme="paper"]) .vote-card::before,
-:is([data-theme="table"], [data-theme="paper"]) .vote-card:hover:not(.selected):not(.disabled)::before,
-:is([data-theme="table"], [data-theme="paper"]) .result-card-face::before {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card::before,
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card:hover:not(.selected):not(.disabled)::before,
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .result-card-face::before {
   display: none;
 }
-:is([data-theme="table"], [data-theme="paper"]) .vote-card:hover:not(.selected):not(.disabled) {
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card:hover:not(.selected):not(.disabled) {
   color: var(--t-card-ink);
 }
 
@@ -559,4 +559,202 @@
     background: #1d3a8a;
     color: #fffdf7;
   }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   BLUEPRINT — data-theme="blueprint"
+   The estimate as a technical drawing: cyanotype blue under a white
+   grid, everything drawn in thin white line, draftsman's lettering for
+   headings and numbers and Barlow (a DIN-like face) for the UI. Cards
+   are drawing sheets with a border frame and a dimension line; picking
+   one prints it (white sheet, blue ink), and the reveal plots each card
+   in from top to bottom. One "redline" orange marks what needs doing.
+════════════════════════════════════════════════════════════════ */
+[data-theme="blueprint"] {
+  --bg-base:    #1d4e89;
+  --bg-surface: #194576;
+  --bg-raised:  #1a4a80;
+
+  --glass:        rgba(14,46,86,0.55);
+  --glass-border: rgba(232,241,255,0.55);
+  --glass-hover:  rgba(232,241,255,0.12);
+
+  --accent-rgb: 232,241,255;
+  --purple-900: #0e2e56;
+  --purple-700: #2a5d9c;
+  --purple-600: #9fc2ec;
+  --purple-500: #e8f1ff;
+  --purple-400: #ffffff;
+  --purple-300: #e8f1ff;
+  --purple-200: #ffffff;
+  --purple-100: #ffffff;
+  --indigo-500: #cfe0f5;
+  --indigo-400: #ffffff;
+  --accent-glow:  rgba(232,241,255,0.2);
+  --accent-glow2: rgba(232,241,255,0.22);
+
+  --text-100: #f4f8ff;
+  --text-300: #d6e5f8;
+  --text-500: #a9c6ea;
+  --text-700: #7fa4d2;
+
+  --green: #8ff0c0;
+  --red:   #ffb4a2;
+  --amber: #ffd27a;
+
+  --r-sm: 0;
+  --r-md: 2px;
+  --r-lg: 2px;
+  --r-xl: 3px;
+  --r-full: 9999px;
+
+  --shadow-sm:   none;
+  --shadow-md:   none;
+  --shadow-lg:   none;
+  --shadow-card: none;
+  --shadow-glow: none;
+
+  --font-ui:      'Barlow', system-ui, sans-serif;
+  --font-display: 'Architects Daughter', 'Segoe Print', cursive;
+  --font-heading: 'Architects Daughter', 'Segoe Print', cursive;
+  --font-num:     'Architects Daughter', 'Segoe Print', cursive;
+  --font-mono:    'IBM Plex Mono', ui-monospace, monospace;
+
+  --t-edge-w: 1px;
+  /* Cyanotype paper: a fine grid, a heavier one every fifth line, and a
+     little uneven exposure towards the corners. */
+  --t-backdrop:
+    linear-gradient(rgba(232,241,255,0.16) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, rgba(232,241,255,0.16) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(rgba(232,241,255,0.07) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(232,241,255,0.07) 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(ellipse 120% 90% at 50% 45%, #2259a0 0%, #1d4e89 55%, #163f73 100%);
+  --t-panel: rgba(18,58,106,0.88);
+  --t-panel-shadow: none;
+  --t-bar: rgba(16,52,96,0.94);
+  --t-side: rgba(18,56,102,0.82);
+  --t-field: rgba(10,36,70,0.35);
+  --t-field-edge: rgba(232,241,255,0.5);
+  --t-track: rgba(232,241,255,0.14);
+  --t-overlay: rgba(14,40,74,0.82);
+  /* Primary actions are a "print": white sheet, blue ink. */
+  --t-fill: #f4f8ff;
+  --t-fill-hover: #ffffff;
+  --t-on-fill: #163f73;
+  --t-btn-shadow: none;
+  --t-btn-shadow-hover: 3px 3px 0 rgba(10,36,70,0.45);
+  --t-title: #ffffff;
+
+  --t-card-bg: rgba(232,241,255,0.05);
+  --t-card-ink: #f4f8ff;
+  --t-card-edge: 1.5px solid #e8f1ff;
+  --t-card-radius: 0;
+  --t-card-shadow: none;
+
+  --t-avatar-bg: transparent;
+  --t-avatar-ink: #f4f8ff;
+  --t-avatar-radius: 50%;
+
+  --redline: #ff8a5c;
+}
+
+[data-theme="blueprint"] .room-header { border-bottom: 1.5px solid #e8f1ff; }
+[data-theme="blueprint"] .hero-title { font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; }
+[data-theme="blueprint"] .header-brand { font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; }
+[data-theme="blueprint"] :is(.phase-title, .modal-title, .presenter-room-name) { font-weight: 400; letter-spacing: 0.03em; }
+[data-theme="blueprint"] .stat-value { font-weight: 400; }
+[data-theme="blueprint"] :is(.panel-title, .sm-section-title, .presenter-section-title, .stat-label) {
+  color: var(--text-300);
+  letter-spacing: 0.16em;
+}
+[data-theme="blueprint"] .participant-avatar { border: 1.5px solid #e8f1ff; }
+[data-theme="blueprint"] .btn-primary { border: 1.5px solid #e8f1ff; }
+/* Redline: the one thing on screen that wants doing. */
+[data-theme="blueprint"] .reveal-btn { background: var(--redline); color: #2a1206; }
+[data-theme="blueprint"] .reveal-btn:hover:not(:disabled) { background: #ffa47f; }
+[data-theme="blueprint"] .presenter-code { font-family: var(--font-num); color: #ffffff; }
+[data-theme="blueprint"] ::selection { background: rgba(255,138,92,0.45); color: #fff; }
+
+[data-theme="blueprint"] .hero-logo {
+  background: transparent;
+  color: #f4f8ff;
+  border: 1.5px solid #e8f1ff;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 4px #1d4e89, inset 0 0 0 5px rgba(232,241,255,0.6);
+  font-family: var(--font-num);
+  animation: none;
+}
+
+/* The drawing sheet. Every line is currentColor, so printing a card (the
+   selected state) only has to swap the two colours. ::after is the border
+   frame, ::before the dimension line across the top. */
+[data-theme="blueprint"] .vote-card,
+[data-theme="blueprint"] .result-card-face:not(.no-vote) {
+  font-weight: 400;
+  padding-top: 8px;
+  border-color: currentColor;
+}
+[data-theme="blueprint"] .vote-card { font-size: 1.7rem; }
+[data-theme="blueprint"] .result-card-face { font-size: 1.7rem; }
+[data-theme="blueprint"] .presenter-page .result-card-face { font-size: calc(var(--card-w) * 0.44); }
+
+[data-theme="blueprint"] .vote-card::after,
+[data-theme="blueprint"] .result-card-face:not(.no-vote)::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid currentColor;
+  opacity: 0.55;
+  pointer-events: none;
+}
+[data-theme="blueprint"] .vote-card::before,
+[data-theme="blueprint"] .vote-card:hover:not(.selected):not(.disabled)::before,
+[data-theme="blueprint"] .result-card-face:not(.no-vote)::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 11px 10px auto 10px;
+  width: auto;
+  height: 7px;
+  border-radius: 0;
+  opacity: 0.8;
+  border-left: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+
+[data-theme="blueprint"] .vote-card:hover:not(.selected):not(.disabled) {
+  background: rgba(232,241,255,0.12);
+  color: #ffffff;
+  transform: translateY(-5px);
+  box-shadow: 4px 4px 0 rgba(10,36,70,0.4);
+}
+[data-theme="blueprint"] .vote-card.selected {
+  background: #f4f8ff;
+  color: #163f73;
+  border-color: #f4f8ff;
+  transform: translateY(-10px);
+  box-shadow: 0 0 0 3px var(--redline), 6px 8px 0 rgba(10,36,70,0.45);
+}
+[data-theme="blueprint"] .vote-card.is-jackpot { border-color: var(--redline); }
+
+[data-theme="blueprint"] .result-card-face.no-vote {
+  background: transparent;
+  color: var(--text-500);
+  border: 1.5px dashed rgba(232,241,255,0.45);
+}
+[data-theme="blueprint"] .result-card-name { color: var(--text-300); }
+
+/* The reveal plots each sheet in from the top instead of flipping it. */
+[data-theme="blueprint"] .results-cards-grid.is-flipping-in .result-card { animation: none; }
+[data-theme="blueprint"] .results-cards-grid.is-flipping-in .result-card-face {
+  animation: blueprintPlot 0.6s linear backwards;
+  animation-delay: min(calc((var(--card-index, 0) + 1) * 90ms), 900ms);
+}
+@keyframes blueprintPlot {
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="blueprint"] .results-cards-grid.is-flipping-in .result-card-face { animation: none !important; }
 }

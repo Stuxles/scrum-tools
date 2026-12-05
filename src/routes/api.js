@@ -118,13 +118,15 @@ router.get('/rooms/:id/qr', normalizeRoomParam, roomLimiter, async (req, res) =>
   // of its own it fell through to the dark palette and put a purple code in a
   // coral UI. Anything unrecognised still lands on dark.
   // The character themes get dark modules on a light ground in their own
-  // colours: felt on card stock, ink on paper.
+  // colours: felt on card stock, ink on paper, a print of
+  // the blueprint.
   const QR_COLORS = {
     light:  { dark: '#0f172a', light: '#ffffff' },
     coral:  { dark: '#ea515c', light: '#23272e' },
     dark:   { dark: '#a78bfa', light: '#0d0d1a' },
     table:  { dark: '#173d2d', light: '#f8f2e2' },
     paper:  { dark: '#1d3a8a', light: '#fffdf7' },
+    blueprint: { dark: '#163f73', light: '#f4f8ff' },
   };
   const theme = typeof req.query.theme === 'string' && Object.hasOwn(QR_COLORS, req.query.theme) ? req.query.theme : 'dark';
   const color = QR_COLORS[theme];

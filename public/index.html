@@ -10,7 +10,19 @@
   <link rel="stylesheet" href="/themes.css" />
   <script>
     (function(){
+      // Copies of ORDER and RANDOM_POOL in js/theme.js; tests/theme.test.js
+      // keeps them in step. 'random' rolls once per browser session, so it
+      // holds across pages and changes on the next visit.
+      var THEMES = ['coral', 'dark', 'light', 'table', 'paper', 'blueprint'];
+      var POOL = ['dark', 'table', 'paper', 'blueprint'];
       var t = localStorage.getItem('scrumpoker_theme') || localStorage.getItem('stuxpoker_theme') || 'coral';
+      if (t === 'random') {
+        t = sessionStorage.getItem('scrumpoker_random_theme');
+        if (THEMES.indexOf(t) < 0) {
+          t = POOL[Math.floor(Math.random() * POOL.length)];
+          sessionStorage.setItem('scrumpoker_random_theme', t);
+        }
+      }
       document.documentElement.setAttribute('data-theme', t);
       if (localStorage.getItem('scrum_australia_mode') === 'true') {
         document.documentElement.classList.add('australia-mode');
@@ -33,12 +45,10 @@
 
   <!-- Toast -->
   <div id="toast-container" role="alert" aria-live="polite"></div>
-  <!-- One row rather than two fixed corners: the theme picker is a select now,
-       and its width moves with the language, which a hardcoded right: offset
-       on the language button cannot follow. -->
+  <!-- The theme picker used to sit here as a select; on this page it is the
+       gallery under the form now, so only the language button is left. -->
   <div class="corner-controls" style="position:fixed;top:16px;right:16px;z-index:100;display:flex;gap:8px;align-items:center;">
     <button class="lang-toggle" id="lang-toggle" title="Taal: Nederlands (Klik voor Engels)" aria-label="Wissel taal">NL</button>
-    <select class="input theme-select" id="theme-select" data-i18n-title="theme-toggle-title" aria-label="Thema" title="Kies thema"></select>
   </div>
 
   <!-- Hero -->
@@ -50,6 +60,15 @@
 
   <!-- Main Card -->
   <main>
+    <!-- Theme gallery: one tile per theme plus Random, built by js/theme.js. -->
+    <section class="theme-gallery-section" aria-labelledby="theme-gallery-title">
+      <div class="theme-gallery-head">
+        <h2 class="theme-gallery-title" id="theme-gallery-title" data-i18n="theme-gallery-title">Thema</h2>
+        <p class="theme-gallery-sub" id="theme-gallery-sub"></p>
+      </div>
+      <div class="theme-gallery" id="theme-gallery" role="group" aria-labelledby="theme-gallery-title"></div>
+    </section>
+
     <div class="index-card glass">
       <!-- Tabs -->
       <div class="tab-bar" role="tablist">
@@ -209,6 +228,7 @@
         </div>
       </div>
     </div>
+
   </main>
 
   <script src="/socket.io/socket.io.js"></script>

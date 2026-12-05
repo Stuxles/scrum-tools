@@ -213,6 +213,15 @@ screen, neither of them a bug.
   reveal) and paper (ruled pad, index cards, blue ink, Caveat for headings and
   numbers). Both are scoped to their own `data-theme`, so dark, light and
   coral are untouched. A retro arcade theme was designed too and parked.
+- **Blueprint theme, a theme gallery on the start screen, and Random** —
+  blueprint draws the estimate as a technical drawing (cyanotype grid, white
+  line, draftsman lettering; cards are drawing sheets that plot in on
+  reveal). The start screen picks themes from preview tiles instead of a
+  corner select. Dark, light and coral are shown as one "Classic" theme with
+  three accents. Random rolls once per browser session (sessionStorage), so
+  it holds across pages and changes on the next visit; it picks a look, not
+  an accent, so Classic comes up as dark. The head bootstraps carry copies
+  of the theme lists, checked by `tests/theme.test.js`.
 
 ### Results and deck form (November 2026)
 
