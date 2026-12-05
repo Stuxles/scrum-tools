@@ -120,6 +120,9 @@ function applyChoice(choice) {
   if (theme !== currentTheme()) {
     document.documentElement.setAttribute('data-theme', theme);
     _onThemeChange?.(theme);
+    // A theme can carry its own wording (see t() in i18n.js), so the texts
+    // on screen are redone too.
+    window.dispatchEvent(new CustomEvent('theme-changed', { detail: theme }));
   }
 }
 

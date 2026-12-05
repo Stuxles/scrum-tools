@@ -772,7 +772,10 @@
 
    The reveal gives the theme its name: every card gets a connector
    down to a shared line, and that line runs into the results, like a
-   flow joining at one point.
+   flow joining at one point, and a coral dot runs along it into the
+   average. Turquoise and three soft tints carry state, the results sit
+   in a dark block, and a few strings get their own wording (the
+   'flow:' keys in i18n.js).
    Replaces the old coral variant of the glass design; a stored
    'coral' reads as 'flow' (js/theme.js, LEGACY_THEMES).
 ════════════════════════════════════════════════════════════════ */
@@ -889,7 +892,7 @@
 [data-theme="flow"] .btn { font-weight: 700; }
 [data-theme="flow"] .btn-primary,
 [data-theme="flow"] .reveal-btn { border: 2px solid var(--t-fill); }
-[data-theme="flow"] .btn-secondary { border-width: 2px; border-color: currentColor; color: var(--text-100); background: transparent; }
+[data-theme="flow"] .btn-secondary { border-width: 3px; border-color: currentColor; color: var(--text-100); background: transparent; }
 [data-theme="flow"] .btn-secondary:hover:not(:disabled) { background: var(--text-100); color: var(--bg-raised); }
 [data-theme="flow"] .room-header .btn-secondary:hover:not(:disabled) { color: #333840; }
 [data-theme="flow"] .btn:active:not(:disabled) { transform: scale(0.97); }
@@ -909,8 +912,6 @@
 [data-theme="flow"] .presenter-code { color: #333840; font-weight: 700; }
 [data-theme="flow"] .room-code-pill { letter-spacing: 0.12em; }
 [data-theme="flow"] .participant-item { border-radius: 15px; }
-[data-theme="flow"] .participant-status.voted { background: #333840; color: #ffffff; }
-[data-theme="flow"] .vote-status-bar.voted-state { background: #ffffff; border-color: #eaebed; color: #1f8a5b; }
 [data-theme="flow"] .tab-btn.active::after { background: #ea515c; }
 /* A picked option is grey, not a coral block: coral stays a thin accent. */
 [data-theme="flow"] .create-mode-option:has(input:checked) { border-color: #333840; background: #f4f6f8; }
@@ -1024,12 +1025,78 @@
   animation-delay: min(calc((var(--card-index, 0) + 1) * 50ms + 450ms), 1050ms);
   transform-origin: top;
 }
+/* Once the line is out, a coral dot runs in from each end, meets in the
+   middle and drops down the trunk, and the node pulses as it lands. The
+   line is drawn as a 2px band in an 8px box here so the dots fit; the band
+   sits exactly where the plain 2px line does, so nothing jumps. */
 [data-theme="flow"] .results-cards-grid.is-flipping-in::after {
-  animation: flowSpread 0.4s ease-out 0.8s backwards;
+  height: 8px;
+  bottom: -3px;
+  background:
+    radial-gradient(circle, #ea515c 0 3px, transparent 3.5px) 0% 50% / 8px 8px no-repeat,
+    radial-gradient(circle, #ea515c 0 3px, transparent 3.5px) 100% 50% / 8px 8px no-repeat,
+    linear-gradient(var(--flow-line), var(--flow-line)) center / 100% 2px no-repeat;
+  animation: flowSpread 0.4s ease-out 0.8s backwards, flowRunIn 0.6s ease-in 1.25s forwards;
+}
+[data-theme="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::before {
+  background:
+    linear-gradient(#ea515c, #ea515c) 50% -10px / 2px 8px no-repeat,
+    var(--flow-line);
+  animation: flowDropIn 0.25s ease-in 1.85s forwards;
+}
+[data-theme="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::after {
+  animation: flowLand 0.5s ease-out 2.1s;
 }
 @keyframes flowDrop   { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes flowSpread { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes flowRunIn {
+  95%  { background-position: 50% 50%, 50% 50%, center; background-size: 8px 8px, 8px 8px, 100% 2px; }
+  100% { background-position: 50% 50%, 50% 50%, center; background-size: 0 0, 0 0, 100% 2px; }
+}
+@keyframes flowDropIn { to { background-position: 50% 34px, 0 0; } }
+@keyframes flowLand {
+  40% { transform: scale(1.7); box-shadow: 0 0 0 3px var(--bg-raised), 0 0 0 9px rgba(234,81,92,0.25); }
+}
 @media (prefers-reduced-motion: reduce) {
   [data-theme="flow"] .results-cards-grid.is-flipping-in .result-card::after,
-  [data-theme="flow"] .results-cards-grid.is-flipping-in::after { animation: none !important; }
+  [data-theme="flow"] .results-cards-grid.is-flipping-in::after,
+  [data-theme="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::before,
+  [data-theme="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::after { animation: none !important; }
+  [data-theme="flow"] .results-cards-grid.is-flipping-in::after { background-size: 0 0, 0 0, 100% 2px; }
 }
+
+/* ── Sections and tints ─────────────────────────────────────────────
+   The page alternates light and dark: light grey ground, white panels,
+   and one dark block where the answer is — the average and the spread. The status tints carry state: turquoise for
+   "voted", and the three soft tints for avatars and the spread. */
+[data-theme="flow"] {
+  --flow-teal:  #0dceb1;
+  --flow-mint:  #ddfaf5;
+  --flow-sun:   #fce3a6;
+  --flow-lilac: #f0ddfa;
+}
+[data-theme="flow"] .results-stats {
+  background: #333840;
+  border-color: #333840;
+  color: #ffffff;
+  --text-100: #ffffff;
+  --text-300: #eaebed;
+  --text-500: #c9ccd1;
+  --text-700: #c9ccd1;
+  --t-track: rgba(255,255,255,0.14);
+}
+[data-theme="flow"] .results-stats .stat-value { color: #ffffff; }
+[data-theme="flow"] .results-stats :is(.stat-label, .vote-distribution-label) { color: #c9ccd1; }
+[data-theme="flow"] .results-stats .stat-divider { background: rgba(255,255,255,0.18); }
+[data-theme="flow"] .results-stats :is(.dist-val, .dist-count) { color: #ffffff; }
+[data-theme="flow"] .dist-row:nth-child(3n+1) .dist-bar-fill { background: var(--flow-mint); }
+[data-theme="flow"] .dist-row:nth-child(3n+2) .dist-bar-fill { background: var(--flow-sun); }
+[data-theme="flow"] .dist-row:nth-child(3n)   .dist-bar-fill { background: var(--flow-lilac); }
+
+[data-theme="flow"] .participant-status.voted { background: var(--flow-teal); color: #333840; }
+[data-theme="flow"] .vote-status-bar.voted-state { background: var(--flow-mint); border-color: var(--flow-teal); color: #333840; }
+[data-theme="flow"] :is(.vote-progress-fill, .presenter-progress .progress-fill) { background: var(--flow-teal); }
+[data-theme="flow"] .participant-item:nth-child(3n+1) .participant-avatar { background: var(--flow-mint); }
+[data-theme="flow"] .participant-item:nth-child(3n+2) .participant-avatar { background: var(--flow-sun); }
+[data-theme="flow"] .participant-item:nth-child(3n)   .participant-avatar { background: var(--flow-lilac); }
+

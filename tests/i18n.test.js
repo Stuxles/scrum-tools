@@ -1,0 +1,60 @@
+import { test, describe, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { t, translations } from '../public/js/utils/i18n.js';
+
+// t() reads the language from localStorage and the theme from
+// <html data-theme>; Node has neither, so both are stubbed here.
+describe('themed wording', () => {
+  let theme = 'dark';
+  let lang = 'nl';
+  const saved = {};
+
+  before(() => {
+    saved.localStorage = globalThis.localStorage;
+    saved.document = globalThis.document;
+    globalThis.localStorage = { getItem: (k) => (k === 'scrum_lang' ? lang : null), setItem() {} };
+    globalThis.document = { documentElement: { getAttribute: (n) => (n === 'data-theme' ? theme : null) } };
+  });
+  after(() => {
+    globalThis.localStorage = saved.localStorage;
+    globalThis.document = saved.document;
+  });
+
+  test('Flow rewords its own strings, other themes keep the plain ones', () => {
+    for (const l of ['nl', 'en']) {
+      lang = l;
+      theme = 'flow';
+      assert.strictEqual(t('results-phase-title'), translations[l]['flow:results-phase-title']);
+      theme = 'dark';
+      assert.strictEqual(t('results-phase-title'), translations[l]['results-phase-title']);
+    }
+  });
+
+  test('a string Flow does not reword falls through to the plain one', () => {
+    lang = 'en';
+    theme = 'flow';
+    assert.strictEqual(t('progress-text', { voted: 2, total: 3 }), '2 / 3 voted');
+  });
+
+  test('a theme name can never reach the prototype', () => {
+    lang = 'nl';
+    for (const junk of ['constructor', '__proto__', 'hasOwnProperty']) {
+      theme = junk;
+      assert.strictEqual(t('results-phase-title'), translations.nl['results-phase-title']);
+    }
+  });
+
+  // A themed key that the base table lacks would be dead text: nothing
+  // asks for it outside that theme, and a typo there would never show.
+  test('every themed key rewords a real key, in both languages', () => {
+    for (const l of ['nl', 'en']) {
+      const themed = Object.keys(translations[l]).filter((k) => k.includes(':'));
+      assert.ok(themed.length > 0);
+      for (const k of themed) {
+        const base = k.slice(k.indexOf(':') + 1);
+        assert.ok(Object.hasOwn(translations[l], base), `${l}: ${k} has no ${base}`);
+        assert.ok(Object.hasOwn(translations[l === 'nl' ? 'en' : 'nl'], k), `${k} missing in the other language`);
+      }
+    }
+  });
+});
