@@ -987,11 +987,12 @@
 [data-theme="flow"] .waiting-card { border-color: #c9ccd1; border-width: 1.5px; }
 [data-theme="flow"] .waiting-seat.is-voted .waiting-card { background: #333840; }
 [data-theme="flow"] .waiting-seat.is-voted .waiting-card { animation: flowRise 0.45s ease-out; }
-/* A vote comes up along its connector: the card rises from the line and
-   the connector lights at the same time. */
+/* A vote comes up from its connector: the card fills in from the bottom
+   edge upwards while the connector lights. Clipped in place rather than
+   moved, so it never slides over the name underneath. */
 @keyframes flowRise {
-  from { opacity: 0; transform: translateY(36px) scaleY(0.6); transform-origin: bottom; }
-  to   { opacity: 1; transform: none; transform-origin: bottom; }
+  from { clip-path: inset(100% 0 0 0 round 15px); }
+  to   { clip-path: inset(0 0 0 0 round 15px); }
 }
 [data-theme="flow"] .waiting-seat.is-voted .waiting-card::after {
   inset: auto 26% 14px;
@@ -1099,44 +1100,49 @@
   animation-delay: min(calc((var(--card-index, 0) + 1) * 50ms + 450ms), 1050ms);
   transform-origin: top;
 }
-/* Once the line is out, a coral dot runs in from each end, meets in the
-   middle and drops down the trunk, and the node pulses as it lands. The
-   line is drawn as a 2px band in an 8px box here so the dots fit; the band
-   sits exactly where the plain 2px line does, so nothing jumps. */
+/* The reveal runs in one order: cards flip, connectors drop, the line
+   spreads, a coral dot runs in from each end, the trunk draws down into
+   the results, and the node pops in as it lands. Nothing appears before
+   its turn: the dots, the trunk and the node are hidden until their own
+   step starts. The line is drawn as a 2px band in an 8px box here so the
+   dots fit; the band sits exactly where the plain 2px line does, so
+   nothing jumps. */
 [data-theme="flow"] .results-cards-grid.is-flipping-in::after {
   height: 8px;
   bottom: -3px;
   background:
-    radial-gradient(circle, #ea515c 0 3px, transparent 3.5px) 0% 50% / 8px 8px no-repeat,
-    radial-gradient(circle, #ea515c 0 3px, transparent 3.5px) 100% 50% / 8px 8px no-repeat,
+    radial-gradient(circle, #ea515c 0 3px, transparent 3.5px) 0% 50% / 0 0 no-repeat,
+    radial-gradient(circle, #ea515c 0 3px, transparent 3.5px) 100% 50% / 0 0 no-repeat,
     linear-gradient(var(--flow-line), var(--flow-line)) center / 100% 2px no-repeat;
-  animation: flowSpread 0.4s ease-out 0.8s backwards, flowRunIn 0.6s ease-in 1.25s forwards;
+  animation: flowSpread 0.4s ease-out 0.8s backwards, flowRunIn 0.6s ease-in 1.25s;
 }
 [data-theme="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::before {
   background:
     linear-gradient(#ea515c, #ea515c) 50% -10px / 2px 8px no-repeat,
     var(--flow-line);
-  animation: flowDropIn 0.25s ease-in 1.85s forwards;
+  transform-origin: top;
+  animation: flowDrop 0.3s ease-in 1.85s backwards, flowDropIn 0.3s ease-in 1.85s forwards;
 }
 [data-theme="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::after {
-  animation: flowLand 0.5s ease-out 2.1s;
+  animation: flowLand 0.45s ease-out 2.15s backwards;
 }
 @keyframes flowDrop   { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes flowSpread { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes flowRunIn {
+  0%   { background-position: 0% 50%, 100% 50%, center; background-size: 8px 8px, 8px 8px, 100% 2px; }
   95%  { background-position: 50% 50%, 50% 50%, center; background-size: 8px 8px, 8px 8px, 100% 2px; }
   100% { background-position: 50% 50%, 50% 50%, center; background-size: 0 0, 0 0, 100% 2px; }
 }
 @keyframes flowDropIn { to { background-position: 50% 34px, 0 0; } }
 @keyframes flowLand {
-  40% { transform: scale(1.7); box-shadow: 0 0 0 3px var(--bg-raised), 0 0 0 9px rgba(234,81,92,0.25); }
+  0%  { transform: scale(0); }
+  50% { transform: scale(1.7); box-shadow: 0 0 0 3px var(--bg-raised), 0 0 0 9px rgba(234,81,92,0.25); }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-theme="flow"] .results-cards-grid.is-flipping-in .result-card::after,
   [data-theme="flow"] .results-cards-grid.is-flipping-in::after,
   [data-theme="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::before,
   [data-theme="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::after { animation: none !important; }
-  [data-theme="flow"] .results-cards-grid.is-flipping-in::after { background-size: 0 0, 0 0, 100% 2px; }
 }
 
 /* ── Sections and tints ─────────────────────────────────────────────
