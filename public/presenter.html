@@ -121,6 +121,14 @@
           <p class="presenter-empty-text" data-i18n="presenter-empty">Nog niemand in de room. Scan de QR-code om mee te doen.</p>
         </div>
 
+        <!-- While the round is open: one seat per voter, an empty slot until
+             they vote and a face-down card once they have. The same people
+             then flip over in the results below. -->
+        <div class="presenter-table glass hidden" id="presenter-table">
+          <h2 class="presenter-section-title" data-i18n="presenter-table-title">Aan tafel</h2>
+          <div class="waiting-grid" id="waiting-grid" role="list"></div>
+        </div>
+
         <div id="voting-phase" class="hidden"></div>
 
         <div id="results-phase" class="results-section glass hidden">
