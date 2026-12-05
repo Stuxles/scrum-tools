@@ -13,9 +13,9 @@
       // Copies of ORDER and RANDOM_POOL in js/theme.js; tests/theme.test.js
       // keeps them in step. 'random' rolls once per browser session, so it
       // holds across pages and changes on the next visit.
-      var THEMES = ['flow', 'dark', 'light', 'table', 'paper', 'blueprint'];
-      var POOL = ['flow', 'dark', 'table', 'paper', 'blueprint'];
-      var t = localStorage.getItem('scrumpoker_theme') || localStorage.getItem('stuxpoker_theme') || 'flow';
+      var THEMES = ['dark', 'light', 'flow', 'table', 'paper', 'blueprint'];
+      var POOL = ['dark', 'flow', 'table', 'paper', 'blueprint'];
+      var t = localStorage.getItem('scrumpoker_theme') || localStorage.getItem('stuxpoker_theme') || 'dark';
       if (t === 'coral') t = 'flow'; // coral was replaced by Flow; see LEGACY_THEMES
       if (t === 'random') {
         t = sessionStorage.getItem('scrumpoker_random_theme');

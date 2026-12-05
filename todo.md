@@ -206,7 +206,7 @@ screen, neither of them a bug.
 
 ### Flow theme replaces coral (December 2026)
 
-- **Coral is gone; Flow is the default theme** — coral sat on the glass
+- **Coral is gone; Flow replaces it** — coral sat on the glass
   design and never got a look of its own. Flow in `public/themes.css` is
   clean and businesslike: Montserrat, dark grey #333840 for bars and
   buttons, coral #EA515C only as an accent (a full stop after titles, the
@@ -214,6 +214,10 @@ screen, neither of them a bug.
   shadow only on floating elements. On reveal, lines run from every card
   into the average. A saved `coral` maps to `flow` (`LEGACY_THEMES` in
   `theme.js` and the head bootstraps). Classic is now dark and light only.
+- **Classic dark is the default again** — Flow briefly became the default
+  with that change. Classic now leads the gallery and is what a first visit
+  or an unknown stored value gets; `tests/theme.test.js` checks that the
+  head bootstraps fall back to the same theme as `theme.js`.
 
 ### Card table and paper themes (December 2026)
 
