@@ -59,6 +59,8 @@ export function initPresenterPage(socket, urlRoomId) {
   const participantsList = document.getElementById('participants-list');
   const resultsPhase    = document.getElementById('results-phase');
   const votingPhase     = document.getElementById('voting-phase');
+  const tableWrap       = document.getElementById('presenter-table');
+  const waitingGrid     = document.getElementById('waiting-grid');
   const resultsSubtitle = document.getElementById('results-subtitle');
   const resultsCardsGrid = document.getElementById('results-cards-grid');
   const resultsStats    = document.getElementById('results-stats');
@@ -210,6 +212,48 @@ export function initPresenterPage(socket, urlRoomId) {
   }
 
   // ── Render ────────────────────────────────────────────────────────────────
+  /**
+   * One seat per voter. Seats are kept and updated in place rather than
+   * rewritten, so only the card that just turned over animates — a rewrite
+   * would replay the drop-in on every card at every room-state.
+   * Never shows a value: the vote stays hidden until the reveal.
+   * @param {HTMLElement}   grid
+   * @param {Array<object>} voters
+   */
+  function renderWaitingSeats(grid, voters) {
+    /** @type {Map<string, HTMLElement>} */
+    const existing = new Map();
+    for (const seat of grid.children) existing.set(seat.dataset.id, seat);
+
+    let previous = null;
+    for (const p of voters) {
+      let seat = existing.get(p.id);
+      if (!seat) {
+        seat = document.createElement('div');
+        seat.className = 'waiting-seat';
+        seat.setAttribute('role', 'listitem');
+        const card = document.createElement('div');
+        card.className = 'waiting-card';
+        const name = document.createElement('div');
+        name.className = 'waiting-name';
+        seat.append(card, name);
+      }
+      existing.delete(p.id);
+      seat.dataset.id = p.id;
+
+      seat.classList.toggle('is-voted', !!p.hasVoted);
+      const label = `${p.name}: ${t(p.hasVoted ? 'waiting-voted' : 'waiting-pending')}`;
+      if (seat.getAttribute('aria-label') !== label) seat.setAttribute('aria-label', label);
+      const name = seat.children[1];
+      if (name.textContent !== p.name) { name.textContent = p.name; name.title = p.name; }
+
+      const shouldFollow = previous ? previous.nextSibling : grid.firstChild;
+      if (seat !== shouldFollow) grid.insertBefore(seat, shouldFollow);
+      previous = seat;
+    }
+    for (const gone of existing.values()) gone.remove();
+  }
+
   function applyRoomState(room) {
     currentRoom = room;
 
@@ -241,6 +285,12 @@ export function initPresenterPage(socket, urlRoomId) {
     progressWrap.classList.toggle('hidden', !hasPeople || room.revealed);
 
     revealBtn.disabled = room.revealed || voted === 0;
+
+    tableWrap.classList.toggle('hidden', !hasPeople || room.revealed);
+    if (!room.revealed) {
+      waitingGrid.dataset.size = voters.length <= 8 ? 'lg' : voters.length <= 16 ? 'md' : 'sm';
+      renderWaitingSeats(waitingGrid, voters);
+    }
 
     if (room.revealed) {
       // Bigger teams get smaller cards, so a reveal never needs scrolling on a

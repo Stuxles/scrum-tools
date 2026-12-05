@@ -1972,6 +1972,82 @@ html.australia-mode body {
   text-align: center;
 }
 .presenter-empty-icon { font-size: 2.6rem; margin-bottom: 12px; }
+
+/* ── The table while voting ─────────────────────────────────────────
+   One seat per voter: a dashed slot that breathes while it waits, and a
+   face-down card that drops in once they have voted. The back is the
+   theme's own card back where it has one (--t-card-back), else its fill,
+   so no theme needs rules of its own. */
+.presenter-table { border-radius: var(--r-lg); padding: 20px 24px 28px; }
+.waiting-grid {
+  --seat-w: 120px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px 18px;
+  margin-top: 18px;
+}
+.waiting-grid[data-size="md"] { --seat-w: 92px; }
+.waiting-grid[data-size="sm"] { --seat-w: 68px; }
+.waiting-seat {
+  width: var(--seat-w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.waiting-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  border-radius: var(--t-card-radius, var(--r-lg));
+  border: 2px dashed var(--text-700);
+  animation: seatWait 2.4s ease-in-out infinite;
+}
+/* Still thinking: three dots in the empty slot. */
+.waiting-seat:not(.is-voted) .waiting-card::before {
+  content: '…';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--seat-w) * 0.3);
+  line-height: 1;
+  color: var(--text-500);
+}
+.waiting-seat.is-voted .waiting-card {
+  border: none;
+  background:
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.09) 0 6px, transparent 6px 12px),
+    var(--t-card-back, var(--t-fill, linear-gradient(135deg, var(--purple-600), var(--indigo-500))));
+  animation: seatDrop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+/* An inner frame, like the border printed on a real card back. */
+.waiting-seat.is-voted .waiting-card::after {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-radius: calc(var(--t-card-radius, var(--r-lg)) * 0.6);
+}
+.waiting-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-300);
+}
+.waiting-seat.is-voted .waiting-name { color: var(--text-100); }
+@keyframes seatWait { 50% { opacity: 0.45; } }
+@keyframes seatDrop {
+  from { opacity: 0; transform: translateY(-28px) rotate(-6deg) scale(0.9); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .waiting-card, .waiting-seat.is-voted .waiting-card { animation: none; }
+}
 .presenter-empty-text { color: var(--text-300); font-size: 1.05rem; }
 
 .presenter-page .participants-list { gap: 8px; }

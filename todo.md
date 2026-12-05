@@ -192,6 +192,16 @@ screen, neither of them a bug.
 
 ## ✅ Done
 
+### Presenter shows the table while voting (December 2026)
+
+- **One seat per voter on the presenter before the reveal** — the stage
+  was a progress bar and empty space. Each voter now has a seat: a dashed
+  slot with dots while they think, and a face-down card that drops in once
+  they vote (never the value). The back is the theme's own
+  (`--t-card-back`, else its fill); blueprint draws an outline, Flow puts
+  the seats on its reveal lines and lights a connector turquoise per vote.
+  Seats update in place so only the card that just turned animates.
+
 ### Review follow-ups (November 2026)
 
 - **`MAX_ROOMS_PER_IP` (20)** — the global ceiling alone let one visitor take

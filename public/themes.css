@@ -758,6 +758,15 @@
 @media (prefers-reduced-motion: reduce) {
   [data-theme="blueprint"] .results-cards-grid.is-flipping-in .result-card-face { animation: none !important; }
 }
+/* A voted seat on the presenter is a sheet not yet drawn on: white
+   outline and hatching on the blue, instead of a solid white block. */
+[data-theme="blueprint"] .waiting-seat.is-voted .waiting-card {
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 9px);
+  border: 2px solid #ffffff;
+  border-radius: 0;
+}
+[data-theme="blueprint"] .waiting-seat.is-voted .waiting-card::after { border: 1px dashed rgba(255,255,255,0.7); border-radius: 0; }
+[data-theme="blueprint"] .waiting-card { border-radius: 0; border-color: rgba(255,255,255,0.45); }
 
 /* ════════════════════════════════════════════════════════════════
    FLOW — data-theme="flow"
@@ -924,6 +933,43 @@
   border-radius: 15px;
   box-shadow: none;
   animation: none;
+}
+
+/* The presenter's table while voting: the same lines as the reveal, so
+   the seats already read as a flow waiting to join. A seat that has voted
+   lights its connector turquoise and shows the dark card with the coral
+   bar, the same as a picked card on the phone. */
+[data-theme="flow"] .waiting-grid { position: relative; padding-bottom: 16px; row-gap: 26px; }
+[data-theme="flow"] .waiting-grid::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--flow-line);
+}
+[data-theme="flow"] .waiting-seat { position: relative; }
+[data-theme="flow"] .waiting-seat::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 1px);
+  top: 100%;
+  width: 2px;
+  height: 16px;
+  background: var(--flow-line);
+  transition: background 0.3s ease;
+}
+[data-theme="flow"] .waiting-seat.is-voted::after { background: #0dceb1; }
+[data-theme="flow"] .waiting-card { border-color: #c9ccd1; border-width: 1.5px; }
+[data-theme="flow"] .waiting-seat.is-voted .waiting-card { background: #333840; }
+[data-theme="flow"] .waiting-seat.is-voted .waiting-card::after {
+  inset: auto 26% 14px;
+  height: 3px;
+  border: none;
+  border-radius: 3px;
+  background: #ea515c;
 }
 
 
