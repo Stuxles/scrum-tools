@@ -9,10 +9,10 @@ describe('theme picker', () => {
   // localStorage is user-writable, and the inline bootstrap in each page head
   // applies whatever it finds straight onto <html data-theme>. The picker
   // sends its <option> value back through here for the same reason.
-  test('anything unknown reads as the Flow default rather than throwing', () => {
+  test('anything unknown reads as the Classic dark default rather than throwing', () => {
     for (const junk of ['bogus', '', null, undefined, 'constructor', '__proto__', 'hasOwnProperty']) {
-      assert.strictEqual(normalizeTheme(junk), 'flow', `for ${String(junk)}`);
-      assert.strictEqual(normalizeChoice(junk), 'flow', `for ${String(junk)}`);
+      assert.strictEqual(normalizeTheme(junk), 'dark', `for ${String(junk)}`);
+      assert.strictEqual(normalizeChoice(junk), 'dark', `for ${String(junk)}`);
     }
   });
 
@@ -26,7 +26,7 @@ describe('theme picker', () => {
   // 'random' is a choice, never a theme: it must not reach data-theme.
   test('random is a valid choice but not a theme', () => {
     assert.strictEqual(normalizeChoice('random'), 'random');
-    assert.strictEqual(normalizeTheme('random'), 'flow');
+    assert.strictEqual(normalizeTheme('random'), 'dark');
   });
 
   // The Flow theme replaced coral: someone who had it saved should land on Flow, not on the
@@ -81,6 +81,8 @@ describe('page bootstrap', () => {
       assert.deepStrictEqual(list('POOL'), RANDOM_POOL);
       // The head maps coral to Flow itself, before the module has loaded.
       assert.match(html, /if \(t === 'coral'\) t = 'flow';/);
+      // With nothing stored, the head starts on the same default as theme.js.
+      assert.match(html, new RegExp(`\\|\\| '${ORDER[0]}';`));
     });
   }
 });

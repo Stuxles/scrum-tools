@@ -31,8 +31,8 @@ import { t } from './utils/i18n.js';
     and what the inline bootstrap in each page head applies when nothing is
     stored. Changing the order changes the default — keep them in step. */
 export const GROUPS = [
-  ['flow'],
   ['dark', 'light'],
+  ['flow'],
   ['table'],
   ['paper'],
   ['blueprint'],
@@ -42,7 +42,7 @@ export const RANDOM = 'random';
 
 /** What Random can land on: one theme per group. Random picks a look, not an
     accent, so the classic group always comes up as dark. */
-export const RANDOM_POOL = ['flow', 'dark', 'table', 'paper', 'blueprint'];
+export const RANDOM_POOL = ['dark', 'flow', 'table', 'paper', 'blueprint'];
 
 /** Themes that were removed, and what a stored choice of one reads as. */
 export const LEGACY_THEMES = { coral: 'flow' };
