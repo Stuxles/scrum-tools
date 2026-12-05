@@ -88,6 +88,9 @@ function renderCards(grid, eligible, animate) {
     if (face.className !== want) face.className = want;
     const faceText = p.hasVoted ? (p.vote || '—') : '—';
     if (face.textContent !== faceText) face.textContent = faceText;
+    // Themes read the value back for decoration, e.g. the card table's corner
+    // indices (themes.css), which have no markup of their own.
+    if (face.dataset.val !== faceText) face.dataset.val = faceText;
 
     const nameEl = card.children[1];
     if (nameEl.textContent !== p.name) {

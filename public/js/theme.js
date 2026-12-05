@@ -1,21 +1,61 @@
 /**
  * Theme picker.
- * Reads initial state from <html data-theme>, persists choice to localStorage.
+ *
+ * Themes come in groups. Dark, light and coral are one look — the original
+ * glass design — in three accents, so they form one group ("Classic") and
+ * the pickers show them that way. The character themes are a group of one.
+ * What is stored and what lands on <html data-theme> is still the single
+ * theme name, so existing stored choices keep working.
+ *
+ * Two values are in play. The *choice* is what the user picked and what
+ * localStorage keeps: one of the themes, or 'random'. The *theme* is what is
+ * actually on <html data-theme> — for 'random' that is a theme rolled once
+ * per browser session and kept in sessionStorage, so it holds still while
+ * you move between pages and changes the next time you open the app.
+ *
+ * The inline bootstrap in each page head does the same resolution before
+ * first paint, with its own copies of ORDER and RANDOM_POOL (a module would
+ * load too late and flash the default). tests/theme.test.js keeps those
+ * copies in step.
+ *
  * Exposes a callback hook so QR code can reload when theme changes.
  */
 
 import { t } from './utils/i18n.js';
 
-/** The themes, in the order the picker lists them.
-    First entry is the default: it is what `normalizeTheme` falls back to and
-    what the inline bootstrap in each page head applies when nothing is
-    stored. Changing the order changes the default — keep the two in step. */
-const ORDER = ['coral', 'dark', 'light'];
+/** The theme groups, in the order the pickers list them. The first theme of
+    the first group is the default: it is what `normalizeTheme` falls back to
+    and what the inline bootstrap in each page head applies when nothing is
+    stored. Changing the order changes the default — keep them in step. */
+export const GROUPS = [
+  ['coral', 'dark', 'light'],
+  ['table'],
+  ['paper'],
+  ['blueprint'],
+];
+export const ORDER = GROUPS.flat();
+export const RANDOM = 'random';
+
+/** What Random can land on: one theme per group. Random picks a look, not an
+    accent, so the classic group always comes up as dark. */
+export const RANDOM_POOL = ['dark', 'table', 'paper', 'blueprint'];
+
 const THEMES = {
+  coral: { icon: '🪸', label: 'theme-coral', sub: 'theme-mode-coral' },
   dark:  { icon: '🌙', label: 'theme-dark',  sub: 'theme-mode-dark'  },
   light: { icon: '☀️', label: 'theme-light', sub: 'theme-mode-light' },
-  coral: { icon: '🪸', label: 'theme-coral', sub: 'theme-mode-coral' },
+  // These live in themes.css rather than style.css.
+  table:     { icon: '🃏', label: 'theme-table',     sub: 'theme-mode-table'     },
+  paper:     { icon: '📝', label: 'theme-paper',     sub: 'theme-mode-paper'     },
+  blueprint: { icon: '📐', label: 'theme-blueprint', sub: 'theme-mode-blueprint' },
+  [RANDOM]:  { icon: '🎲', label: 'theme-random',    sub: 'theme-mode-random'    },
 };
+/** Display name of a group of more than one theme, by its first theme. */
+const GROUP_LABEL = { coral: 'theme-classic' };
+
+const CHOICE_KEY = 'scrumpoker_theme';
+const LEGACY_CHOICE_KEY = 'stuxpoker_theme';
+const ROLL_KEY = 'scrumpoker_random_theme';
 
 /** The stored theme is user-writable, so anything unknown reads as the first.
     Tested against ORDER, not THEMES: `THEMES['constructor']` is truthy. */
@@ -23,7 +63,33 @@ export function normalizeTheme(mode) {
   return ORDER.includes(mode) ? mode : ORDER[0];
 }
 
-function current() {
+/** Like normalizeTheme, but 'random' is a valid choice too. */
+export function normalizeChoice(choice) {
+  return choice === RANDOM ? RANDOM : normalizeTheme(choice);
+}
+
+export function groupOf(theme) {
+  return GROUPS.find((group) => group.includes(theme)) ?? GROUPS[0];
+}
+
+/**
+ * Rolls a theme for 'random' from RANDOM_POOL. Skips the group of `avoid`
+ * (the theme on screen), so choosing Random always visibly changes the look.
+ *
+ * @param {string} [avoid]
+ * @param {() => number} [rand] Math.random, injectable for tests.
+ */
+export function rollTheme(avoid, rand = Math.random) {
+  const skip = groupOf(avoid);
+  const pool = RANDOM_POOL.filter((name) => !avoid || !skip.includes(name));
+  return pool[Math.floor(rand() * pool.length)] ?? RANDOM_POOL[0];
+}
+
+function storedChoice() {
+  return normalizeChoice(localStorage.getItem(CHOICE_KEY) || localStorage.getItem(LEGACY_CHOICE_KEY));
+}
+
+function currentTheme() {
   return normalizeTheme(document.documentElement.getAttribute('data-theme'));
 }
 
@@ -35,35 +101,132 @@ export function onThemeChange(cb) {
   _onThemeChange = cb;
 }
 
-export function initThemePicker() {
-  const select = document.getElementById('theme-select');
-  if (!select) return;
+function applyChoice(choice) {
+  choice = normalizeChoice(choice);
+  let theme = choice;
+  if (choice === RANDOM) {
+    theme = rollTheme(currentTheme());
+    sessionStorage.setItem(ROLL_KEY, theme);
+  }
+  localStorage.setItem(CHOICE_KEY, choice);
+  if (theme !== currentTheme()) {
+    document.documentElement.setAttribute('data-theme', theme);
+    _onThemeChange?.(theme);
+  }
+}
 
-  // Options are built here rather than written out in all three pages: the
-  // list, the icons and the labels then have one source, and the labels have
-  // to be re-rendered on a language switch anyway.
+function option(value, text) {
+  const opt = document.createElement('option');
+  opt.value = value;
+  opt.textContent = text;
+  return opt;
+}
+
+function swatch(name, text) {
+  const el = document.createElement('span');
+  el.className = 'theme-swatch';
+  el.dataset.swatch = name;
+  el.setAttribute('aria-hidden', 'true');
+  const card = document.createElement('span');
+  card.className = 'theme-swatch-card';
+  card.textContent = text;
+  el.append(card);
+  return el;
+}
+
+export function initThemePicker() {
+  const select  = document.getElementById('theme-select');
+  const gallery = document.getElementById('theme-gallery');
+  if (!select && !gallery) return;
+
+  const label = (name) => t(THEMES[name].label);
+  const withIcon = (name) => `${THEMES[name].icon} ${label(name)}`;
+
+  // Options and tiles are built here rather than written out in all three
+  // pages: the list, the icons and the labels then have one source, and the
+  // labels have to be re-rendered on a language switch anyway.
   const render = () => {
-    const mode = current();
-    select.replaceChildren(...ORDER.map((name) => {
-      const opt = document.createElement('option');
-      opt.value = name;
-      opt.textContent = `${THEMES[name].icon} ${t(THEMES[name].label)}`;
-      return opt;
-    }));
-    select.value = mode;
-    const subTheme = document.getElementById('options-sub-theme');
-    if (subTheme) subTheme.textContent = t(THEMES[mode].sub);
+    const choice = storedChoice();
+    const theme  = currentTheme();
+    const pick = (name) => { applyChoice(name); render(); };
+
+    if (select) {
+      select.replaceChildren(
+        ...GROUPS.map((group) => {
+          if (group.length === 1) return option(group[0], withIcon(group[0]));
+          const optgroup = document.createElement('optgroup');
+          optgroup.label = t(GROUP_LABEL[group[0]]);
+          optgroup.append(...group.map((name) => option(name, withIcon(name))));
+          return optgroup;
+        }),
+        option(RANDOM, withIcon(RANDOM)),
+      );
+      select.value = choice;
+    }
+
+    if (gallery) {
+      const tiles = [...GROUPS, [RANDOM]].map((group) => {
+        const first  = group[0];
+        const active = group.includes(choice);
+        // A group's tile shows, and re-picks, the accent you have in it.
+        const shown  = active ? choice : first;
+
+        const tile = document.createElement('div');
+        tile.className = 'theme-tile';
+        tile.classList.toggle('is-active', active);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theme-tile-btn';
+        // Not data-theme: themes.css matches that attribute on any ancestor.
+        btn.dataset.choice = shown;
+        btn.setAttribute('aria-pressed', String(active));
+        const name = document.createElement('span');
+        name.className = 'theme-tile-label';
+        name.textContent = group.length > 1 ? t(GROUP_LABEL[first]) : label(first);
+        btn.append(swatch(shown, first === RANDOM ? '?' : '5'), name);
+        // Random re-rolls on every click, so it doubles as a shuffle.
+        btn.addEventListener('click', () => pick(shown));
+        tile.append(btn);
+
+        if (group.length > 1) {
+          const accents = document.createElement('div');
+          accents.className = 'theme-accents';
+          accents.setAttribute('role', 'group');
+          accents.setAttribute('aria-label', t('theme-accent'));
+          accents.append(...group.map((variant) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'theme-accent';
+            dot.dataset.swatch = variant;
+            dot.title = label(variant);
+            dot.setAttribute('aria-label', label(variant));
+            dot.setAttribute('aria-pressed', String(variant === choice));
+            dot.addEventListener('click', () => pick(variant));
+            return dot;
+          }));
+          tile.append(accents);
+        }
+        return tile;
+      });
+      gallery.replaceChildren(...tiles);
+    }
+
+    const rolled = groupOf(theme).length > 1 ? t(GROUP_LABEL[groupOf(theme)[0]]) : label(theme);
+    const sub = choice === RANDOM
+      ? t('theme-random-now', { theme: rolled })
+      : t(THEMES[choice].sub);
+    for (const el of document.querySelectorAll('#options-sub-theme, #theme-gallery-sub')) {
+      el.textContent = sub;
+    }
   };
   render();
 
-  select.addEventListener('change', () => {
-    // Through normalizeTheme, so a value that is not one of ours cannot reach
-    // the attribute or localStorage.
-    const mode = normalizeTheme(select.value);
-    document.documentElement.setAttribute('data-theme', mode);
-    localStorage.setItem('scrumpoker_theme', mode);
+  select?.addEventListener('change', () => {
+    // Through normalizeChoice inside applyChoice, so a value that is not one
+    // of ours cannot reach the attribute or localStorage.
+    applyChoice(select.value);
     render();
-    _onThemeChange?.(mode);
   });
 
   window.addEventListener('lang-changed', render);

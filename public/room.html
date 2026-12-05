@@ -9,9 +9,22 @@
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>" />
   <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/themes.css" />
   <script>
     (function () {
+      // Copies of ORDER and RANDOM_POOL in js/theme.js; tests/theme.test.js
+      // keeps them in step. 'random' rolls once per browser session, so it
+      // holds across pages and changes on the next visit.
+      var THEMES = ['coral', 'dark', 'light', 'table', 'paper', 'blueprint'];
+      var POOL = ['dark', 'table', 'paper', 'blueprint'];
       var t = localStorage.getItem('scrumpoker_theme') || localStorage.getItem('stuxpoker_theme') || 'coral';
+      if (t === 'random') {
+        t = sessionStorage.getItem('scrumpoker_random_theme');
+        if (THEMES.indexOf(t) < 0) {
+          t = POOL[Math.floor(Math.random() * POOL.length)];
+          sessionStorage.setItem('scrumpoker_random_theme', t);
+        }
+      }
       document.documentElement.setAttribute('data-theme', t);
       if (localStorage.getItem('scrum_australia_mode') === 'true') {
         document.documentElement.classList.add('australia-mode');
@@ -191,7 +204,7 @@
         <div class="option-row">
           <div>
             <div class="option-row-title" data-i18n="options-label-theme">Thema</div>
-            <div class="option-row-sub" id="options-sub-theme" data-i18n="options-sub-theme">Donkere of lichte modus</div>
+            <div class="option-row-sub" id="options-sub-theme" data-i18n="options-sub-theme">Kies de stijl van de app</div>
           </div>
           <select class="input theme-select" id="theme-select" data-i18n-title="theme-toggle-title" aria-label="Thema" title="Kies thema"></select>
         </div>

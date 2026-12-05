@@ -1,0 +1,760 @@
+/* ═══════════════════════════════════════════════════════════════
+   Character themes: card table, paper, blueprint
+
+   Loaded after style.css on every page. The original dark, light and
+   coral themes live in style.css and are not touched by anything here:
+   every rule below is scoped to one of their data-theme values.
+
+   style.css only knows how to move hue — it hard-codes Inter, frosted
+   glass, blurred orbs and gradients. These themes swap the whole
+   material instead: type, surfaces, corner radius, shadows, background
+   and the cards themselves. The shared layer (THEME LAYER below) points
+   the hard-coded bits of style.css at a small set of --t-* tokens, and
+   each theme then fills those tokens in and adds its own card styling.
+
+   The fonts come from Google Fonts like Inter does. A browser only
+   downloads a font file once a rendered glyph needs it, so someone on
+   the coral default pays for this stylesheet's @import and nothing more.
+═══════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Caveat:wght@600;700&family=Architects+Daughter&family=Barlow:wght@400;500;600;700&display=swap');
+
+/* ════════════════════════════════════════════════════════════════
+   THEME LAYER — shared by the themes below
+════════════════════════════════════════════════════════════════ */
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) body {
+  font-family: var(--font-ui);
+}
+
+/* Flat backgrounds: no orbs, no frosted glass. Dropping backdrop-filter
+   also takes the per-frame blur cost off the presenter TV. */
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .bg-orb { display: none; }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .bg-gradient { background: var(--t-backdrop); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.glass, .toast, .modal-overlay, .room-header, .mobile-sm-bar) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Surfaces */
+/* In style.css the panel's backdrop-filter is what lifts it over the fixed
+   .bg-gradient (z-index 0) on the index page. Without the filter it needs
+   its own stacking context, or the felt paints over the whole form. */
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .index-card { position: relative; z-index: 1; }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .glass {
+  background: var(--t-panel);
+  border: var(--t-edge-w) solid var(--glass-border);
+  box-shadow: var(--t-panel-shadow);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-header {
+  background: var(--t-bar);
+  border-bottom: var(--t-edge-w) solid var(--glass-border);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participants-panel {
+  background: var(--t-side);
+  border-right: var(--t-edge-w) solid var(--glass-border);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .sm-panel {
+  background: var(--t-side);
+  border-left: var(--t-edge-w) solid var(--glass-border);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .mobile-sm-bar:not(.hidden) {
+  background: var(--t-bar);
+  border-top: var(--t-edge-w) solid var(--glass-border);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .modal-overlay,
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .presenter-closed {
+  background: var(--t-overlay);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .modal-box {
+  background: var(--bg-raised);
+  border: var(--t-edge-w) solid var(--glass-border);
+  box-shadow: var(--t-panel-shadow);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-bar   { background: var(--bg-surface); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-panel { background: var(--bg-raised); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-btn.active::after { background: var(--t-fill); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .results-stats,
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-status-bar:not(.voted-state),
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .qr-section {
+  background: var(--t-field);
+  border: var(--t-edge-w) solid var(--glass-border);
+}
+
+/* Fields */
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.input, .story-title-input) {
+  background: var(--t-field);
+  border-color: var(--t-field-edge);
+  color: var(--text-100);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .input:focus {
+  border-color: var(--purple-500);
+  box-shadow: 0 0 0 3px var(--accent-glow2);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) select.input option {
+  background: var(--bg-raised);
+  color: var(--text-100);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.option-row, .create-mode-option) {
+  background: var(--t-field);
+}
+
+/* Buttons: one flat fill, no gradient, no glow pulse */
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.btn-primary, .reveal-btn) {
+  background: var(--t-fill);
+  color: var(--t-on-fill);
+  box-shadow: var(--t-btn-shadow);
+  animation: none;
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.btn-primary, .reveal-btn):hover:not(:disabled) {
+  background: var(--t-fill-hover);
+  box-shadow: var(--t-btn-shadow-hover);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .btn-secondary {
+  background: var(--t-field);
+  border: var(--t-edge-w) solid var(--glass-border);
+  color: var(--text-300);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .btn-secondary:hover:not(:disabled) {
+  background: var(--glass-hover);
+  color: var(--text-100);
+}
+
+/* Type */
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.hero-title, .header-brand, .presenter-room-name) {
+  font-family: var(--font-display);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.phase-title, .modal-title) {
+  font-family: var(--font-heading);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.hero-title, .stat-value) {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--t-title);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .stat-value { font-family: var(--font-num); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-code-pill { font-family: var(--font-mono); }
+
+/* Bars */
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-track, .vote-progress-track, .presenter-progress .progress-track) {
+  background: var(--t-track);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-fill, .vote-progress-fill, .presenter-progress .progress-fill) {
+  background: var(--t-fill);
+}
+
+/* People */
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-avatar {
+  background: var(--t-avatar-bg);
+  color: var(--t-avatar-ink);
+  border-radius: var(--t-avatar-radius);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-status.not-voted { background: var(--t-track); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .online-dot { box-shadow: none; }
+
+/* Toasts: an opaque slip with a coloured edge reads on any background,
+   where style.css's tinted glass assumed a dark one. */
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.toast-error, .toast-success, .toast-info) {
+  background: var(--bg-raised);
+  color: var(--text-100);
+  border: var(--t-edge-w) solid var(--glass-border);
+  border-left: 5px solid var(--toast-edge);
+  box-shadow: var(--t-panel-shadow);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-error   { --toast-edge: var(--red); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-success { --toast-edge: var(--green); }
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-info    { --toast-edge: var(--purple-500); }
+
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) ::-webkit-scrollbar-thumb { background: var(--glass-border); }
+
+/* Cards: the face is the theme's, not a purple gradient. style.css uses
+   ::before on both card types as a decorative overlay; it goes here, and
+   the card table puts its corner indices there instead. */
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card,
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .result-card-face {
+  background: var(--t-card-bg);
+  color: var(--t-card-ink);
+  border: var(--t-card-edge);
+  border-radius: var(--t-card-radius);
+  box-shadow: var(--t-card-shadow);
+  font-family: var(--font-num);
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card::before,
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card:hover:not(.selected):not(.disabled)::before,
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .result-card-face::before {
+  display: none;
+}
+:is([data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card:hover:not(.selected):not(.disabled) {
+  color: var(--t-card-ink);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CARD TABLE — data-theme="table"
+   Green felt under a walnut rail with brass trim, and real playing
+   cards: cream stock, red and black suits, corner indices, and a
+   patterned back that turns over on reveal.
+════════════════════════════════════════════════════════════════ */
+[data-theme="table"] {
+  --bg-base:    #1f4d3a;
+  --bg-surface: #173d2d;
+  --bg-raised:  #1c4635;
+
+  --glass:        rgba(10,30,21,0.55);
+  --glass-border: rgba(201,162,74,0.45);
+  --glass-hover:  rgba(201,162,74,0.16);
+
+  --accent-rgb: 201,162,74;
+  --purple-900: #3a2c10;
+  --purple-700: #6b5220;
+  --purple-600: #8f6d2b;
+  --purple-500: #c9a24a;
+  --purple-400: #d8b765;
+  --purple-300: #e6cc8a;
+  --purple-200: #f0dfb0;
+  --purple-100: #faf3e0;
+  --indigo-500: #a8842f;
+  --indigo-400: #c9a24a;
+  --accent-glow:  rgba(201,162,74,0.22);
+  --accent-glow2: rgba(201,162,74,0.18);
+
+  --text-100: #f6efdc;
+  --text-300: #ddd3b6;
+  --text-500: #b0c4b5;
+  --text-700: #7fa591;
+
+  --green: #8ee0b0;
+  --red:   #ff8f85;
+  --amber: #f2c14e;
+
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+  --r-xl: 14px;
+
+  --font-ui:      'DM Sans', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-heading: 'Fraunces', Georgia, serif;
+  --font-num:     'Fraunces', Georgia, serif;
+  --font-mono:    'IBM Plex Mono', ui-monospace, monospace;
+
+  --t-edge-w: 1px;
+  /* Felt: a fine weave over a pool of lamp light that falls off to the rim. */
+  --t-backdrop:
+    repeating-linear-gradient(45deg, rgba(0,0,0,0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 110% 85% at 50% 40%, #2a6450 0%, #1f4d3a 55%, #11301f 100%);
+  --t-panel: rgba(14,38,27,0.84);
+  --t-panel-shadow: 0 0 0 1px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.32);
+  /* Walnut rail */
+  --t-bar:
+    repeating-linear-gradient(92deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #4d301d 0%, #3a2314 100%);
+  --t-side: rgba(13,36,26,0.78);
+  --t-field: rgba(0,0,0,0.22);
+  --t-field-edge: rgba(201,162,74,0.4);
+  --t-track: rgba(0,0,0,0.32);
+  --t-overlay: rgba(8,22,15,0.8);
+  --t-fill: #c9a24a;
+  --t-fill-hover: #d8b765;
+  --t-on-fill: #1d1406;
+  --t-btn-shadow:       inset 0 1px 0 rgba(255,255,255,0.35), 0 2px 0 #7a5a1e, 0 4px 10px rgba(0,0,0,0.3);
+  --t-btn-shadow-hover: inset 0 1px 0 rgba(255,255,255,0.45), 0 2px 0 #7a5a1e, 0 6px 14px rgba(0,0,0,0.35);
+  --t-title: #f0dfb0;
+
+  --t-card-bg: #f8f2e2;
+  --t-card-ink: #1c1c1c;
+  --t-card-red: #b3202a;
+  --t-card-edge: 1px solid #d8cdb0;
+  --t-card-radius: 8px;
+  --t-card-frame: inset 0 0 0 4px #f8f2e2, inset 0 0 0 5px rgba(179,32,42,0.22);
+  --t-card-shadow: var(--t-card-frame), 0 2px 0 rgba(0,0,0,0.22), 0 8px 18px rgba(0,0,0,0.32);
+  --t-card-back:
+    repeating-linear-gradient(45deg,  rgba(248,242,226,0.24) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(-45deg, rgba(248,242,226,0.24) 0 2px, transparent 2px 9px),
+    #8e1b24;
+
+  --t-avatar-bg:
+    radial-gradient(circle, #b3202a 0 50%, #f6efdc 51% 56%, transparent 57%),
+    repeating-conic-gradient(#f6efdc 0 22.5deg, #b3202a 22.5deg 45deg);
+  --t-avatar-ink: #fff8ea;
+  --t-avatar-radius: 50%;
+}
+
+[data-theme="table"] .room-header { border-bottom: 2px solid #b8893b; }
+[data-theme="table"] .mobile-sm-bar:not(.hidden) { border-top: 2px solid #b8893b; }
+[data-theme="table"] .header-brand { font-weight: 700; color: #f0dfb0; }
+[data-theme="table"] .hero-title { font-weight: 800; letter-spacing: -0.01em; }
+[data-theme="table"] :is(.phase-title, .modal-title, .presenter-room-name) { font-weight: 700; }
+[data-theme="table"] .participant-avatar { text-shadow: 0 1px 1px rgba(0,0,0,0.5); }
+
+/* The logo is a card dealt slightly askew. */
+[data-theme="table"] .hero-logo {
+  width: 62px;
+  height: 86px;
+  background: var(--t-card-bg);
+  color: var(--t-card-ink);
+  font-family: var(--font-num);
+  border-radius: var(--t-card-radius);
+  box-shadow: var(--t-card-shadow);
+  transform: rotate(-8deg);
+  animation: none;
+}
+
+/* Suits run ♠ ♥ ♣ ♦ along the hand, so every other card is red. The
+   variation selector keeps them as text glyphs rather than emoji. */
+[data-theme="table"] :is(.vote-card:nth-child(4n+1), .result-card:nth-child(4n+1) .result-card-face) { --suit: "\2660\FE0E"; --ink: #1c1c1c; }
+[data-theme="table"] :is(.vote-card:nth-child(4n+2), .result-card:nth-child(4n+2) .result-card-face) { --suit: "\2665\FE0E"; --ink: #b3202a; }
+[data-theme="table"] :is(.vote-card:nth-child(4n+3), .result-card:nth-child(4n+3) .result-card-face) { --suit: "\2663\FE0E"; --ink: #1c1c1c; }
+[data-theme="table"] :is(.vote-card:nth-child(4n+4), .result-card:nth-child(4n+4) .result-card-face) { --suit: "\2666\FE0E"; --ink: #b3202a; }
+
+[data-theme="table"] .vote-card,
+[data-theme="table"] .vote-card:hover:not(.selected):not(.disabled),
+[data-theme="table"] .result-card-face {
+  color: var(--ink, #1c1c1c);
+  font-weight: 700;
+}
+[data-theme="table"] .vote-card { font-size: 1.7rem; }
+[data-theme="table"] .result-card-face { font-size: 1.6rem; }
+[data-theme="table"] .presenter-page .result-card-face { font-size: calc(var(--card-w) * 0.42); }
+[data-theme="table"] .presenter-page .result-card-face:not(.no-vote)::before,
+[data-theme="table"] .presenter-page .result-card-face:not(.no-vote)::after { font-size: 0.3em; }
+
+/* Corner indices: the value and the suit, top-left and upside down
+   bottom-right. Read from data-val, so they need no extra markup. */
+[data-theme="table"] .vote-card::before,
+[data-theme="table"] .vote-card::after,
+[data-theme="table"] .vote-card:hover:not(.selected):not(.disabled)::before,
+[data-theme="table"] .result-card-face:not(.no-vote)::before,
+[data-theme="table"] .result-card-face:not(.no-vote)::after {
+  content: attr(data-val) "\A" var(--suit, "");
+  display: block;
+  position: absolute;
+  inset: auto;
+  width: auto;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  opacity: 1;
+  white-space: pre;
+  text-align: center;
+  font-size: 0.34em;
+  font-weight: 700;
+  line-height: 1;
+  color: inherit;
+}
+/* Same selectors as the rule above, so the corners win over its `inset`. */
+[data-theme="table"] .vote-card::before,
+[data-theme="table"] .vote-card:hover:not(.selected):not(.disabled)::before,
+[data-theme="table"] .result-card-face:not(.no-vote)::before { top: 7px; left: 7px; }
+[data-theme="table"] .vote-card::after,
+[data-theme="table"] .result-card-face:not(.no-vote)::after { bottom: 7px; right: 7px; transform: rotate(180deg); }
+/* The slot machine spins the centre label only, so an index would show
+   the real value under a borrowed one. */
+[data-theme="table"] .card-deck.is-spinning .vote-card::before,
+[data-theme="table"] .card-deck.is-spinning .vote-card::after { visibility: hidden; }
+
+[data-theme="table"] .vote-card:hover:not(.selected):not(.disabled) {
+  border-color: #d8cdb0;
+  transform: translateY(-6px);
+  box-shadow: var(--t-card-frame), 0 3px 0 rgba(0,0,0,0.2), 0 14px 24px rgba(0,0,0,0.38);
+}
+[data-theme="table"] .vote-card.selected {
+  border-color: #d8b765;
+  transform: translateY(-14px) rotate(-3deg);
+  box-shadow: var(--t-card-frame), 0 0 0 3px #d8b765, 0 18px 30px rgba(0,0,0,0.45);
+}
+[data-theme="table"] .vote-card.is-jackpot { border-color: #d8b765; }
+
+/* Nobody played: the card stays face down. */
+[data-theme="table"] .result-card-face.no-vote {
+  background: var(--t-card-back);
+  color: transparent;
+  opacity: 0.6;
+}
+[data-theme="table"] .result-card-name { color: var(--text-300); }
+
+/* The reveal turns each card over from its back instead of spinning the
+   finished face in. The flip moves from the wrapper to the face, so the
+   name underneath stays put. */
+[data-theme="table"] .results-cards-grid.is-flipping-in .result-card { animation: none; }
+[data-theme="table"] .results-cards-grid.is-flipping-in .result-card-face:not(.no-vote) {
+  animation: tableFlip 0.7s ease backwards;
+  animation-delay: min(calc((var(--card-index, 0) + 1) * 80ms), 900ms);
+}
+[data-theme="table"] .results-cards-grid.is-flipping-in .result-card-face.no-vote {
+  animation: fadeIn 0.4s ease backwards;
+}
+@keyframes tableFlip {
+  0%     { transform: perspective(600px) rotateY(180deg); background: var(--t-card-back); color: transparent; }
+  50%    { transform: perspective(600px) rotateY(90deg);  background: var(--t-card-back); color: transparent; }
+  50.01% { transform: perspective(600px) rotateY(90deg);  background: var(--t-card-bg);   color: var(--ink, #1c1c1c); }
+  100%   { transform: perspective(600px) rotateY(0deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="table"] .results-cards-grid.is-flipping-in .result-card-face { animation: none !important; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   PAPER — data-theme="paper"
+   Index cards on a ruled pad: warm off-white, blue ink, and a single
+   red for the margin line and whatever you picked. Handwriting for
+   headings and the numbers on the cards, IBM Plex Sans for everything
+   you have to read. Shadows are flat, and the cards sit a little
+   crooked, like they were dropped on a desk.
+════════════════════════════════════════════════════════════════ */
+[data-theme="paper"] {
+  --bg-base:    #f4efe3;
+  --bg-surface: #ece5d4;
+  --bg-raised:  #fffdf7;
+
+  --glass:        #fffdf7;
+  --glass-border: #d6ccb4;
+  --glass-hover:  #f1ead9;
+
+  --accent-rgb: 29,58,138;
+  --purple-900: #0f1f4d;
+  --purple-700: #172f72;
+  --purple-600: #1d3a8a;
+  --purple-500: #1d3a8a;
+  --purple-400: #2f4fa8;
+  /* The light end of the ramp is text on a tint in style.css, which on
+     paper has to be the dark end. */
+  --purple-300: #1d3a8a;
+  --purple-200: #172f72;
+  --purple-100: #e6ebf7;
+  --indigo-500: #1d3a8a;
+  --indigo-400: #2f4fa8;
+  --accent-glow:  rgba(29,58,138,0.12);
+  --accent-glow2: rgba(29,58,138,0.14);
+
+  --text-100: #1b2a4e;
+  --text-300: #3b4766;
+  --text-500: #5f6575;
+  --text-700: #8d8778;
+
+  --green: #23704a;
+  --red:   #c8323c;
+  --amber: #9a6200;
+  --blue:  #1d3a8a;
+
+  --r-sm: 3px;
+  --r-md: 4px;
+  --r-lg: 6px;
+  --r-xl: 8px;
+
+  --shadow-sm:   1px 2px 0 rgba(27,42,78,0.12);
+  --shadow-md:   2px 3px 0 rgba(27,42,78,0.14);
+  --shadow-lg:   3px 5px 0 rgba(27,42,78,0.16);
+  --shadow-card: 2px 3px 0 rgba(27,42,78,0.15);
+
+  --font-ui:      'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'Caveat', 'Segoe Print', cursive;
+  --font-heading: 'Caveat', 'Segoe Print', cursive;
+  --font-num:     'Caveat', 'Segoe Print', cursive;
+  --font-mono:    'IBM Plex Mono', ui-monospace, monospace;
+
+  --t-edge-w: 1px;
+  /* A ruled pad with a red margin. */
+  --t-backdrop:
+    linear-gradient(90deg, transparent 0 63px, rgba(200,50,60,0.32) 63px 65px, transparent 65px),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(29,58,138,0.08) 31px 32px),
+    #f4efe3;
+  --t-panel: #fffdf7;
+  --t-panel-shadow: 2px 3px 0 rgba(27,42,78,0.12);
+  --t-bar: #fffdf7;
+  --t-side: rgba(255,253,247,0.94);
+  --t-field: #ffffff;
+  --t-field-edge: #cfc5ad;
+  --t-track: #e7e0cd;
+  --t-overlay: rgba(244,239,227,0.86);
+  --t-fill: #1d3a8a;
+  --t-fill-hover: #2f4fa8;
+  --t-on-fill: #fffdf7;
+  --t-btn-shadow:       2px 2px 0 rgba(27,42,78,0.25);
+  --t-btn-shadow-hover: 3px 3px 0 rgba(27,42,78,0.28);
+  --t-title: #1d3a8a;
+
+  /* An index card: a blank header band over a red rule, blue lines below. */
+  --t-card-bg:
+    linear-gradient(180deg, #fffef8 0 22px, rgba(200,50,60,0.55) 22px 23px, transparent 23px),
+    repeating-linear-gradient(180deg, transparent 0 13px, rgba(29,58,138,0.14) 13px 14px),
+    #fffef8;
+  --t-card-ink: #1d3a8a;
+  --t-card-edge: 1px solid #ddd3bb;
+  --t-card-radius: 2px;
+  --t-card-shadow: 2px 3px 0 rgba(27,42,78,0.16);
+
+  --t-avatar-bg: #fffdf7;
+  --t-avatar-ink: #1d3a8a;
+  --t-avatar-radius: 50%;
+}
+
+[data-theme="paper"] :is(.hero-title, .header-brand, .presenter-room-name, .phase-title, .modal-title) { font-weight: 700; }
+[data-theme="paper"] .hero-title { font-size: clamp(2.8rem, 7vw, 4rem); line-height: 1; }
+[data-theme="paper"] .header-brand { font-size: 1.6rem; color: #1d3a8a; }
+[data-theme="paper"] .phase-title { font-size: 2.1rem; line-height: 1.1; }
+[data-theme="paper"] .modal-title { font-size: 2rem; line-height: 1.1; }
+[data-theme="paper"] .presenter-room-name { font-size: clamp(2.2rem, 4.2vw, 3.4rem); }
+[data-theme="paper"] .stat-value { font-size: 2.4rem; font-weight: 700; }
+[data-theme="paper"] .presenter-page .stat-value { font-size: 3.2rem; }
+[data-theme="paper"] .participant-avatar { border: 2px solid #1d3a8a; }
+[data-theme="paper"] ::selection { background: rgba(29,58,138,0.2); color: inherit; }
+
+[data-theme="paper"] .hero-logo {
+  width: 64px;
+  height: 84px;
+  background: var(--t-card-bg);
+  color: #c8323c;
+  border: var(--t-card-edge);
+  border-radius: var(--t-card-radius);
+  box-shadow: var(--t-card-shadow);
+  padding-top: 18px;
+  transform: rotate(-4deg);
+  animation: none;
+}
+
+/* Every card sits a little crooked; picking one straightens it up. */
+[data-theme="paper"] :is(.vote-card:nth-child(4n+1), .result-card:nth-child(4n+1) .result-card-face) { --tilt: -2deg; }
+[data-theme="paper"] :is(.vote-card:nth-child(4n+2), .result-card:nth-child(4n+2) .result-card-face) { --tilt: 1.5deg; }
+[data-theme="paper"] :is(.vote-card:nth-child(4n+3), .result-card:nth-child(4n+3) .result-card-face) { --tilt: -0.6deg; }
+[data-theme="paper"] :is(.vote-card:nth-child(4n+4), .result-card:nth-child(4n+4) .result-card-face) { --tilt: 2.2deg; }
+
+[data-theme="paper"] .vote-card,
+[data-theme="paper"] .result-card-face {
+  transform: rotate(var(--tilt, 0deg));
+  font-weight: 700;
+  padding-top: 18px;
+}
+[data-theme="paper"] .vote-card { font-size: 2.1rem; }
+[data-theme="paper"] .result-card-face { font-size: 2.1rem; }
+[data-theme="paper"] .presenter-page .result-card-face { font-size: calc(var(--card-w) * 0.48); padding-top: calc(var(--card-w) * 0.22); }
+[data-theme="paper"] .vote-card:hover:not(.selected):not(.disabled) {
+  border-color: #c9bd9f;
+  transform: rotate(0deg) translateY(-6px);
+  box-shadow: 3px 6px 0 rgba(27,42,78,0.16);
+}
+[data-theme="paper"] .vote-card.selected {
+  color: #c8323c;
+  border-color: #1d3a8a;
+  transform: rotate(0deg) translateY(-12px);
+  box-shadow: 0 0 0 1px #1d3a8a, 4px 8px 0 rgba(27,42,78,0.2);
+}
+[data-theme="paper"] .vote-card.is-jackpot { border-color: #c8323c; }
+[data-theme="paper"] .vote-card.disabled { transform: rotate(var(--tilt, 0deg)); }
+
+[data-theme="paper"] .result-card-face.no-vote {
+  background: transparent;
+  color: var(--text-500);
+  border: 1px dashed #b8ad92;
+  box-shadow: none;
+}
+[data-theme="paper"] .result-card-name { color: var(--text-300); }
+
+[data-theme="paper"] .reveal-btn { background: #c8323c; }
+[data-theme="paper"] .reveal-btn:hover:not(:disabled) { background: #b02a33; }
+
+/* style.css paints the phone vote badge in translucent white with the base
+   colour as text, which is pale on pale here. */
+@media (max-width: 700px) {
+  [data-theme="paper"] .participant-item .participant-status {
+    background: #1d3a8a;
+    color: #fffdf7;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   BLUEPRINT — data-theme="blueprint"
+   The estimate as a technical drawing: cyanotype blue under a white
+   grid, everything drawn in thin white line, draftsman's lettering for
+   headings and numbers and Barlow (a DIN-like face) for the UI. Cards
+   are drawing sheets with a border frame and a dimension line; picking
+   one prints it (white sheet, blue ink), and the reveal plots each card
+   in from top to bottom. One "redline" orange marks what needs doing.
+════════════════════════════════════════════════════════════════ */
+[data-theme="blueprint"] {
+  --bg-base:    #1d4e89;
+  --bg-surface: #194576;
+  --bg-raised:  #1a4a80;
+
+  --glass:        rgba(14,46,86,0.55);
+  --glass-border: rgba(232,241,255,0.55);
+  --glass-hover:  rgba(232,241,255,0.12);
+
+  --accent-rgb: 232,241,255;
+  --purple-900: #0e2e56;
+  --purple-700: #2a5d9c;
+  --purple-600: #9fc2ec;
+  --purple-500: #e8f1ff;
+  --purple-400: #ffffff;
+  --purple-300: #e8f1ff;
+  --purple-200: #ffffff;
+  --purple-100: #ffffff;
+  --indigo-500: #cfe0f5;
+  --indigo-400: #ffffff;
+  --accent-glow:  rgba(232,241,255,0.2);
+  --accent-glow2: rgba(232,241,255,0.22);
+
+  --text-100: #f4f8ff;
+  --text-300: #d6e5f8;
+  --text-500: #a9c6ea;
+  --text-700: #7fa4d2;
+
+  --green: #8ff0c0;
+  --red:   #ffb4a2;
+  --amber: #ffd27a;
+
+  --r-sm: 0;
+  --r-md: 2px;
+  --r-lg: 2px;
+  --r-xl: 3px;
+  --r-full: 9999px;
+
+  --shadow-sm:   none;
+  --shadow-md:   none;
+  --shadow-lg:   none;
+  --shadow-card: none;
+  --shadow-glow: none;
+
+  --font-ui:      'Barlow', system-ui, sans-serif;
+  --font-display: 'Architects Daughter', 'Segoe Print', cursive;
+  --font-heading: 'Architects Daughter', 'Segoe Print', cursive;
+  --font-num:     'Architects Daughter', 'Segoe Print', cursive;
+  --font-mono:    'IBM Plex Mono', ui-monospace, monospace;
+
+  --t-edge-w: 1px;
+  /* Cyanotype paper: a fine grid, a heavier one every fifth line, and a
+     little uneven exposure towards the corners. */
+  --t-backdrop:
+    linear-gradient(rgba(232,241,255,0.16) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, rgba(232,241,255,0.16) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(rgba(232,241,255,0.07) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(232,241,255,0.07) 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(ellipse 120% 90% at 50% 45%, #2259a0 0%, #1d4e89 55%, #163f73 100%);
+  --t-panel: rgba(18,58,106,0.88);
+  --t-panel-shadow: none;
+  --t-bar: rgba(16,52,96,0.94);
+  --t-side: rgba(18,56,102,0.82);
+  --t-field: rgba(10,36,70,0.35);
+  --t-field-edge: rgba(232,241,255,0.5);
+  --t-track: rgba(232,241,255,0.14);
+  --t-overlay: rgba(14,40,74,0.82);
+  /* Primary actions are a "print": white sheet, blue ink. */
+  --t-fill: #f4f8ff;
+  --t-fill-hover: #ffffff;
+  --t-on-fill: #163f73;
+  --t-btn-shadow: none;
+  --t-btn-shadow-hover: 3px 3px 0 rgba(10,36,70,0.45);
+  --t-title: #ffffff;
+
+  --t-card-bg: rgba(232,241,255,0.05);
+  --t-card-ink: #f4f8ff;
+  --t-card-edge: 1.5px solid #e8f1ff;
+  --t-card-radius: 0;
+  --t-card-shadow: none;
+
+  --t-avatar-bg: transparent;
+  --t-avatar-ink: #f4f8ff;
+  --t-avatar-radius: 50%;
+
+  --redline: #ff8a5c;
+}
+
+[data-theme="blueprint"] .room-header { border-bottom: 1.5px solid #e8f1ff; }
+[data-theme="blueprint"] .hero-title { font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; }
+[data-theme="blueprint"] .header-brand { font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; }
+[data-theme="blueprint"] :is(.phase-title, .modal-title, .presenter-room-name) { font-weight: 400; letter-spacing: 0.03em; }
+[data-theme="blueprint"] .stat-value { font-weight: 400; }
+[data-theme="blueprint"] :is(.panel-title, .sm-section-title, .presenter-section-title, .stat-label) {
+  color: var(--text-300);
+  letter-spacing: 0.16em;
+}
+[data-theme="blueprint"] .participant-avatar { border: 1.5px solid #e8f1ff; }
+[data-theme="blueprint"] .btn-primary { border: 1.5px solid #e8f1ff; }
+/* Redline: the one thing on screen that wants doing. */
+[data-theme="blueprint"] .reveal-btn { background: var(--redline); color: #2a1206; }
+[data-theme="blueprint"] .reveal-btn:hover:not(:disabled) { background: #ffa47f; }
+[data-theme="blueprint"] .presenter-code { font-family: var(--font-num); color: #ffffff; }
+[data-theme="blueprint"] ::selection { background: rgba(255,138,92,0.45); color: #fff; }
+
+[data-theme="blueprint"] .hero-logo {
+  background: transparent;
+  color: #f4f8ff;
+  border: 1.5px solid #e8f1ff;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 4px #1d4e89, inset 0 0 0 5px rgba(232,241,255,0.6);
+  font-family: var(--font-num);
+  animation: none;
+}
+
+/* The drawing sheet. Every line is currentColor, so printing a card (the
+   selected state) only has to swap the two colours. ::after is the border
+   frame, ::before the dimension line across the top. */
+[data-theme="blueprint"] .vote-card,
+[data-theme="blueprint"] .result-card-face:not(.no-vote) {
+  font-weight: 400;
+  padding-top: 8px;
+  border-color: currentColor;
+}
+[data-theme="blueprint"] .vote-card { font-size: 1.7rem; }
+[data-theme="blueprint"] .result-card-face { font-size: 1.7rem; }
+[data-theme="blueprint"] .presenter-page .result-card-face { font-size: calc(var(--card-w) * 0.44); }
+
+[data-theme="blueprint"] .vote-card::after,
+[data-theme="blueprint"] .result-card-face:not(.no-vote)::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid currentColor;
+  opacity: 0.55;
+  pointer-events: none;
+}
+[data-theme="blueprint"] .vote-card::before,
+[data-theme="blueprint"] .vote-card:hover:not(.selected):not(.disabled)::before,
+[data-theme="blueprint"] .result-card-face:not(.no-vote)::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 11px 10px auto 10px;
+  width: auto;
+  height: 7px;
+  border-radius: 0;
+  opacity: 0.8;
+  border-left: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+
+[data-theme="blueprint"] .vote-card:hover:not(.selected):not(.disabled) {
+  background: rgba(232,241,255,0.12);
+  color: #ffffff;
+  transform: translateY(-5px);
+  box-shadow: 4px 4px 0 rgba(10,36,70,0.4);
+}
+[data-theme="blueprint"] .vote-card.selected {
+  background: #f4f8ff;
+  color: #163f73;
+  border-color: #f4f8ff;
+  transform: translateY(-10px);
+  box-shadow: 0 0 0 3px var(--redline), 6px 8px 0 rgba(10,36,70,0.45);
+}
+[data-theme="blueprint"] .vote-card.is-jackpot { border-color: var(--redline); }
+
+[data-theme="blueprint"] .result-card-face.no-vote {
+  background: transparent;
+  color: var(--text-500);
+  border: 1.5px dashed rgba(232,241,255,0.45);
+}
+[data-theme="blueprint"] .result-card-name { color: var(--text-300); }
+
+/* The reveal plots each sheet in from the top instead of flipping it. */
+[data-theme="blueprint"] .results-cards-grid.is-flipping-in .result-card { animation: none; }
+[data-theme="blueprint"] .results-cards-grid.is-flipping-in .result-card-face {
+  animation: blueprintPlot 0.6s linear backwards;
+  animation-delay: min(calc((var(--card-index, 0) + 1) * 90ms), 900ms);
+}
+@keyframes blueprintPlot {
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="blueprint"] .results-cards-grid.is-flipping-in .result-card-face { animation: none !important; }
+}

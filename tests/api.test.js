@@ -80,6 +80,27 @@ describe('REST API Routes (/api & /health)', () => {
     assert.ok(res.body.url.includes('TEST02'));
   });
 
+  test('GET /api/rooms/:id/qr colours the code for each picker theme and falls back to dark', async () => {
+    rooms['QRTHEME'] = { id: 'QRTHEME', name: 'QR Theme', participants: {} };
+    // A fixed host, so the encoded link is the same every call and only the
+    // colours can tell two codes apart.
+    const qrFor = async (theme) =>
+      (await request(app).get(`/api/rooms/QRTHEME/qr?theme=${theme}`).set('Host', 'poker.example.com')).body.qr;
+
+    const dark = await qrFor('dark');
+    const seen = new Set([dark]);
+    for (const theme of ['light', 'coral', 'table', 'paper', 'blueprint']) {
+      const qr = await qrFor(theme);
+      assert.ok(!seen.has(qr), `${theme} should get its own colours, not another theme's`);
+      seen.add(qr);
+    }
+    // Inherited keys are not themes: without the own-property check these
+    // would index into Object.prototype and hand QRCode a function.
+    for (const junk of ['bogus', 'constructor', '__proto__']) {
+      assert.strictEqual(await qrFor(junk), dark, `for ${junk}`);
+    }
+  });
+
   test('GET /api/rooms/:id/qr honours a baseUrl that matches the requested host', async () => {
     rooms['TEST03'] = { id: 'TEST03', name: 'QR Room', participants: {} };
     const res = await request(app)
