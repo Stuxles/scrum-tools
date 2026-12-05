@@ -12,6 +12,7 @@ import {
   QR_CODE_SIZE_PX, QR_CODE_MARGIN,
 } from '../config.js';
 import { createRateLimiter }    from '../utils/rateLimiter.js';
+import { normalizeRoomId }      from '../utils/roomId.js';
 
 const router = Router();
 
@@ -28,6 +29,14 @@ router.get('/health', (_req, res) => res.json({ status: 'ok' }));
 //      while a single room/QR endpoint still can't be hammered.
 router.use(createRateLimiter({ windowMs: REST_RATE_LIMIT_GLOBAL_WINDOW_MS, max: REST_RATE_LIMIT_GLOBAL_MAX }));
 
+// Room codes are stored uppercase; the socket handlers already normalize what
+// clients send, so do the same here or a lowercase code typed by hand 404s.
+// Runs before roomLimiter so `abc123` and `ABC123` share one budget.
+function normalizeRoomParam(req, _res, next) {
+  req.params.id = normalizeRoomId(req.params.id);
+  next();
+}
+
 const roomLimiter = createRateLimiter({
   windowMs: REST_RATE_LIMIT_ROOM_WINDOW_MS,
   max: REST_RATE_LIMIT_ROOM_MAX,
@@ -38,7 +47,7 @@ const roomLimiter = createRateLimiter({
 router.get('/config', (_req, res) => res.json({ appName: APP_NAME, version: APP_VERSION }));
 
 // ─── Room info ────────────────────────────────────────────────────────────────
-router.get('/rooms/:id', roomLimiter, (req, res) => {
+router.get('/rooms/:id', normalizeRoomParam, roomLimiter, (req, res) => {
   const room = rooms[req.params.id];
   if (!room) return res.status(404).json({ error: 'Room not found' });
   res.json({ exists: true, name: room.name });
@@ -100,7 +109,7 @@ function resolveQrOrigin(req) {
   return requestOrigin;
 }
 
-router.get('/rooms/:id/qr', roomLimiter, async (req, res) => {
+router.get('/rooms/:id/qr', normalizeRoomParam, roomLimiter, async (req, res) => {
   const room = rooms[req.params.id];
   if (!room) return res.status(404).json({ error: 'Room not found' });
 
