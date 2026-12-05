@@ -136,7 +136,6 @@ body:has(.presenter-page) .bg-orb { animation: none; }
   .online-dot,
   .hero-logo,
   .reveal-btn,
-  .spinner,
   .results-cards-grid.is-flipping-in .result-card { animation: none !important; }
 }
 
@@ -253,32 +252,6 @@ label.field-label {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-bottom: 8px;
-}
-
-/* ── Badges ──────────────────────────────────────────────────── */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: var(--r-full);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.badge-purple {
-  background: rgba(var(--accent-rgb),0.2);
-  color: var(--purple-300);
-  border: 1px solid rgba(var(--accent-rgb),0.3);
-}
-.badge-green {
-  background: rgba(52,211,153,0.15);
-  color: var(--green);
-  border: 1px solid rgba(52,211,153,0.25);
-}
-.badge-amber {
-  background: rgba(251,191,36,0.12);
-  color: var(--amber);
-  border: 1px solid rgba(251,191,36,0.2);
 }
 
 /* ── Toast Notifications ─────────────────────────────────────── */
@@ -485,8 +458,6 @@ html.australia-mode body {
 
 /* ── Utility ─────────────────────────────────────────────────── */
 .hidden   { display: none !important; }
-.sr-only  { position:absolute; width:1px; height:1px; clip:rect(0,0,0,0); overflow:hidden; }
-.relative { position: relative; }
 
 /* ════════════════════════════════════════════════════════════════
    INDEX PAGE
@@ -591,12 +562,6 @@ html.australia-mode body {
 
 .field + .field { margin-top: 16px; }
 
-.field-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
 .custom-cards-field { margin-top: 12px; }
 
 /* ════════════════════════════════════════════════════════════════
@@ -700,23 +665,6 @@ html.australia-mode body {
   50%      { opacity:0.5; }
 }
 
-.my-name-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--glass);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--r-full);
-  padding: 5px 12px;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--text-300);
-  cursor: pointer;
-  transition: all 0.2s;
-  max-width: 140px;
-}
-.my-name-btn:hover { background: var(--glass-hover); color: var(--text-100); }
 .my-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── Room Body ───────────────────────────────────────────────── */
@@ -1370,25 +1318,6 @@ html.australia-mode body {
   text-align: right;
 }
 
-/* ── Waiting overlay (participant, not master) ────────────────── */
-.waiting-overlay {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 32px;
-  text-align: center;
-}
-.spinner {
-  width: 48px; height: 48px;
-  border: 3px solid var(--glass-border);
-  border-top-color: var(--purple-400);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-
 /* Hidden on desktop (>1024px) by default because the sm-panel sidebar already has all buttons */
 .mobile-sm-bar {
   display: none !important;
@@ -1501,7 +1430,6 @@ html.australia-mode body {
   .header-brand span:last-child { display: none; }
   .room-name-display { max-width: 80px; font-size: 0.85rem; }
   #header-spectator-text { display: none; }
-  .my-name-btn { padding: 4px 8px; max-width: 90px; }
 
   .voting-area { padding: 16px 12px; gap: 20px; }
   .card-deck { gap: 8px; }
@@ -1579,12 +1507,6 @@ html.australia-mode body {
   background: rgba(var(--accent-rgb),0.09);
   border-color: rgba(var(--accent-rgb),0.2);
 }
-[data-theme="light"] .my-name-btn {
-  background: rgba(0,0,0,0.05);
-  border-color: rgba(0,0,0,0.1);
-  color: var(--text-300);
-}
-[data-theme="light"] .my-name-btn:hover { background: rgba(0,0,0,0.09); }
 [data-theme="light"] .input {
   background: rgba(255,255,255,0.9);
   border-color: rgba(0,0,0,0.12);
