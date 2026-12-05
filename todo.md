@@ -214,6 +214,19 @@ screen, neither of them a bug.
 - **Escape closes modals**; a modal taller than a phone screen scrolls inside
   itself; two quick taps on a card no longer zoom on iOS.
 
+### Flow gets livelier (December 2026)
+
+- **Sections, tints, motion and its own wording** — Flow was correct but
+  flat: light grey from top to bottom. The results now sit in a dark
+  block with white numbers; turquoise marks "voted" (status dot, the
+  status bar, progress) and three soft tints colour the avatars and the
+  spread; outline buttons are 3px. On reveal, a coral dot runs along the
+  line from each end into the average and the node pulses as it lands
+  (off under reduced motion). A few strings are reworded while Flow is
+  on, via `flow:` keys in `i18n.js` that `t()` prefers for the active
+  theme ("Alles gekoppeld", "Verstuurd ✓"); a theme switch re-renders
+  them. `tests/i18n.test.js` covers the lookup.
+
 ### Flow theme replaces coral (December 2026)
 
 - **Coral is gone; Flow replaces it** — coral sat on the glass

@@ -109,6 +109,10 @@ export const translations = {
     'presenter-closed': 'Deze room bestaat niet meer.',
     'vote-status-text-init': 'Nog niet gestemd',
     'results-phase-title': '🎉 Resultaten',
+    'flow:results-phase-title': 'Alles gekoppeld',
+    'flow:voting-phase-title': 'Stuur je schatting door',
+    'flow:vote-status-picked': 'Verstuurd ✓',
+    'flow:vote-status-text-init': 'Nog niets verstuurd',
     'sm-section-progress': 'Voortgang',
     'sm-section-actions': 'Acties',
     'sm-reveal-btn': '🃏 Reveal',
@@ -310,6 +314,10 @@ export const translations = {
     'presenter-closed': 'This room no longer exists.',
     'vote-status-text-init': 'No card selected',
     'results-phase-title': '🎉 Results',
+    'flow:results-phase-title': 'All connected',
+    'flow:voting-phase-title': 'Send in your estimate',
+    'flow:vote-status-picked': 'Sent ✓',
+    'flow:vote-status-text-init': 'Nothing sent yet',
     'sm-section-progress': 'Progress',
     'sm-section-actions': 'Actions',
     'sm-reveal-btn': '🃏 Reveal',
@@ -412,6 +420,24 @@ export function getLang() {
 }
 
 /**
+ * A theme can reword a few strings: a `<theme>:<key>` entry wins over
+ * `<key>` while that theme is on. Only Flow does this, for a little wink
+ * in its tone. Own-property lookups only, so a theme name like
+ * 'constructor' can never reach the prototype.
+ * @param {string} lang
+ * @param {string} key
+ * @returns {string|undefined}
+ */
+function themed(lang, key) {
+  // No document in Node, where the tests import this module.
+  const theme = globalThis.document?.documentElement?.getAttribute('data-theme');
+  if (!theme) return undefined;
+  const k = `${theme}:${key}`;
+  const table = translations[lang] || translations.nl;
+  return Object.hasOwn(table, k) ? table[k] : undefined;
+}
+
+/**
  * Get translation by key, replacing optional {param} placeholders.
  * @param {string} key
  * @param {Record<string, any>} [params]
@@ -419,7 +445,7 @@ export function getLang() {
  */
 export function t(key, params = {}) {
   const lang = getLang();
-  let str = translations[lang]?.[key] || translations.nl[key] || key;
+  let str = themed(lang, key) || translations[lang]?.[key] || translations.nl[key] || key;
   for (const [k, v] of Object.entries(params)) {
     str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), v);
   }
@@ -506,4 +532,12 @@ export function initI18n(onLangChange) {
       window.dispatchEvent(new CustomEvent('lang-changed', { detail: nextLang }));
     });
   }
+
+  // Themed wording (see themed()) follows a theme switch the same way it
+  // follows a language switch: the pages re-render on 'lang-changed'.
+  window.addEventListener('theme-changed', () => {
+    applyI18n();
+    onLangChange?.();
+    window.dispatchEvent(new CustomEvent('lang-changed', { detail: getLang() }));
+  });
 }
