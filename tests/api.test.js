@@ -89,7 +89,7 @@ describe('REST API Routes (/api & /health)', () => {
 
     const dark = await qrFor('dark');
     const seen = new Set([dark]);
-    for (const theme of ['light', 'coral', 'table', 'paper', 'blueprint']) {
+    for (const theme of ['light', 'flow', 'table', 'paper', 'blueprint']) {
       const qr = await qrFor(theme);
       assert.ok(!seen.has(qr), `${theme} should get its own colours, not another theme's`);
       seen.add(qr);
