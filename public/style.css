@@ -2045,8 +2045,10 @@ html.australia-mode body {
   from { opacity: 0; transform: translateY(-28px) rotate(-6deg) scale(0.9); }
   to   { opacity: 1; transform: none; }
 }
+/* !important because each theme brings its own arrival (themes.css),
+   and those selectors outrank this one. */
 @media (prefers-reduced-motion: reduce) {
-  .waiting-card, .waiting-seat.is-voted .waiting-card { animation: none; }
+  .waiting-card, .waiting-seat.is-voted .waiting-card { animation: none !important; }
 }
 .presenter-empty-text { color: var(--text-300); font-size: 1.05rem; }
 

@@ -201,6 +201,9 @@ screen, neither of them a bug.
   (`--t-card-back`, else its fill); blueprint draws an outline, Flow puts
   the seats on its reveal lines and lights a connector turquoise per vote.
   Seats update in place so only the card that just turned animates.
+  Each theme has its own arrival: the card table deals the card in,
+  blueprint plots the sheet, paper lays an index card down askew, Flow
+  raises it from its connector; Classic drops it in.
 
 ### Review follow-ups (November 2026)
 
