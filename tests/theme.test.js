@@ -13,7 +13,7 @@ describe('theme picker', () => {
   });
 
   test('each theme reads as itself', () => {
-    for (const mode of ['coral', 'dark', 'light']) {
+    for (const mode of ['coral', 'dark', 'light', 'table', 'paper']) {
       assert.strictEqual(normalizeTheme(mode), mode);
     }
   });

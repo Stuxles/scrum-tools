@@ -204,6 +204,16 @@ screen, neither of them a bug.
 - **Escape closes modals**; a modal taller than a phone screen scrolls inside
   itself; two quick taps on a card no longer zoom on iOS.
 
+### Card table and paper themes (December 2026)
+
+- **Two themes with their own material, not just a new accent** — the
+  existing three only move hue over the same Inter, frosted glass and purple
+  gradients. `public/themes.css` adds a card table (felt, walnut rail, brass,
+  cream playing cards with suits, corner indices and a back that turns over on
+  reveal) and paper (ruled pad, index cards, blue ink, Caveat for headings and
+  numbers). Both are scoped to their own `data-theme`, so dark, light and
+  coral are untouched. A retro arcade theme was designed too and parked.
+
 ### Results and deck form (November 2026)
 
 - **The revealed results are a snapshot** (`revealRoom()` in

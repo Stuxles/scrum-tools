@@ -10,11 +10,14 @@ import { t } from './utils/i18n.js';
     First entry is the default: it is what `normalizeTheme` falls back to and
     what the inline bootstrap in each page head applies when nothing is
     stored. Changing the order changes the default — keep the two in step. */
-const ORDER = ['coral', 'dark', 'light'];
+const ORDER = ['coral', 'dark', 'light', 'table', 'paper'];
 const THEMES = {
   dark:  { icon: '🌙', label: 'theme-dark',  sub: 'theme-mode-dark'  },
   light: { icon: '☀️', label: 'theme-light', sub: 'theme-mode-light' },
   coral: { icon: '🪸', label: 'theme-coral', sub: 'theme-mode-coral' },
+  // These two live in themes.css rather than style.css.
+  table:  { icon: '🃏', label: 'theme-table',  sub: 'theme-mode-table'  },
+  paper:  { icon: '📝', label: 'theme-paper',  sub: 'theme-mode-paper'  },
 };
 
 /** The stored theme is user-writable, so anything unknown reads as the first.
