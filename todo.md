@@ -204,6 +204,17 @@ screen, neither of them a bug.
 - **Escape closes modals**; a modal taller than a phone screen scrolls inside
   itself; two quick taps on a card no longer zoom on iOS.
 
+### Flow theme replaces coral (December 2026)
+
+- **Coral is gone; Flow is the default theme** — coral sat on the glass
+  design and never got a look of its own. Flow in `public/themes.css` is
+  clean and businesslike: Montserrat, dark grey #333840 for bars and
+  buttons, coral #EA515C only as an accent (a full stop after titles, the
+  tab underline, the picked card), pill buttons, flat 15px cards with a
+  shadow only on floating elements. On reveal, lines run from every card
+  into the average. A saved `coral` maps to `flow` (`LEGACY_THEMES` in
+  `theme.js` and the head bootstraps). Classic is now dark and light only.
+
 ### Card table and paper themes (December 2026)
 
 - **Two themes with their own material, not just a new accent** — the
