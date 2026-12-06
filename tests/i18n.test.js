@@ -58,3 +58,16 @@ describe('themed wording', () => {
     }
   });
 });
+
+// The participant list labels every row with one of these. They used to be
+// two keys and a hardcoded 'Scrum Master'; a role without a key in both
+// languages would show up untranslated or as the bare key.
+describe('role labels', () => {
+  test('every role the participant list shows has a key in both languages', () => {
+    for (const l of ['nl', 'en']) {
+      for (const k of ['role-master', 'role-spectator', 'role-participant']) {
+        assert.ok(translations[l][k], `${l}: ${k} missing`);
+      }
+    }
+  });
+});

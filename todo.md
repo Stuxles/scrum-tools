@@ -105,47 +105,41 @@ wipes active sessions.
 - **Deliberate trade-off:** the README sells "no database needed" as a feature.
   Only pick this up if it actually gets in the way in practice.
 
-### 6. Test coverage for voting itself
-**Priority: low** — the gap that let the card-deck bug through is closed
-(`tests/bugfixes.test.js` now covers every deck type, custom decks, an unknown
-deck type and the lower bound of 2 cards). What is still not tested on its own:
+### 6. Presenter screen on a big TV: the page around the cards
+**Priority: low.** Checked in headless Chrome at 1920×1080, 2560×1440 and
+3840×2160 (December 2026). The result cards now grow with the screen (see
+**Done**), but everything around them is sized in `px`/`rem`: the
+participant list, the stats block, the header and the QR panel. At
+2560×1440 that block is readable from a desk, at 3840×2160 it gets small.
 
-- `handleVote` — a card that is not in the deck is ignored, voting after a
-  reveal does nothing, and clicking the same card again clears the vote.
-- `handleToggleSpectator` — the vote is cleared when switching to spectator,
-  and the remaining voters may be complete because of it.
-- These paths go through `applyAutoReveal()` and so share the predicate that
-  bug 2 corrected; right now they are only covered indirectly.
-
-### 7. Small inconsistencies from the flicker review
-**Priority: low.** None of this is visible to a user today, but these are
-places where two pieces of code disagree with each other.
-
-- **The role "Scrum Master" is hardcoded in `render-users.js`.** Next to
-  `role-spectator` and `role-participant`, which go through `t()` properly.
-  There is no `role-master` key; that has to be added in both languages first.
-- **`#header-spectator-btn` is not in the header.** It moved to the options
-  modal but kept its name, which points the wrong way when you go looking for
-  the button (and when writing a test).
-
-### 8. Presenter screen: a large-screen test
-**Priority: low.** Two things left over after the code review of the
-presenter screen, neither of them a bug.
-
-- **Never tested on a real 1920×1080 screen.** Only 1100×800, 1500×850 and
-  1600×900 verified in the browser pane. The result cards scale on `vw` but
-  stop at 132px wide (`--card-w: clamp(84px, 7vw, 132px)` on
-  `.presenter-page .results-cards-grid` in `public/style.css`) — on a bigger
-  or more distant TV they may look relatively small. Raise the ceiling after
-  an actual test on such a screen.
+- Most TVs at 4K run with 150–200% scaling, which hands the page a CSS
+  viewport of 1920–2560 wide, where this looks fine. Only act on it after
+  an actual TV shows it too small; browser zoom (Ctrl +) is the quick fix.
+- If it is needed: a `font-size` on `.presenter-page` that scales with `vw`
+  above ~2000px, so the `rem`-based parts follow along.
 - **Empty column on an empty room.** The participants column gets `hidden`
   while nobody is there, but keeps its track in the grid. Deliberate: nothing
-  jumps when the first participant arrives. Only worth addressing if that empty
-  strip actually bothers someone.
+  jumps when the first participant arrives. Only worth addressing if that
+  empty strip actually bothers someone.
 
 ---
 
 ## ✅ Done
+
+### Voting tests and small cleanups (December 2026)
+
+- **Direct tests for voting** — `tests/voting.test.js` calls `handleVote`
+  and `handleToggleSpectator` on a seeded room: a card not in the deck is
+  ignored, voting after a reveal does nothing, clicking the same card again
+  clears the vote, switching to spectator clears it and can complete the
+  round for auto-reveal, plus the cases where it must not reveal.
+- **`role-master` i18n key** — the participant list no longer hardcodes
+  "Scrum Master".
+- **`#header-spectator-btn` is now `#options-role-btn`** (with
+  `#options-role-icon` and `#options-role-text`), after where it lives.
+- **Bigger result cards on big screens** — the `--card-w` ceilings went from
+  132/100/78px to 200/150/116px. At 1920×1080 nothing changes visibly
+  (7vw ≈ 134px); at 2560×1440 eight cards are 179px instead of 132px.
 
 ### Open-server hardening (December 2026)
 

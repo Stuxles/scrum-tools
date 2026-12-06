@@ -63,9 +63,9 @@ export function initRoomPage(socket, urlRoomId) {
   const australiaLabel   = document.getElementById('australia-label');
 
   const btnClaimSm       = document.getElementById('btn-claim-sm');
-  const headerSpectatorBtn  = document.getElementById('header-spectator-btn');
-  const headerSpectatorText = document.getElementById('header-spectator-text');
-  const headerSpectatorIcon = document.getElementById('header-spectator-icon');
+  const optionsRoleBtn   = document.getElementById('options-role-btn');
+  const optionsRoleText  = document.getElementById('options-role-text');
+  const optionsRoleIcon  = document.getElementById('options-role-icon');
   const headerNameBtn    = document.getElementById('header-name-btn');
   const headerMyName     = document.getElementById('header-my-name');
   const btnSwitchToVoter = document.getElementById('btn-switch-to-voter');
@@ -340,16 +340,16 @@ export function initRoomPage(socket, urlRoomId) {
 
     // Available to everyone, host included: sitting a round out is now the
     // only way to not vote, so the host needs the toggle as much as anyone.
-    if (headerSpectatorBtn) {
-      headerSpectatorBtn.classList.remove('hidden');
+    if (optionsRoleBtn) {
+      optionsRoleBtn.classList.remove('hidden');
       if (optionsRowSpectator) optionsRowSpectator.classList.remove('hidden');
-      if (headerSpectatorText) headerSpectatorText.textContent = isSpec ? t('role-spectator') : t('role-voter');
-      if (headerSpectatorIcon) headerSpectatorIcon.textContent = isSpec ? '👁️' : '🃏';
+      if (optionsRoleText) optionsRoleText.textContent = isSpec ? t('role-spectator') : t('role-voter');
+      if (optionsRoleIcon) optionsRoleIcon.textContent = isSpec ? '👁️' : '🃏';
       if (optionsCurrentRole) optionsCurrentRole.textContent = isSpec ? (t('role-spectator') || 'Toeschouwer') : (t('role-voter') || 'Stemmer');
       const roleLabel = isSpec ? t('role-spectator') : t('role-voter');
       if (roleLabel) {
-        headerSpectatorBtn.title = roleLabel;
-        headerSpectatorBtn.setAttribute('aria-label', roleLabel);
+        optionsRoleBtn.title = roleLabel;
+        optionsRoleBtn.setAttribute('aria-label', roleLabel);
       }
     }
 
@@ -628,8 +628,8 @@ export function initRoomPage(socket, urlRoomId) {
     toast(newSpec ? t('toast-spectator-on') : t('toast-spectator-off'), 'info');
   }
 
-  if (headerSpectatorBtn) {
-    headerSpectatorBtn.addEventListener('click', () => toggleSpectator());
+  if (optionsRoleBtn) {
+    optionsRoleBtn.addEventListener('click', () => toggleSpectator());
   }
   if (btnSwitchToVoter) {
     btnSwitchToVoter.addEventListener('click', () => toggleSpectator(false));
