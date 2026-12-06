@@ -1736,9 +1736,11 @@ html.australia-mode body {
 /* Cards shrink as the team grows, so a full sprint team still fits on screen
    without anyone having to scroll a projector. Set from presenter-page.js,
    which knows the head count. */
-.presenter-page .results-cards-grid { gap: 20px; --card-w: clamp(84px, 7vw, 200px); }
-.presenter-page .results-cards-grid[data-size="md"] { gap: 16px; --card-w: clamp(68px, 5.2vw, 150px); }
-.presenter-page .results-cards-grid[data-size="sm"] { gap: 12px; --card-w: clamp(54px, 4vw, 116px); }
+/* One card size for the seats while voting and the cards at the reveal, so
+   a card turns over where it lay instead of growing or shrinking. */
+.presenter-page :is(.results-cards-grid, .waiting-grid) { gap: 20px; --card-w: clamp(84px, 7vw, 200px); }
+.presenter-page :is(.results-cards-grid, .waiting-grid)[data-size="md"] { gap: 16px; --card-w: clamp(68px, 5.2vw, 150px); }
+.presenter-page :is(.results-cards-grid, .waiting-grid)[data-size="sm"] { gap: 12px; --card-w: clamp(54px, 4vw, 116px); }
 
 .presenter-page .result-card-face {
   width: var(--card-w);
@@ -1966,29 +1968,25 @@ html.australia-mode body {
    table) swaps it for that one in themes.css, so the seat matches the back
    its reveal flips over from. */
 .presenter-table { border-radius: var(--r-lg); padding: 20px 24px 28px; }
+/* Card size and gaps come from the results grid's rule above. */
 .waiting-grid {
-  --seat-w: 120px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 22px 18px;
   /* The results panel puts its 20px flex gap after the title's 12px
      margin; here the two margins collapse into the larger one. 32px puts
      the seats and the revealed cards at the same height. */
   margin-top: 32px;
 }
-.waiting-grid[data-size="md"] { --seat-w: 92px; }
-.waiting-grid[data-size="sm"] { --seat-w: 68px; }
 .waiting-seat {
-  width: var(--seat-w);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .waiting-card {
   position: relative;
-  width: 100%;
+  width: var(--card-w);
   aspect-ratio: 5 / 7;
   border-radius: var(--t-card-radius, var(--r-lg));
   border: 2px dashed var(--text-700);
@@ -2001,7 +1999,7 @@ html.australia-mode body {
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: calc(var(--seat-w) * 0.3);
+  font-size: calc(var(--card-w) * 0.3);
   line-height: 1;
   color: var(--text-500);
 }
@@ -2020,13 +2018,15 @@ html.australia-mode body {
   border: 2px solid rgba(255,255,255,0.35);
   border-radius: calc(var(--t-card-radius, var(--r-lg)) * 0.6);
 }
+/* Sized like the names under the revealed cards, so a seat is as wide as
+   the card that replaces it. */
 .waiting-name {
-  max-width: 100%;
+  max-width: calc(var(--card-w) * 1.15);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: clamp(0.75rem, calc(var(--card-w) * 0.11), 0.95rem);
   color: var(--text-300);
 }
 .waiting-seat.is-voted .waiting-name { color: var(--text-100); }
