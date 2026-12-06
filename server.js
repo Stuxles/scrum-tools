@@ -25,6 +25,7 @@ import path       from 'path';
 import { fileURLToPath } from 'url';
 
 import { PORT, PUBLIC_URL, CORS_ORIGIN, APP_NAME, TRUST_PROXY } from './src/config.js';
+import { originGuard } from './src/utils/requestOrigin.js';
 import { initBroadcast }                 from './src/utils/broadcast.js';
 import apiRouter                         from './src/routes/api.js';
 import { initSocketHandlers }            from './src/socket/index.js';
@@ -52,8 +53,11 @@ app.use((req, res) => {
 });
 
 // ─── Socket.IO ───────────────────────────────────────────────────────────────
+// Own pages (and CORS_ORIGIN) only; see src/utils/requestOrigin.js for why
+// the real check is `allowRequest` and not the `cors` option.
 const io = new Server(server, {
   cors: { origin: CORS_ORIGIN, methods: ['GET', 'POST'] },
+  allowRequest: originGuard({ allowed: CORS_ORIGIN, publicUrl: PUBLIC_URL }),
 });
 
 initBroadcast(io);

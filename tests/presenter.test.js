@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import http from 'http';
 import { Server } from 'socket.io';
 import { io as ioc } from 'socket.io-client';
-import { initBroadcast, closeRoom } from '../src/utils/broadcast.js';
+import { initBroadcast, closeRoom, isRoomUnattended, scheduleEmptyRoomCleanup } from '../src/utils/broadcast.js';
+import { MAX_DISPLAYS_PER_ROOM, SCREEN_ONLY_ROOM_MS, RECONNECT_GRACE_PERIOD_MS } from '../src/config.js';
 import { initSocketHandlers } from '../src/socket/index.js';
 import { rooms, deleteRoom } from '../src/store/rooms.js';
 
@@ -215,7 +216,7 @@ describe('Presenter screens (displays are not participants)', () => {
     await Promise.all([onA, onB]);
   });
 
-  test('a watching screen keeps the room alive after the last participant leaves', async () => {
+  test('a watching screen keeps the room alive after the last participant leaves, for a while', async () => {
     const creator = createClient();
     await waitForConnect(creator);
     const roomId = await makeRoom(creator);
@@ -229,18 +230,87 @@ describe('Presenter screens (displays are not participants)', () => {
     await waitForConnect(alice);
     alice.emit('join-room', { roomId, name: 'Alice' });
     await onceEvent(alice, 'room-joined');
+    assert.strictEqual(rooms[roomId].disconnectTimer, undefined, 'no countdown while someone is seated');
 
+    const before = Date.now();
     alice.disconnect();
     await new Promise(r => setTimeout(r, 150));
 
-    assert.ok(rooms[roomId], 'room still exists');
-    assert.strictEqual(rooms[roomId].disconnectTimer, undefined,
-      'no deletion countdown while a presenter screen is attached');
+    const room = rooms[roomId];
+    assert.ok(room, 'room still exists');
+    assert.ok(room.disconnectTimer, 'the countdown starts even with a screen attached');
+    assert.ok(room.lastParticipantAt >= before, 'the moment the last participant left is recorded');
+    assert.ok(!isRoomUnattended(room), 'the screen holds the room inside its window');
+    assert.ok(isRoomUnattended(room, room.lastParticipantAt + SCREEN_ONLY_ROOM_MS),
+      'but not past SCREEN_ONLY_ROOM_MS');
+  });
 
-    screen.disconnect();
+  test('a screen on a room nobody ever joined holds it only for the screen-only window', async () => {
+    const creator = createClient();
+    await waitForConnect(creator);
+    const roomId = await makeRoom(creator);
+
+    const screen = createClient();
+    await waitForConnect(screen);
+    screen.emit('watch-room', { roomId });
+    await onceEvent(screen, 'room-watched');
+
+    const room = rooms[roomId];
+    assert.ok(room.disconnectTimer, 'attaching a screen no longer cancels the countdown');
+    assert.ok(!isRoomUnattended(room, room.createdAt + SCREEN_ONLY_ROOM_MS - 1));
+    assert.ok(isRoomUnattended(room, room.createdAt + SCREEN_ONLY_ROOM_MS));
+  });
+
+  test('the countdown re-arms while screens hold the room, then closes it and tells them', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
+    try {
+      rooms.MOCKED = {
+        id: 'MOCKED', participants: {}, displays: new Set(['screen-socket']),
+        createdAt: Date.now(),
+      };
+      scheduleEmptyRoomCleanup('MOCKED');
+
+      t.mock.timers.tick(RECONNECT_GRACE_PERIOD_MS);
+      assert.ok(rooms.MOCKED, 'still held by the screen after the normal grace period');
+      assert.ok(rooms.MOCKED.disconnectTimer, 're-armed for the rest of the window');
+
+      t.mock.timers.tick(SCREEN_ONLY_ROOM_MS - RECONNECT_GRACE_PERIOD_MS);
+      assert.strictEqual(rooms.MOCKED, undefined, 'closed once the screen-only window ran out');
+    } finally {
+      deleteRoom('MOCKED');
+      t.mock.timers.reset();
+    }
+  });
+
+  test('a room caps its presenter screens, and a repeat watch-room is not a new screen', async () => {
+    const creator = createClient();
+    await waitForConnect(creator);
+    const roomId = await makeRoom(creator);
+
+    const screens = [];
+    for (let i = 0; i < MAX_DISPLAYS_PER_ROOM; i++) {
+      const s = createClient();
+      await waitForConnect(s);
+      s.emit('watch-room', { roomId });
+      await onceEvent(s, 'room-watched');
+      screens.push(s);
+    }
+
+    screens[0].emit('watch-room', { roomId });
+    await onceEvent(screens[0], 'room-watched');
+    assert.strictEqual(rooms[roomId].displays.size, MAX_DISPLAYS_PER_ROOM);
+
+    const extra = createClient();
+    await waitForConnect(extra);
+    extra.emit('watch-room', { roomId });
+    const err = await onceEvent(extra, 'error');
+    assert.match(err.message, /too many presenter screens/);
+    assert.ok(!rooms[roomId].displays.has(extra.id));
+
+    screens[1].disconnect();
     await new Promise(r => setTimeout(r, 150));
-
-    assert.ok(rooms[roomId].disconnectTimer, 'countdown starts once the last screen closes too');
+    extra.emit('watch-room', { roomId });
+    await onceEvent(extra, 'room-watched');
   });
 
   test('closing a room tells the screens still watching', async () => {

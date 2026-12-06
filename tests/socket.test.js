@@ -569,7 +569,7 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
     assert.strictEqual(rooms[roomId].disconnectTimer, undefined, 'joining cancels the countdown');
   });
 
-  test('a presenter screen attaching also cancels the empty-room countdown', async () => {
+  test('a presenter screen attaching leaves the empty-room countdown running', async () => {
     const client = createClient();
     await waitForConnect(client);
 
@@ -582,7 +582,9 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
     screen.emit('watch-room', { roomId });
     await onceEvent(screen, 'room-watched');
 
-    assert.strictEqual(rooms[roomId].disconnectTimer, undefined, 'a watching screen keeps the room');
+    // The screen keeps the room for SCREEN_ONLY_ROOM_MS, not forever: the
+    // timer stays armed and re-checks when it fires (see presenter.test.js).
+    assert.ok(rooms[roomId].disconnectTimer, 'still armed with a screen attached');
   });
 
   test('update-name survives a payload where the name is not a string', async () => {

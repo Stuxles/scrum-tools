@@ -12,6 +12,11 @@ services:
       - PUBLIC_URL=http://192.168.1.100:3000
       - PORT=3000
       - NODE_ENV=production
+      # Behind one reverse proxy (nginx/SWAG): 1. A CDN in front of it: 2.
+      # Needed for the per-IP limits; leave it out when nothing proxies.
+      # - TRUST_PROXY=1
+      # Extra sites allowed to connect; own pages always are. '*' = anyone.
+      # - CORS_ORIGIN=https://wiki.example.com
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
       interval: 30s

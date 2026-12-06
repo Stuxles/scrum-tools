@@ -1,5 +1,5 @@
 import { rooms, canControlRoom } from '../../store/rooms.js';
-import { broadcastRoomState, emitToSocket, isRoomUnattended, scheduleEmptyRoomCleanup } from '../../utils/broadcast.js';
+import { broadcastRoomState, emitToSocket, hasConnectedParticipant, isRoomUnattended, scheduleEmptyRoomCleanup } from '../../utils/broadcast.js';
 import { normalizeRoomId }    from '../../utils/roomId.js';
 import { applyAutoReveal }    from '../../utils/autoReveal.js';
 import { PARTICIPANT_GRACE_MS, MASTER_GRACE_MS } from '../../config.js';
@@ -51,6 +51,14 @@ export function handleKickUser(io, socket, { roomId, targetId }) {
     } else {
       info('kick', `SM ${targetId} kicked from ${roomId}; nobody left to hand the role to`);
     }
+  }
+
+  // A screen can kick the last connected participant. That starts the same
+  // countdown as the last one leaving, or the screen would hold the room
+  // until the 24h cleanup.
+  if (!hasConnectedParticipant(room) && !room.disconnectTimer) {
+    room.lastParticipantAt = Date.now();
+    scheduleEmptyRoomCleanup(roomId);
   }
 
   // The remaining voters may now all have voted
@@ -193,7 +201,10 @@ export function handleDisconnect(io, socket) {
     if (room.displays?.delete(socket.id)) {
       wasInAnyRoom = true;
       info('disconnect', `presenter screen ← ${roomId} (${room.displays.size} left)`);
-      if (isRoomUnattended(room)) scheduleEmptyRoomCleanup(roomId);
+      // A countdown already running is left as it is: re-arming it on every
+      // screen that leaves would let attach/detach churn push deletion back
+      // forever.
+      if (isRoomUnattended(room) && !room.disconnectTimer) scheduleEmptyRoomCleanup(roomId);
     }
 
     const participant = room.participants[socket.id];
@@ -221,9 +232,11 @@ export function handleDisconnect(io, socket) {
 
     if (activeRemaining.length === 0) {
       broadcastRoomState(roomId);
-      // A presenter screen still watching keeps the room alive; the countdown
-      // then starts when that screen closes instead.
-      if (isRoomUnattended(room)) scheduleEmptyRoomCleanup(roomId);
+      // The countdown starts now even with a presenter screen still watching.
+      // The screen keeps the room alive for SCREEN_ONLY_ROOM_MS from here; the
+      // timer re-arms while that window is open (see scheduleEmptyRoomCleanup).
+      room.lastParticipantAt = Date.now();
+      scheduleEmptyRoomCleanup(roomId);
       continue;
     }
 
