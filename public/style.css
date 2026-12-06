@@ -1906,7 +1906,6 @@ html.australia-mode body {
 }
 
 .presenter-stage { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.presenter-progress,
 .presenter-people,
 .presenter-page .results-section {
   border-radius: var(--r-lg);
@@ -1916,6 +1915,9 @@ html.australia-mode body {
 /* The shared rule caps this at 720px, which on a wide screen leaves the
    cards huddled in the middle. Here it should take the column. */
 .presenter-page .results-section { max-width: none; gap: 20px; }
+/* A little more air between the header bar and the cards than the 20px gap
+   gives, the same 28px the seats get while voting. */
+.presenter-page .results-section > .presenter-progress { margin-bottom: 8px; }
 
 .presenter-people {
   display: flex;
@@ -1972,7 +1974,9 @@ html.australia-mode body {
   flex-wrap: wrap;
   justify-content: center;
   gap: 22px 18px;
-  margin-top: 18px;
+  /* Matches the space under the results header, so the seats and the
+     revealed cards start at the same height. */
+  margin-top: 28px;
 }
 .waiting-grid[data-size="md"] { --seat-w: 92px; }
 .waiting-grid[data-size="sm"] { --seat-w: 68px; }

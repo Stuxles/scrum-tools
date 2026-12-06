@@ -111,14 +111,6 @@
       <!-- ── Stage: the thing everyone in the room is looking at ── -->
       <section class="presenter-stage" aria-live="polite">
 
-        <div class="presenter-progress glass" id="presenter-progress-wrap">
-          <div class="presenter-progress-head">
-            <h2 class="presenter-section-title" data-i18n="sm-section-progress">Voortgang</h2>
-            <span class="presenter-progress-text" id="presenter-progress-text">0 / 0</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill" id="presenter-progress-fill"></div></div>
-        </div>
-
         <div class="presenter-empty glass" id="presenter-empty">
           <div class="presenter-empty-icon" aria-hidden="true">📺</div>
           <p class="presenter-empty-text" data-i18n="presenter-empty">Nog niemand in de room. Scan de QR-code om mee te doen.</p>
@@ -127,16 +119,31 @@
         <!-- While the round is open: one seat per voter, an empty slot until
              they vote and a face-down card once they have. The same people
              then flip over in the results below. -->
+        <!-- The table and the results share one header: title, count and bar,
+             at the same height, so the cards land where the seats were
+             instead of the whole stage jumping up when a progress panel
+             above it goes away. -->
         <div class="presenter-table glass hidden" id="presenter-table">
-          <h2 class="presenter-section-title" data-i18n="presenter-table-title">Aan tafel</h2>
+          <div class="presenter-progress">
+            <div class="presenter-progress-head">
+              <h2 class="presenter-section-title" data-i18n="presenter-table-title">Aan tafel</h2>
+              <span class="presenter-progress-text" id="presenter-progress-text">0 / 0</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="presenter-progress-fill"></div></div>
+          </div>
           <div class="waiting-grid" id="waiting-grid" role="list"></div>
         </div>
 
         <div id="voting-phase" class="hidden"></div>
 
         <div id="results-phase" class="results-section glass hidden">
-          <h2 class="presenter-section-title" data-i18n="results-phase-title">Resultaten</h2>
-          <p class="phase-subtitle" id="results-subtitle"></p>
+          <div class="presenter-progress">
+            <div class="presenter-progress-head">
+              <h2 class="presenter-section-title" data-i18n="results-phase-title">Resultaten</h2>
+              <span class="presenter-progress-text" id="results-subtitle"></span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="results-progress-fill"></div></div>
+          </div>
           <div class="results-cards-grid" id="results-cards-grid" role="list"></div>
           <div class="results-stats" id="results-stats" role="region" aria-label="Statistieken"></div>
         </div>
