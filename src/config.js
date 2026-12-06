@@ -12,9 +12,22 @@ import pkg from '../package.json' with { type: 'json' };
 export const APP_NAME    = process.env.APP_NAME || SHARED_APP_NAME;
 export const APP_VERSION = pkg.version;
 export const PORT       = Number(process.env.PORT) || 3000;
-export const CORS_ORIGIN = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(',')
-  : '*';
+/**
+ * Extra origins allowed to open a Socket.IO connection, on top of the app's
+ * own pages (same host as the request, or the origin of PUBLIC_URL). Unset
+ * means "own pages only", which is what a public server wants: with `*`, any
+ * web page a team member had open could create rooms from their browser,
+ * counted against their address. `CORS_ORIGIN=*` restores the old open setting.
+ *
+ * Enforced by `isOriginAllowed()` in `src/utils/requestOrigin.js`, through Socket.IO's
+ * `allowRequest`, because browsers do not apply CORS to WebSocket upgrades.
+ */
+export function parseCorsOrigin(raw) {
+  if (raw === undefined || raw === null || String(raw).trim() === '') return [];
+  const list = String(raw).split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean);
+  return list.includes('*') ? '*' : list;
+}
+export const CORS_ORIGIN = parseCorsOrigin(process.env.CORS_ORIGIN);
 
 /**
  * How long a room with nobody attached is kept before it is deleted.
@@ -23,6 +36,15 @@ export const CORS_ORIGIN = process.env.CORS_ORIGIN
  * Long enough to survive a coffee break or a lunch.
  */
 export const RECONNECT_GRACE_PERIOD_MS = 30 * 60 * 1000; // 30 minutes (empty room)
+
+/**
+ * How long presenter screens alone keep a room alive, counted from the last
+ * moment a participant was connected (or from creation, if nobody ever
+ * joined). Covers a long lunch with the screen still up; without a bound, a
+ * screen left open (or a script attaching one) held a room until the 24h
+ * cleanup.
+ */
+export const SCREEN_ONLY_ROOM_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 /**
  * How long a disconnected participant's seat (vote, role, spectator state)
@@ -89,6 +111,13 @@ export const MAX_PARTICIPANTS_PER_ROOM = parseLimit(process.env.MAX_PARTICIPANTS
  * or every client counts as the proxy.
  */
 export const MAX_ROOMS_PER_IP          = parseLimit(process.env.MAX_ROOMS_PER_IP, 20);
+/**
+ * Presenter screens attached to one room at once. A screen is a socket that
+ * costs a broadcast per state change, and nothing counted them. A few is
+ * normal (a beamer plus a laptop, a screen reconnecting before its old
+ * socket has timed out), so the default leaves room for that.
+ */
+export const MAX_DISPLAYS_PER_ROOM     = parseLimit(process.env.MAX_DISPLAYS_PER_ROOM, 5);
 
 // ─── Rate Limiting ────────────────────────────────────────────────────────────
 /** Per-socket event limiter (src/socket/index.js). */

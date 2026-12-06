@@ -23,7 +23,7 @@ anything. A team that estimates 10 stories has nothing to show afterwards.
 - A "Copy as Markdown" / "Download as CSV" button, for the sprint notes.
 - Builds directly on the existing `storyTitle` feature.
 - Watch out: keeping history in memory per room means it disappears on a
-  restart (see #6).
+  restart (see #5).
 
 ### 2. Consensus and outlier indication
 **Value: high.** The stats show average/median/distribution, but not the thing
@@ -97,18 +97,7 @@ the LAN route.
 
 ## 🔧 Technical
 
-### 5. Open-server hardening: what is left
-**Priority: depends on exposure.** Rooms, rooms per address and participants
-per room are all capped now (see **Done**). Still open on a public domain:
-
-- Presenter screens (`watch-room`) are not counted or capped, and a screen
-  keeps its room alive.
-- `MAX_ROOMS_PER_IP` reads only the last `X-Forwarded-For` entry — right for
-  one trusted proxy, not for a chain (`shortcut:` in `roomHandlers.js`).
-- `CORS_ORIGIN` defaults to `*`, so any web page can create rooms from a team
-  member's browser, counted against that member's address.
-
-### 6. State does not survive a restart
+### 5. State does not survive a restart
 **Value: depends on use.** Everything is in memory, so every Docker redeploy
 wipes active sessions.
 
@@ -116,7 +105,7 @@ wipes active sessions.
 - **Deliberate trade-off:** the README sells "no database needed" as a feature.
   Only pick this up if it actually gets in the way in practice.
 
-### 7. Presenter screen on a big TV: the page around the cards
+### 6. Presenter screen on a big TV: the page around the cards
 **Priority: low.** Checked in headless Chrome at 1920×1080, 2560×1440 and
 3840×2160 (December 2026). The result cards now grow with the screen (see
 **Done**), but everything around them is sized in `px`/`rem`: the
@@ -151,6 +140,26 @@ participant list, the stats block, the header and the QR panel. At
 - **Bigger result cards on big screens** — the `--card-w` ceilings went from
   132/100/78px to 200/150/116px. At 1920×1080 nothing changes visibly
   (7vw ≈ 134px); at 2560×1440 eight cards are 179px instead of 132px.
+
+### Open-server hardening (December 2026)
+
+- **Socket.IO only accepts the app's own pages.** `CORS_ORIGIN` defaulted to
+  `*`, so any web page could create rooms from a team member's browser,
+  counted against that member's address. Now the default is own pages only
+  (the request's host, or the origin of `PUBLIC_URL`), plus whatever
+  `CORS_ORIGIN` lists; `*` restores the old setting. Enforced in
+  `allowRequest` (`src/utils/requestOrigin.js`), because browsers do not apply
+  CORS to WebSocket upgrades. Clients that send no Origin (scripts, tests)
+  still connect: they could fake one anyway.
+- **Presenter screens are capped and no longer keep a room alive forever.**
+  `MAX_DISPLAYS_PER_ROOM` (5). Attaching a screen no longer cancels the
+  empty-room countdown; screens alone hold a room for `SCREEN_ONLY_ROOM_MS`
+  (2 hours) after the last participant left, then it closes with
+  `room-closed`. A screen kicking the last participant starts the countdown
+  too.
+- **The per-IP room cap honours the `TRUST_PROXY` hop count**
+  (`src/utils/clientIp.js`), the same way Express reads `req.ip`, instead of
+  always taking the last `X-Forwarded-For` entry.
 
 ### Cleanup (December 2026)
 
@@ -304,7 +313,7 @@ and re-run afterwards; six new tests, 143 → 149.
   `isRoomUnattended()` now live in `utils/broadcast.js`, next to the other two
   room timers, and `handleCreateRoom` arms it; joining or pointing a screen at
   the room already cleared it. The residual risk is marked `shortcut:` in the
-  code and listed as #5 above.
+  code; it was closed by "Open-server hardening (December 2026)".
 - ✅ **Opening the room in a second tab told the first one it had been
   kicked.** The reconnect token lives in localStorage, which every tab of one
   browser shares. The token-collision path is therefore reached far more often
