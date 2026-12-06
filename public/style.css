@@ -1736,9 +1736,9 @@ html.australia-mode body {
 /* Cards shrink as the team grows, so a full sprint team still fits on screen
    without anyone having to scroll a projector. Set from presenter-page.js,
    which knows the head count. */
-.presenter-page .results-cards-grid { gap: 20px; --card-w: clamp(84px, 7vw, 132px); }
-.presenter-page .results-cards-grid[data-size="md"] { gap: 16px; --card-w: clamp(68px, 5.2vw, 100px); }
-.presenter-page .results-cards-grid[data-size="sm"] { gap: 12px; --card-w: clamp(54px, 4vw, 78px); }
+.presenter-page .results-cards-grid { gap: 20px; --card-w: clamp(84px, 7vw, 200px); }
+.presenter-page .results-cards-grid[data-size="md"] { gap: 16px; --card-w: clamp(68px, 5.2vw, 150px); }
+.presenter-page .results-cards-grid[data-size="sm"] { gap: 12px; --card-w: clamp(54px, 4vw, 116px); }
 
 .presenter-page .result-card-face {
   width: var(--card-w);
