@@ -1095,6 +1095,28 @@ html.australia-mode body {
   flex-wrap: wrap;
 }
 
+/* Tracker quick actions (host only): a section of the SM sidebar after a
+   reveal; the template is edited in the options modal. */
+.quick-actions-row { display: flex; align-items: center; gap: 8px; }
+.quick-actions .input { padding: 6px 10px; font-size: 0.85rem; }
+.quick-actions-select { flex: 1; min-width: 0; }
+.quick-actions-template {
+  display: block;
+  white-space: pre-line;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.quick-actions-editor { display: flex; flex-direction: column; gap: 8px; margin-top: -4px; }
+.quick-actions-editor .input {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  padding: 8px 10px;
+  resize: vertical;
+}
+.quick-actions-hint { margin: 0; font-size: 0.72rem; color: var(--text-500); }
+
 .stat-item { text-align: center; }
 .stat-value {
   font-size: 1.8rem;

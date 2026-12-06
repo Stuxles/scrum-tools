@@ -230,7 +230,26 @@
           </button>
         </div>
 
-        <!-- 8. Australië-modus (alles ondersteboven) -->
+        <!-- 8. Quick-action template (host only; see room/quick-actions.js) -->
+        <div class="option-row hidden" id="options-row-qa">
+          <div>
+            <div class="option-row-title" data-i18n="qa-template-title">Tekst voor het issue</div>
+            <code class="option-row-sub quick-actions-template" id="qa-template-current"></code>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="qa-edit-btn" aria-expanded="false" aria-controls="qa-editor"
+            data-i18n="qa-edit-btn">Wijzig</button>
+        </div>
+        <div id="qa-editor" class="quick-actions-editor hidden">
+          <textarea id="qa-template-input" class="input" rows="4" maxlength="300" spellcheck="false"
+            aria-label="Sjabloon" aria-describedby="qa-template-hint"></textarea>
+          <p class="quick-actions-hint" id="qa-template-hint" data-i18n="qa-template-hint">{value} wordt de gekozen kaart. Eén commando per regel. Bewaard op dit apparaat.</p>
+          <div class="quick-actions-row">
+            <button class="btn btn-primary btn-sm" id="qa-template-save" data-i18n="story-btn-save">Opslaan</button>
+            <button class="btn btn-secondary btn-sm" id="qa-template-reset" data-i18n="qa-template-reset">Standaard</button>
+          </div>
+        </div>
+
+        <!-- 9. Australië-modus (alles ondersteboven) -->
         <div class="option-row">
           <div>
             <div class="option-row-title" data-i18n="options-label-australia">Australië-modus</div>
@@ -402,6 +421,17 @@
               <input type="checkbox" id="sm-auto-reveal-chk">
               <span data-i18n="sm-auto-reveal">Auto-reveal</span>
             </label>
+          </div>
+        </div>
+
+        <!-- Tracker quick actions — host only, after a reveal; see room/quick-actions.js.
+             Desktop only, like the rest of this sidebar: GitLab is updated from a laptop.
+             The template is edited in the options modal (#options-row-qa). -->
+        <div id="quick-actions" class="quick-actions hidden" role="region" aria-labelledby="qa-title">
+          <p class="sm-section-title" id="qa-title" data-i18n="qa-label">Voor het issue</p>
+          <div class="quick-actions-row">
+            <select id="qa-value" class="input quick-actions-select" aria-labelledby="qa-title"></select>
+            <button class="btn btn-primary btn-sm" id="qa-copy-btn" data-i18n="qa-copy-btn">Kopieer</button>
           </div>
         </div>
 

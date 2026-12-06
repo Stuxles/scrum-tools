@@ -18,6 +18,7 @@ import { computeVoteStats, isUnanimousConsensus, isTotalDisagreement, eligibleVo
 import { celebrateConsensus, celebrateChaos } from '../utils/confetti.js';
 import { onKonami }                from '../utils/konami.js';
 import { spinDeck }                from './slot-machine.js';
+import { initQuickActions }        from './quick-actions.js';
 
 export function initRoomPage(socket, urlRoomId) {
   if (!urlRoomId) {
@@ -135,6 +136,8 @@ export function initRoomPage(socket, urlRoomId) {
     qrModal, qrModalImg, qrModalUrl, qrCopyBtn, qrCloseBtn,
     headerQrBtn, mobileQrBtn,
   }, socket, urlRoomId);
+
+  const quickActions = initQuickActions();
 
   // Reload QR when theme changes (only if SM)
   onThemeChange(() => { if (isMaster) qr.loadQR(); });
@@ -353,6 +356,7 @@ export function initRoomPage(socket, urlRoomId) {
       }
     }
 
+    quickActions.setHost(isMaster);
     if (isMaster) {
       showSMControls();
       smCurrentDeck.textContent = getDeckLabel(room.deckType);
@@ -398,6 +402,7 @@ export function initRoomPage(socket, urlRoomId) {
       // The round as it stood at the reveal, not the live seats.
       const round = room.results ? { ...room, participants: room.results } : room;
       renderResults({ votingPhase, resultsPhase, resultsSubtitle, resultsCardsGrid, resultsStats }, round);
+      quickActions.render(round, isMaster);
 
       if (!hasCelebratedThisReveal) {
         const eligible = eligibleVoters(round.participants);
@@ -414,6 +419,7 @@ export function initRoomPage(socket, urlRoomId) {
       }
     } else {
       hasCelebratedThisReveal = false;
+      quickActions.reset();
 
       // Sync myVote from server state
       const me2 = room.participants.find(p => p.id === socket.id);
@@ -660,6 +666,7 @@ export function initRoomPage(socket, urlRoomId) {
   }
 
   window.addEventListener('lang-changed', () => {
+    quickActions.refresh();
     if (currentRoom) applyRoomState(currentRoom);
     renderVersion();
     renderConfettiToggle();
