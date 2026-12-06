@@ -1099,7 +1099,20 @@ html.australia-mode body {
    reveal; the template is edited in the options modal. */
 .quick-actions-row { display: flex; align-items: center; gap: 8px; }
 .quick-actions .input { padding: 6px 10px; font-size: 0.85rem; }
-.quick-actions-select { flex: 1; min-width: 0; }
+.quick-actions-joined { display: flex; align-items: stretch; }
+.quick-actions-joined .quick-actions-select { width: 4.5em; flex: none; font-weight: 700; }
+.quick-actions-joined .btn { flex: 1; justify-content: center; }
+.quick-actions-joined .quick-actions-select,
+.presenter-quick-actions .quick-actions-select {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right: none;
+}
+.quick-actions-joined .btn,
+.presenter-quick-actions .presenter-header-action {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
 .quick-actions-template {
   display: block;
   white-space: pre-line;
@@ -1826,6 +1839,18 @@ html.australia-mode body {
 }
 .presenter-header-right { display: flex; align-items: center; gap: 10px; }
 .presenter-header-right .online-indicator { font-size: 1.05rem; }
+
+/* Quick actions after a reveal: a narrow card picker joined to "Copy for
+   issue", so the two read as one control next to the round actions. */
+.presenter-quick-actions { display: flex; align-items: stretch; }
+.presenter-quick-actions.hidden { display: none; }
+.presenter-quick-actions .quick-actions-select {
+  width: 4.5em;
+  flex: none;
+  padding: 0 6px 0 12px;
+  font-size: 1rem;
+  font-weight: 700;
+}
 
 /* The per-round actions, sized to read from across the room. */
 .presenter-header-action { font-size: 1rem; padding: 10px 22px; }

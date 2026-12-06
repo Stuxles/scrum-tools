@@ -27,7 +27,9 @@ function setTemplate(template) {
 }
 
 /**
- * The host's "copy for the issue" section in the sidebar after a reveal: a
+ * The host's "copy for the issue" controls after a reveal — in the room's
+ * sidebar, and in the presenter screen's header, which the SM often has open
+ * on their own laptop. Both pages use the same element ids. A
  * card picker (preset to the card picked most) and a copy button. The filled
  * line shows as the button's tooltip and in the toast after copying; the
  * template itself is edited in the options modal, to keep the sidebar calm.
@@ -62,7 +64,7 @@ export function initQuickActions() {
   }
 
   function showTemplate() {
-    current.textContent = getTemplate();
+    if (current) current.textContent = getTemplate();
   }
 
   function buildOptions(cards) {
@@ -108,7 +110,7 @@ export function initQuickActions() {
 
   /** The template row in the options modal is for the host only. */
   function setHost(isMaster) {
-    optionsRow.classList.toggle('hidden', !isMaster);
+    optionsRow?.classList.toggle('hidden', !isMaster);
     if (!isMaster) closeEditor();
   }
 

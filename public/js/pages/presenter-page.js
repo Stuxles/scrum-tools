@@ -17,6 +17,7 @@ import { onThemeChange, wearRoomTheme } from '../theme.js';
 import { getConfettiEnabled, setConfettiEnabled, getChaosEnabled, setChaosEnabled, getAustraliaModeEnabled, setAustraliaModeEnabled, applyAustraliaMode } from '../utils/helpers.js';
 import { renderParticipants } from '../room/render-users.js';
 import { renderResults }      from '../room/render-results.js';
+import { initQuickActions }   from '../room/quick-actions.js';
 import { computeVoteStats, isUnanimousConsensus, isTotalDisagreement, eligibleVoters } from '../utils/stats.js';
 import { celebrateConsensus, celebrateChaos } from '../utils/confetti.js';
 
@@ -77,6 +78,7 @@ export function initPresenterPage(socket, urlRoomId) {
   const australiaLabel  = document.getElementById('australia-label');
 
   let currentRoom = null;
+  const quickActions = initQuickActions();
 
   // Naming the ticket is opt-in: plenty of teams never do it, so the field
   // stays collapsed until someone asks for it — or until a title arrives from
@@ -304,6 +306,8 @@ export function initPresenterPage(socket, urlRoomId) {
       const roundVoters = eligibleVoters(round.participants);
       resultsCardsGrid.dataset.size = roundVoters.length <= 8 ? 'lg' : roundVoters.length <= 16 ? 'md' : 'sm';
       renderResults({ votingPhase, resultsPhase, resultsSubtitle, resultsCardsGrid, resultsStats }, round);
+      // A screen drives the room (canControlRoom), so it gets the copy too.
+      quickActions.render(round, true);
 
       // The screen is where everyone is already looking, so this is the place
       // to celebrate a unanimous round. The on/off preference is per device,
@@ -324,6 +328,7 @@ export function initPresenterPage(socket, urlRoomId) {
     } else {
       hasCelebratedThisReveal = false;
       resultsPhase.classList.add('hidden');
+      quickActions.reset();
     }
   }
 
@@ -416,6 +421,7 @@ export function initPresenterPage(socket, urlRoomId) {
     .catch(() => {});
 
   window.addEventListener('lang-changed', () => {
+    quickActions.refresh();
     if (currentRoom) applyRoomState(currentRoom);
     renderSide();
     renderConfettiToggle();

@@ -429,9 +429,10 @@
              The template is edited in the options modal (#options-row-qa). -->
         <div id="quick-actions" class="quick-actions hidden" role="region" aria-labelledby="qa-title">
           <p class="sm-section-title" id="qa-title" data-i18n="qa-label">Voor het issue</p>
-          <div class="quick-actions-row">
-            <select id="qa-value" class="input quick-actions-select" aria-labelledby="qa-title"></select>
-            <button class="btn btn-primary btn-sm" id="qa-copy-btn" data-i18n="qa-copy-btn">Kopieer</button>
+          <div class="quick-actions-joined" data-i18n-title="qa-group-title"
+            title="Kopieer de GitLab-commando's voor de gekozen kaart, om in het issue te plakken">
+            <select id="qa-value" class="input quick-actions-select" aria-label="Kaart"></select>
+            <button class="btn btn-primary btn-sm" id="qa-copy-btn" data-i18n="qa-copy-for-issue">Kopieer voor issue</button>
           </div>
         </div>
 

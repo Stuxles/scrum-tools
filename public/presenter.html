@@ -67,6 +67,17 @@
         <!-- The two per-round actions live in the header, not in the sidebar:
              they are the controls that must stay put whether the sidebar is
              open, collapsed to a rail, or stacked away on a narrow screen. -->
+        <!-- Tracker quick actions after a reveal — the SM often runs the session
+             from this screen on their own laptop. See room/quick-actions.js. -->
+        <div id="quick-actions" class="quick-actions presenter-quick-actions hidden" role="group"
+          aria-label="Kopieer voor issue" data-i18n-title="qa-group-title"
+          title="Kopieer de GitLab-commando's voor de gekozen kaart, om in het issue te plakken">
+          <select id="qa-value" class="input quick-actions-select" aria-label="Kaart"></select>
+          <button class="btn btn-secondary presenter-header-action" id="qa-copy-btn">
+            <span class="btn-glyph"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span>
+            <span class="btn-text" data-i18n="qa-copy-for-issue">Kopieer voor issue</span>
+          </button>
+        </div>
         <button class="btn btn-primary presenter-header-action" id="presenter-reveal-btn"
           data-i18n-title="sm-reveal-label" title="Reveal">
           <span class="btn-glyph"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
@@ -240,6 +251,25 @@
               data-i18n-title="chaos-btn-title">
               <span id="chaos-label" data-i18n="confetti-off">Uit</span>
             </button>
+          </div>
+
+          <!-- Quick-action template; see room/quick-actions.js -->
+          <div class="option-row" id="options-row-qa">
+            <div>
+              <div class="option-row-title" data-i18n="qa-template-title">Tekst voor het issue</div>
+              <code class="option-row-sub quick-actions-template" id="qa-template-current"></code>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="qa-edit-btn" aria-expanded="false" aria-controls="qa-editor"
+              data-i18n="qa-edit-btn">Wijzig</button>
+          </div>
+          <div id="qa-editor" class="quick-actions-editor hidden">
+            <textarea id="qa-template-input" class="input" rows="4" maxlength="300" spellcheck="false"
+              aria-label="Sjabloon" aria-describedby="qa-template-hint"></textarea>
+            <p class="quick-actions-hint" id="qa-template-hint" data-i18n="qa-template-hint">{value} wordt de gekozen kaart. Eén commando per regel. Bewaard op dit apparaat.</p>
+            <div class="quick-actions-row">
+              <button class="btn btn-primary btn-sm" id="qa-template-save" data-i18n="story-btn-save">Opslaan</button>
+              <button class="btn btn-secondary btn-sm" id="qa-template-reset" data-i18n="qa-template-reset">Standaard</button>
+            </div>
           </div>
 
           <div class="option-row">
