@@ -394,6 +394,16 @@
 @media (prefers-reduced-motion: reduce) {
   [data-theme="table"] .results-cards-grid.is-flipping-in .result-card-face { animation: none !important; }
 }
+/* A voted seat shows the same back the reveal flips over from: the
+   theme's card back inside the cream frame and edge of the faces. The
+   generic hatching and inner outline from style.css would make it a
+   second, different deck. */
+[data-theme="table"] .waiting-seat.is-voted .waiting-card {
+  background: var(--t-card-back);
+  border: var(--t-card-edge);
+  box-shadow: var(--t-card-shadow);
+}
+[data-theme="table"] .waiting-seat.is-voted .waiting-card::after { content: none; }
 /* On the presenter's table a vote is dealt: the card slides in from the
    dealer's side, spinning flat, and settles with a small overshoot. */
 [data-theme="table"] .waiting-seat.is-voted .waiting-card { animation: tableDeal 0.55s cubic-bezier(0.2, 0.8, 0.3, 1); }

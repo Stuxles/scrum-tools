@@ -1961,9 +1961,10 @@ html.australia-mode body {
 
 /* ── The table while voting ─────────────────────────────────────────
    One seat per voter: a dashed slot that breathes while it waits, and a
-   face-down card that drops in once they have voted. The back is the
-   theme's own card back where it has one (--t-card-back), else its fill,
-   so no theme needs rules of its own. */
+   face-down card that drops in once they have voted. This is the generic
+   back, in the theme's fill. A theme with a real card back (the card
+   table) swaps it for that one in themes.css, so the seat matches the back
+   its reveal flips over from. */
 .presenter-table { border-radius: var(--r-lg); padding: 20px 24px 28px; }
 .waiting-grid {
   --seat-w: 120px;
@@ -2005,7 +2006,7 @@ html.australia-mode body {
   border: none;
   background:
     repeating-linear-gradient(135deg, rgba(255,255,255,0.09) 0 6px, transparent 6px 12px),
-    var(--t-card-back, var(--t-fill, var(--purple-500)));
+    var(--t-fill, var(--purple-500));
   animation: seatDrop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3);
 }
 /* An inner frame, like the border printed on a real card back. */
