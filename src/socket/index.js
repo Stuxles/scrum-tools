@@ -4,7 +4,7 @@
  */
 
 import { handleCreateRoom, handleJoinRoom, handleWatchRoom, handleVote, handleToggleSpectator, handleClaimMaster, handleTransferMaster } from './handlers/roomHandlers.js';
-import { handleReveal, handleReset, handleChangeDeck, handleUpdateName, handleUpdateStoryTitle, handleToggleAutoReveal } from './handlers/smHandlers.js';
+import { handleReveal, handleReset, handleChangeDeck, handleUpdateName, handleUpdateStoryTitle, handleToggleAutoReveal, handleSetRoomTheme } from './handlers/smHandlers.js';
 import { handleKickUser, handleDisconnect }              from './handlers/connectionHandlers.js';
 import { info, warn, error as logError }                 from '../utils/logger.js';
 import { SOCKET_RATE_LIMIT_MAX, SOCKET_RATE_LIMIT_WINDOW_MS } from '../config.js';
@@ -58,6 +58,7 @@ export function initSocketHandlers(io) {
     on('update-story-title', (data) => handleUpdateStoryTitle(socket, data));
     on('toggle-auto-reveal', (data) => handleToggleAutoReveal(socket, data));
     on('sm-transfer-master', (data) => handleTransferMaster(io, socket, data));
+    on('set-room-theme',     (data) => handleSetRoomTheme(socket, data));
 
     // ── Admin / lifecycle ────────────────────────────────────────────────────
     on('kick-user',   (data) => handleKickUser(io, socket, data));

@@ -156,6 +156,24 @@ export const DECKS = {
   tshirt:    ['XS','S','M','L','XL','XXL','❓','☕'],
 };
 
+// ─── Themes ──────────────────────────────────────────────────────────────────
+/**
+ * The themes a room can carry as its default look. Mirrors ORDER in
+ * public/js/theme.js (tests/config.test.js keeps them in step). 'random' is
+ * a per-device choice, never a room theme: the facilitator's screen sends the
+ * theme it actually rolled.
+ */
+export const ROOM_THEMES = ['dark', 'light', 'flow', 'table', 'paper', 'blueprint'];
+
+/**
+ * A client-supplied theme name, or null when it is not one of ours.
+ * @param {unknown} theme
+ * @returns {string|null}
+ */
+export function parseRoomTheme(theme) {
+  return typeof theme === 'string' && ROOM_THEMES.includes(theme) ? theme : null;
+}
+
 // ─── Network ─────────────────────────────────────────────────────────────────
 function detectLocalIP() {
   const ifaces    = os.networkInterfaces();

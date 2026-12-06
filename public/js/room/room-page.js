@@ -8,7 +8,7 @@
 
 import { toast }                    from '../utils/toast.js';
 import { getSavedName, saveName, getSessionToken, setSessionToken, getSpectatorPref, setSpectatorPref, copyToClipboard, requestWakeLock, getConfettiEnabled, setConfettiEnabled, getChaosEnabled, setChaosEnabled, getAustraliaModeEnabled, setAustraliaModeEnabled, applyAustraliaMode } from '../utils/helpers.js';
-import { onThemeChange }            from '../theme.js';
+import { onThemeChange, applyRoomTheme } from '../theme.js';
 import { t }                        from '../utils/i18n.js';
 import { renderVoting, selectVoteCard } from './render-voting.js';
 import { renderResults }            from './render-results.js';
@@ -137,6 +137,12 @@ export function initRoomPage(socket, urlRoomId) {
 
   // Reload QR when theme changes (only if SM)
   onThemeChange(() => { if (isMaster) qr.loadQR(); });
+
+  // Without a presenter screen the host's look is the room's. The server
+  // ignores this while a screen is attached; see handleSetRoomTheme.
+  window.addEventListener('theme-picked', ({ detail: theme }) => {
+    if (isMaster && currentRoom) socket.emit('set-room-theme', { roomId: currentRoom.id, theme });
+  });
 
   // ── SM controls ───────────────────────────────────────────────────────────
   // Tracks whether we were already rendering as SM, so the (relatively
@@ -316,6 +322,7 @@ export function initRoomPage(socket, urlRoomId) {
 
   function applyRoomState(room) {
     currentRoom = room;
+    applyRoomTheme(room.theme, urlRoomId); // no-op if you picked your own
 
     headerRoomName.textContent = room.name;
     headerRoomName.title       = room.name;
@@ -577,6 +584,7 @@ export function initRoomPage(socket, urlRoomId) {
         setTimeout(() => { window.location.href = '/'; }, 2500);
         return;
       }
+      applyRoomTheme(data.theme, urlRoomId);
       joinModalRoom.textContent = `📍 ${data.name || urlRoomId}`;
       if (modalSpectatorChk) modalSpectatorChk.checked = getSpectatorPref(urlRoomId);
       modalNameInput.value = getSavedName();

@@ -110,7 +110,10 @@ export function initIndexPage(socket, urlRoomId) {
     // so open it here and send once it is actually up. Emitting straight away
     // would rely on socket.io's internal buffering; waiting for `connect` is
     // explicit and cannot silently drop the packet.
-    const payload = { deckType, customCards: custom, roomName };
+    // The creator's look becomes the room's, until a presenter screen
+    // attaches with its own.
+    const theme   = document.documentElement.getAttribute('data-theme') || 'dark';
+    const payload = { deckType, customCards: custom, roomName, theme };
     if (socket.connected) {
       socket.emit('create-room', payload);
     } else {

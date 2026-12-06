@@ -324,7 +324,11 @@ export function initPresenterPage(socket, urlRoomId) {
   }
 
   // ── Socket ────────────────────────────────────────────────────────────────
-  const watch = () => socket.emit('watch-room', { roomId: urlRoomId });
+  // The screen's theme is the room's: participants who never picked one of
+  // their own follow it. Sent on every attach, and again on every pick.
+  const screenTheme = () => document.documentElement.getAttribute('data-theme') || 'dark';
+  const watch = () => socket.emit('watch-room', { roomId: urlRoomId, theme: screenTheme() });
+  window.addEventListener('theme-picked', ({ detail: theme }) => emitRoom('set-room-theme', { theme }));
 
   socket.on('room-watched', ({ room }) => applyRoomState(room));
   socket.on('room-state',   ({ room }) => applyRoomState(room));

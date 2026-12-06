@@ -1,5 +1,5 @@
 import { rooms, canControlRoom } from '../../store/rooms.js';
-import { DECKS, DECK_MIN_CARDS, parseCustomDeck } from '../../config.js';
+import { DECKS, DECK_MIN_CARDS, parseCustomDeck, parseRoomTheme } from '../../config.js';
 import { broadcastRoomState } from '../../utils/broadcast.js';
 import { normalizeRoomId }  from '../../utils/roomId.js';
 import { applyAutoReveal, countVoters, revealRoom } from '../../utils/autoReveal.js';
@@ -103,5 +103,34 @@ export function handleUpdateStoryTitle(socket, { roomId, storyTitle }) {
   if (!room || !canControlRoom(room, socket.id)) return;
 
   room.storyTitle = cleanText(storyTitle, 200, '');
+  broadcastRoomState(roomId);
+}
+
+/**
+ * Set the room's default look (`set-room-theme`). Participants who never
+ * picked a theme of their own follow it; a choice of their own always wins,
+ * and that is decided on their device, not here.
+ *
+ * Narrower than canControlRoom on purpose: the theme is the one on the wall.
+ * While a presenter screen is attached only a screen sets it, so a host
+ * switching their own phone to light does not repaint everyone. Without a
+ * screen the host's look is the room's.
+ *
+ * @param {import('socket.io').Socket} socket
+ */
+export function handleSetRoomTheme(socket, { roomId, theme }) {
+  roomId = normalizeRoomId(roomId);
+  const room = rooms[roomId];
+  if (!room) return;
+
+  const isScreen = Boolean(room.displays?.has(socket.id));
+  const isLoneHost = room.masterId === socket.id && !room.displays?.size;
+  if (!isScreen && !isLoneHost) return;
+
+  theme = parseRoomTheme(theme);
+  if (!theme || theme === room.theme) return;
+
+  info('room-theme', `${roomId}: ${theme}`);
+  room.theme = theme;
   broadcastRoomState(roomId);
 }

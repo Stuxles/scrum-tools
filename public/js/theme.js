@@ -21,6 +21,11 @@
  * load too late and flash the default). tests/theme.test.js keeps those
  * copies in step.
  *
+ * A room has a theme too: the presenter screen's (or, without a screen, the
+ * host's), carried in the room state. A device that never picked a theme by
+ * hand follows it on the room page; one that did keeps its own. See
+ * applyRoomTheme and the set-room-theme socket event.
+ *
  * Exposes a callback hook so QR code can reload when theme changes.
  */
 
@@ -109,6 +114,16 @@ export function onThemeChange(cb) {
   _onThemeChange = cb;
 }
 
+/** Put a theme on <html data-theme> and tell whoever listens. */
+function showTheme(theme) {
+  if (theme === currentTheme()) return;
+  document.documentElement.setAttribute('data-theme', theme);
+  _onThemeChange?.(theme);
+  // A theme can carry its own wording (see t() in i18n.js), so the texts
+  // on screen are redone too.
+  window.dispatchEvent(new CustomEvent('theme-changed', { detail: theme }));
+}
+
 function applyChoice(choice) {
   choice = normalizeChoice(choice);
   let theme = choice;
@@ -117,13 +132,54 @@ function applyChoice(choice) {
     sessionStorage.setItem(ROLL_KEY, theme);
   }
   localStorage.setItem(CHOICE_KEY, choice);
-  if (theme !== currentTheme()) {
-    document.documentElement.setAttribute('data-theme', theme);
-    _onThemeChange?.(theme);
-    // A theme can carry its own wording (see t() in i18n.js), so the texts
-    // on screen are redone too.
-    window.dispatchEvent(new CustomEvent('theme-changed', { detail: theme }));
-  }
+  showTheme(theme);
+  // Only a pick by hand, never a room's default arriving: the presenter
+  // screen and a lone host pass this on as the room's theme.
+  window.dispatchEvent(new CustomEvent('theme-picked', { detail: theme }));
+}
+
+/** Has this device ever picked a theme by hand? Until it has, it follows the
+    room's. Nothing writes the key except a pick in the picker. */
+export function hasOwnChoice() {
+  return Boolean(localStorage.getItem(CHOICE_KEY) || localStorage.getItem(LEGACY_CHOICE_KEY));
+}
+
+/** sessionStorage key under which the room page remembers a room's theme, so
+    the bootstrap in room.html can paint it on a reload without a flash. */
+export const roomThemeKey = (roomId) => `scrumpoker_room_theme_${roomId}`;
+
+/**
+ * Follow the room's theme — the one on the presenter screen — unless this
+ * device picked its own. Nothing is stored in localStorage, so the next room
+ * gets its own look again, and picking in the picker still wins for good.
+ *
+ * @param {string} theme
+ * @param {string} roomId
+ */
+export function applyRoomTheme(theme, roomId) {
+  if (!ORDER.includes(theme)) return;
+  const known = _room?.theme === theme;
+  _room = { theme, roomId };
+  // Known even with a pick of your own, so the picker can offer to follow it.
+  if (!known) window.dispatchEvent(new CustomEvent('room-theme-known', { detail: theme }));
+  if (hasOwnChoice()) return;
+  try { sessionStorage.setItem(roomThemeKey(roomId), theme); } catch { /* private mode */ }
+  showTheme(theme);
+}
+
+/** The picker value for "follow the room", offered only on a room page once
+    the room's theme is known. Never stored: picking it clears your own. */
+export const FOLLOW_ROOM = 'room';
+
+/** @type {{ theme: string, roomId: string } | null} */
+let _room = null;
+
+/** Drop your own pick and go back to the room's theme. */
+function followRoom() {
+  if (!_room) return;
+  localStorage.removeItem(CHOICE_KEY);
+  localStorage.removeItem(LEGACY_CHOICE_KEY);
+  applyRoomTheme(_room.theme, _room.roomId);
 }
 
 function option(value, text) {
@@ -156,8 +212,11 @@ export function initThemePicker() {
   // pages: the list and the labels then have one source, and the
   // labels have to be re-rendered on a language switch anyway.
   const render = () => {
-    const choice = storedChoice();
     const theme  = currentTheme();
+    // Without a pick of your own you are on the room's theme (or the
+    // default), and the picker shows what is on screen.
+    const own    = hasOwnChoice();
+    const choice = own ? storedChoice() : theme;
     const pick = (name) => { applyChoice(name); render(); };
 
     if (select) {
@@ -171,7 +230,11 @@ export function initThemePicker() {
         }),
         option(RANDOM, label(RANDOM)),
       );
-      select.value = choice;
+      if (_room) {
+        // First in the list: on a room page this is the default.
+        select.prepend(option(FOLLOW_ROOM, t('theme-follow-room', { theme: label(_room.theme) })));
+      }
+      select.value = _room && !own ? FOLLOW_ROOM : choice;
     }
 
     if (gallery) {
@@ -223,8 +286,8 @@ export function initThemePicker() {
     }
 
     const rolled = groupOf(theme).length > 1 ? t(GROUP_LABEL[groupOf(theme)[0]]) : label(theme);
-    const sub = choice === RANDOM
-      ? t('theme-random-now', { theme: rolled })
+    const sub = _room && !own ? t('theme-mode-follow-room')
+      : choice === RANDOM ? t('theme-random-now', { theme: rolled })
       : t(THEMES[choice].sub);
     for (const el of document.querySelectorAll('#options-sub-theme, #theme-gallery-sub')) {
       el.textContent = sub;
@@ -233,6 +296,7 @@ export function initThemePicker() {
   render();
 
   select?.addEventListener('change', () => {
+    if (select.value === FOLLOW_ROOM) { followRoom(); render(); return; }
     // Through normalizeChoice inside applyChoice, so a value that is not one
     // of ours cannot reach the attribute or localStorage.
     applyChoice(select.value);
@@ -240,4 +304,7 @@ export function initThemePicker() {
   });
 
   window.addEventListener('lang-changed', render);
+  // A room's theme can arrive after the picker was built.
+  window.addEventListener('theme-changed', render);
+  window.addEventListener('room-theme-known', render);
 }
