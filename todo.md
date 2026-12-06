@@ -198,7 +198,9 @@ screen, neither of them a bug.
   used to start on Classic dark whatever was on the wall. A participant who
   never picked a theme now follows the room's, live; a pick of their own
   always wins. Without a presenter screen the host's look is the room's.
-  No theme choice on the join screen: the picker in the room still works.
+  No theme choice on the join screen. In the room the picker starts with
+  "Room theme", which also takes someone who once picked a theme back to
+  following the room.
 
 ### Presenter shows the table while voting (December 2026)
 

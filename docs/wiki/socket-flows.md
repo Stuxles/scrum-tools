@@ -191,4 +191,5 @@ sequenceDiagram
 
 - While a screen is attached only a screen may set it, so the host switching their own phone does not repaint everyone. Without a screen the host's picks set it.
 - `GET /api/rooms/:id` carries the theme too, so the room page wears it while the join modal is still up.
+- On the room page the theme picker starts with **Room theme (…)**. Picking it clears your own pick, so you follow the room again.
 - `'random'` is never a room theme: the screen sends the theme it rolled.

@@ -157,9 +157,29 @@ export const roomThemeKey = (roomId) => `scrumpoker_room_theme_${roomId}`;
  * @param {string} roomId
  */
 export function applyRoomTheme(theme, roomId) {
-  if (hasOwnChoice() || !ORDER.includes(theme)) return;
+  if (!ORDER.includes(theme)) return;
+  const known = _room?.theme === theme;
+  _room = { theme, roomId };
+  // Known even with a pick of your own, so the picker can offer to follow it.
+  if (!known) window.dispatchEvent(new CustomEvent('room-theme-known', { detail: theme }));
+  if (hasOwnChoice()) return;
   try { sessionStorage.setItem(roomThemeKey(roomId), theme); } catch { /* private mode */ }
   showTheme(theme);
+}
+
+/** The picker value for "follow the room", offered only on a room page once
+    the room's theme is known. Never stored: picking it clears your own. */
+export const FOLLOW_ROOM = 'room';
+
+/** @type {{ theme: string, roomId: string } | null} */
+let _room = null;
+
+/** Drop your own pick and go back to the room's theme. */
+function followRoom() {
+  if (!_room) return;
+  localStorage.removeItem(CHOICE_KEY);
+  localStorage.removeItem(LEGACY_CHOICE_KEY);
+  applyRoomTheme(_room.theme, _room.roomId);
 }
 
 function option(value, text) {
@@ -195,7 +215,8 @@ export function initThemePicker() {
     const theme  = currentTheme();
     // Without a pick of your own you are on the room's theme (or the
     // default), and the picker shows what is on screen.
-    const choice = hasOwnChoice() ? storedChoice() : theme;
+    const own    = hasOwnChoice();
+    const choice = own ? storedChoice() : theme;
     const pick = (name) => { applyChoice(name); render(); };
 
     if (select) {
@@ -209,7 +230,11 @@ export function initThemePicker() {
         }),
         option(RANDOM, label(RANDOM)),
       );
-      select.value = choice;
+      if (_room) {
+        // First in the list: on a room page this is the default.
+        select.prepend(option(FOLLOW_ROOM, t('theme-follow-room', { theme: label(_room.theme) })));
+      }
+      select.value = _room && !own ? FOLLOW_ROOM : choice;
     }
 
     if (gallery) {
@@ -261,8 +286,8 @@ export function initThemePicker() {
     }
 
     const rolled = groupOf(theme).length > 1 ? t(GROUP_LABEL[groupOf(theme)[0]]) : label(theme);
-    const sub = choice === RANDOM
-      ? t('theme-random-now', { theme: rolled })
+    const sub = _room && !own ? t('theme-mode-follow-room')
+      : choice === RANDOM ? t('theme-random-now', { theme: rolled })
       : t(THEMES[choice].sub);
     for (const el of document.querySelectorAll('#options-sub-theme, #theme-gallery-sub')) {
       el.textContent = sub;
@@ -271,6 +296,7 @@ export function initThemePicker() {
   render();
 
   select?.addEventListener('change', () => {
+    if (select.value === FOLLOW_ROOM) { followRoom(); render(); return; }
     // Through normalizeChoice inside applyChoice, so a value that is not one
     // of ours cannot reach the attribute or localStorage.
     applyChoice(select.value);
@@ -280,4 +306,5 @@ export function initThemePicker() {
   window.addEventListener('lang-changed', render);
   // A room's theme can arrive after the picker was built.
   window.addEventListener('theme-changed', render);
+  window.addEventListener('room-theme-known', render);
 }
