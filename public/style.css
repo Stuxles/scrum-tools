@@ -1584,7 +1584,7 @@ html.australia-mode body {
 /* The text column takes what is left and may shrink; a control too wide
    for the row (the theme picker's "Thema van de room (…)") drops to its
    own line instead of running past the card. */
-.option-row > div:first-child { flex: 1 1 140px; min-width: 0; }
+.option-row > div:first-child { flex: 1 1 120px; min-width: 0; }
 .theme-select {
   width: auto;
   max-width: 100%;

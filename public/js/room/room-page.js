@@ -65,6 +65,7 @@ export function initRoomPage(socket, urlRoomId) {
   const btnClaimSm       = document.getElementById('btn-claim-sm');
   const headerSpectatorBtn  = document.getElementById('header-spectator-btn');
   const headerSpectatorText = document.getElementById('header-spectator-text');
+  const headerSpectatorIcon = document.getElementById('header-spectator-icon');
   const headerNameBtn    = document.getElementById('header-name-btn');
   const headerMyName     = document.getElementById('header-my-name');
   const btnSwitchToVoter = document.getElementById('btn-switch-to-voter');
@@ -343,6 +344,7 @@ export function initRoomPage(socket, urlRoomId) {
       headerSpectatorBtn.classList.remove('hidden');
       if (optionsRowSpectator) optionsRowSpectator.classList.remove('hidden');
       if (headerSpectatorText) headerSpectatorText.textContent = isSpec ? t('role-spectator') : t('role-voter');
+      if (headerSpectatorIcon) headerSpectatorIcon.textContent = isSpec ? '👁️' : '🃏';
       if (optionsCurrentRole) optionsCurrentRole.textContent = isSpec ? (t('role-spectator') || 'Toeschouwer') : (t('role-voter') || 'Stemmer');
       const roleLabel = isSpec ? t('role-spectator') : t('role-voter');
       if (roleLabel) {
