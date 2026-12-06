@@ -1827,6 +1827,11 @@ html.australia-mode body {
 .presenter-header-right { display: flex; align-items: center; gap: 10px; }
 .presenter-header-right .online-indicator { font-size: 1.05rem; }
 
+/* Quick actions after a reveal: card picker + Copy, next to the round actions. */
+.presenter-quick-actions { display: flex; align-items: center; gap: 8px; }
+.presenter-quick-actions.hidden { display: none; }
+.presenter-quick-actions .quick-actions-select { width: auto; flex: none; min-width: 72px; padding: 9px 10px; font-size: 1rem; }
+
 /* The per-round actions, sized to read from across the room. */
 .presenter-header-action { font-size: 1rem; padding: 10px 22px; }
 .presenter-header-action .btn-glyph { font-size: 1.15rem; }

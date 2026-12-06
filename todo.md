@@ -163,7 +163,9 @@ participant list, the stats block, the header and the QR panel. At
   edited in the options modal and kept per device in localStorage
   (`scrum_quick_action_template`), not per room: rooms are short-lived, the
   person updating GitLab is not. Host only, desktop only (the sidebar is
-  hidden on phones, where it isn't needed), not on the presenter screen.
+  hidden on phones, where it isn't needed). The presenter screen has it too,
+  next to Reveal in its header, with the template in its options modal: the
+  SM often runs the session from that screen on their own laptop.
   Pure logic in `public/js/utils/quickActions.js`, tested in
   `tests/quickActions.test.js`.
 
