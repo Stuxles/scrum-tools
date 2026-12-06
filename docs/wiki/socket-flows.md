@@ -166,3 +166,29 @@ sequenceDiagram
         S-->>P: broadcast('room-state', updatedRoom)
     end
 ```
+
+---
+
+## 🎨 Room Theme (`set-room-theme`)
+
+The theme on the presenter screen is the room's default look. A participant who never picked a theme by hand follows it; one who did keeps their own, and that is decided on their device (`hasOwnChoice()` in `public/js/theme.js`), never on the server.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant D as Presenter screen
+    participant S as Server
+    participant P as Participant
+
+    Note over S: create-room { theme } → room.theme (creator's look, else 'dark')
+    D->>S: emit('watch-room', { roomId, theme })
+    Note over S: theme changed → room.theme = theme
+    S-->>P: broadcast('room-state', { theme })
+    Note over P: applyRoomTheme(): no own pick → data-theme = room.theme
+    D->>S: emit('set-room-theme', { roomId, theme }) on every pick
+    S-->>P: broadcast('room-state', { theme })
+```
+
+- While a screen is attached only a screen may set it, so the host switching their own phone does not repaint everyone. Without a screen the host's picks set it.
+- `GET /api/rooms/:id` carries the theme too, so the room page wears it while the join modal is still up.
+- `'random'` is never a room theme: the screen sends the theme it rolled.

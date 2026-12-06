@@ -17,7 +17,11 @@
       // holds across pages and changes on the next visit.
       var THEMES = ['dark', 'light', 'flow', 'table', 'paper', 'blueprint'];
       var POOL = ['dark', 'flow', 'table', 'paper', 'blueprint'];
-      var t = localStorage.getItem('scrumpoker_theme') || localStorage.getItem('stuxpoker_theme') || 'dark';
+      // Without a pick of your own, the room's theme as last seen in this tab
+      // (see applyRoomTheme), so a reload does not flash the default first.
+      var own = localStorage.getItem('scrumpoker_theme') || localStorage.getItem('stuxpoker_theme');
+      var id = (new URLSearchParams(location.search).get('id') || '').toUpperCase();
+      var t = own || sessionStorage.getItem('scrumpoker_room_theme_' + id) || 'dark';
       if (t === 'coral') t = 'flow'; // coral was replaced by Flow; see LEGACY_THEMES
       if (t === 'random') {
         t = sessionStorage.getItem('scrumpoker_random_theme');

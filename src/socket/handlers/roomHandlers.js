@@ -1,6 +1,6 @@
 import { rooms, sanitizeRoom } from '../../store/rooms.js';
 import {
-  DECKS, DECK_MIN_CARDS, parseCustomDeck,
+  DECKS, DECK_MIN_CARDS, parseCustomDeck, parseRoomTheme,
   MAX_ROOMS, MAX_ROOMS_PER_IP, MAX_PARTICIPANTS_PER_ROOM, TRUST_PROXY,
 } from '../../config.js';
 import { generateRoomId, normalizeRoomId } from '../../utils/roomId.js';
@@ -58,7 +58,7 @@ function clientIp(socket) {
  *
  * @param {import('socket.io').Socket} socket
  */
-export function handleCreateRoom(socket, { deckType, customCards, roomName }) {
+export function handleCreateRoom(socket, { deckType, customCards, roomName, theme }) {
   // Before anything is allocated: an open server hands out rooms to anyone who
   // can open a socket, so without a ceiling a loop of create-room calls grows
   // the store until the process dies. See MAX_ROOMS in config.js.
@@ -115,6 +115,8 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName }) {
     deckType,
     deck,
     storyTitle:   '',
+    // The creator's look, until a presenter screen says otherwise.
+    theme:        parseRoomTheme(theme) ?? 'dark',
     revealed:     false,
     autoReveal:   false,
     participants: {},
@@ -150,7 +152,7 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName }) {
  * @param {import('socket.io').Socket} socket
  * @param {{ roomId: string }} payload
  */
-export function handleWatchRoom(socket, { roomId } = {}) {
+export function handleWatchRoom(socket, { roomId, theme } = {}) {
   roomId = normalizeRoomId(roomId);
   const room = rooms[roomId];
   if (!room) {
@@ -175,6 +177,14 @@ export function handleWatchRoom(socket, { roomId } = {}) {
   // itself a second time — for every attach, which on a flaky connection is
   // every reconnect. That is what the presenter screen is re-attaching after.
   socket.emit('room-watched', { room: sanitizeRoom(room, null) });
+
+  // The screen on the wall sets the room's look. Only a real change goes out
+  // to the phones, so a reconnecting screen still costs them nothing.
+  const watchedTheme = parseRoomTheme(theme);
+  if (watchedTheme && watchedTheme !== room.theme) {
+    room.theme = watchedTheme;
+    broadcastRoomState(roomId);
+  }
 
   info('watch', `presenter screen → ${roomId} (${room.displays.size} screen(s))`);
 }

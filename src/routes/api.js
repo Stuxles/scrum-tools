@@ -50,7 +50,9 @@ router.get('/config', (_req, res) => res.json({ appName: APP_NAME, version: APP_
 router.get('/rooms/:id', normalizeRoomParam, roomLimiter, (req, res) => {
   const room = rooms[req.params.id];
   if (!room) return res.status(404).json({ error: 'Room not found' });
-  res.json({ exists: true, name: room.name });
+  // The theme too, so the room page can put on the room's look while the join
+  // modal is still up, rather than after joining.
+  res.json({ exists: true, name: room.name, theme: room.theme || 'dark' });
 });
 
 // ─── QR code ─────────────────────────────────────────────────────────────────

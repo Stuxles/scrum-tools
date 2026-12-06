@@ -192,6 +192,14 @@ screen, neither of them a bug.
 
 ## ✅ Done
 
+### Participants get the room's theme (December 2026)
+
+- **The presenter screen's theme is the room's default** — every device
+  used to start on Classic dark whatever was on the wall. A participant who
+  never picked a theme now follows the room's, live; a pick of their own
+  always wins. Without a presenter screen the host's look is the room's.
+  No theme choice on the join screen: the picker in the room still works.
+
 ### Presenter shows the table while voting (December 2026)
 
 - **One seat per voter on the presenter before the reveal** — the stage

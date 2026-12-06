@@ -3,7 +3,7 @@
  *
  * @typedef {{ id: string, name: string, masterId: string|null, masterName: string,
  *             masterToken: string|null,
- *             deckType: string, deck: string[], revealed: boolean,
+ *             deckType: string, deck: string[], revealed: boolean, theme: string,
  *             participants: Record<string,Participant>, displays: Set<string>,
  *             createdAt: number,
  *             disconnectTimer?: ReturnType<typeof setTimeout>,
@@ -88,6 +88,9 @@ export function sanitizeRoom(room, viewerSocketId = null) {
     revealed:   room.revealed,
     autoReveal: Boolean(room.autoReveal),
     storyTitle: room.storyTitle || '',
+    // The facilitator's look, which participants get unless they picked
+    // their own; see set-room-theme.
+    theme:      room.theme || 'dark',
     // Who voted what at the moment of the reveal; see revealRoom().
     results:    room.revealed ? (room.results ?? null) : null,
     participants: Object.values(room.participants).map(p => ({

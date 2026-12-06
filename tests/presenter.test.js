@@ -374,4 +374,71 @@ describe('Presenter screens (displays are not participants)', () => {
     assert.strictEqual(rooms[roomId].participants[bothId].connected, false, 'seat marked away');
     assert.ok(rooms[roomId].disconnectTimer, 'room is unattended, so the countdown is running');
   });
+  // The room's theme is what participants without a pick of their own get.
+  describe('room theme', () => {
+    test('a room starts on the creator\'s theme, and junk falls back to dark', async () => {
+      const creator = createClient();
+      await waitForConnect(creator);
+      creator.emit('create-room', { deckType: 'standard', roomName: 'A', theme: 'paper' });
+      const { roomId } = await onceEvent(creator, 'room-created');
+      assert.strictEqual(rooms[roomId].theme, 'paper');
+
+      creator.emit('create-room', { deckType: 'standard', roomName: 'B', theme: 'random' });
+      const { roomId: other } = await onceEvent(creator, 'room-created');
+      assert.strictEqual(rooms[other].theme, 'dark', 'random is a device choice, not a room theme');
+    });
+
+    test('an attaching screen sets the theme and the phones get it', async () => {
+      const creator = createClient();
+      await waitForConnect(creator);
+      const roomId = await makeRoom(creator);
+
+      const alice = createClient();
+      await waitForConnect(alice);
+      alice.emit('join-room', { roomId, name: 'Alice' });
+      const { room } = await onceEvent(alice, 'room-joined');
+      assert.strictEqual(room.theme, 'dark');
+
+      const screen = createClient();
+      await waitForConnect(screen);
+      const got = waitForRoomState(alice, r => r.theme === 'table');
+      screen.emit('watch-room', { roomId, theme: 'table' });
+      assert.strictEqual((await got).theme, 'table');
+
+      const changed = waitForRoomState(alice, r => r.theme === 'blueprint');
+      screen.emit('set-room-theme', { roomId, theme: 'blueprint' });
+      await changed;
+      assert.strictEqual(rooms[roomId].theme, 'blueprint');
+    });
+
+    test('while a screen is attached, only a screen sets the theme', async () => {
+      const creator = createClient();
+      await waitForConnect(creator);
+      const roomId = await makeRoom(creator);
+
+      const host = createClient();
+      await waitForConnect(host);
+      host.emit('join-room', { roomId, name: 'Host' });
+      await onceEvent(host, 'room-joined');
+      const bob = createClient();
+      await waitForConnect(bob);
+      bob.emit('join-room', { roomId, name: 'Bob' });
+      await onceEvent(bob, 'room-joined');
+
+      // No screen yet: the host's look is the room's, a voter's is not.
+      bob.emit('set-room-theme', { roomId, theme: 'paper' });
+      host.emit('set-room-theme', { roomId, theme: 'flow' });
+      await new Promise(r => setTimeout(r, 100));
+      assert.strictEqual(rooms[roomId].theme, 'flow');
+
+      const screen = createClient();
+      await waitForConnect(screen);
+      screen.emit('watch-room', { roomId, theme: 'table' });
+      await onceEvent(screen, 'room-watched');
+      host.emit('set-room-theme', { roomId, theme: 'light' });
+      screen.emit('set-room-theme', { roomId, theme: 'constructor' });
+      await new Promise(r => setTimeout(r, 100));
+      assert.strictEqual(rooms[roomId].theme, 'table');
+    });
+  });
 });

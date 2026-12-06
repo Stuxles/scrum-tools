@@ -1,6 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ROOM_THEMES, parseRoomTheme,
   DECKS, APP_NAME, APP_VERSION, PORT, CORS_ORIGIN, RECONNECT_GRACE_PERIOD_MS, TRUST_PROXY, parseTrustProxy,
   PARTICIPANT_GRACE_MS, parseParticipantGraceMinutes,
   SOCKET_RATE_LIMIT_MAX, SOCKET_RATE_LIMIT_WINDOW_MS,
@@ -145,5 +146,19 @@ describe('parseCustomDeck (shared custom-deck validation)', () => {
     for (const input of [undefined, null, 'niet-een-array', 42, {}, []]) {
       assert.deepStrictEqual(parseCustomDeck(input), [], `handles ${JSON.stringify(input) ?? 'undefined'}`);
     }
+  });
+});
+
+describe('room themes', () => {
+  test('match the themes the picker offers', async () => {
+    const { ORDER } = await import('../public/js/theme.js');
+    assert.deepStrictEqual(ROOM_THEMES, ORDER);
+  });
+
+  test('anything else is not a room theme', () => {
+    for (const junk of ['random', 'coral', '', null, undefined, 'constructor', '__proto__', 42]) {
+      assert.strictEqual(parseRoomTheme(junk), null, `for ${String(junk)}`);
+    }
+    assert.strictEqual(parseRoomTheme('paper'), 'paper');
   });
 });
