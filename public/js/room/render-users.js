@@ -169,7 +169,7 @@ function updateRow(li, p, room, isSelf, { canKick, canTransfer }) {
 
   setText(
     li.querySelector('.participant-role'),
-    p.isMaster ? 'Scrum Master' : (p.isSpectator ? t('role-spectator') : t('role-participant')),
+    p.isMaster ? t('role-master') : (p.isSpectator ? t('role-spectator') : t('role-participant')),
   );
 
   // No special case for the host: they vote like everyone else now, and the
