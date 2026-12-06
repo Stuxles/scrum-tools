@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    Scrum Poker — Design System
-   Dark glassmorphism, purple accent palette
+   Classic (dark and light): flat surfaces and one petrol accent.
+   The character themes in themes.css bring their own palettes.
 ═══════════════════════════════════════════════════════════════ */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
@@ -41,6 +42,8 @@
   --accent-light: var(--purple-300);
   --accent-glow:  rgba(var(--accent-rgb),0.25);
   --accent-glow2: rgba(var(--accent-rgb),0.12);
+  /* Text and icons on an accent fill. */
+  --on-accent:    #ffffff;
 
   /* Text */
   --text-100: #f8fafc;
@@ -65,8 +68,31 @@
   --shadow-sm:   0 2px 8px rgba(0,0,0,0.4);
   --shadow-md:   0 8px 32px rgba(0,0,0,0.5);
   --shadow-lg:   0 20px 60px rgba(0,0,0,0.6);
-  --shadow-glow: 0 0 30px var(--accent-glow);
+  --shadow-glow: none;
   --shadow-card: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+/* Classic dark. :root keeps the old purple ramp as the fallback the
+   character themes build on; Classic overrides it with petrol here, and
+   Classic light does the same in its own block further down. The
+   --purple-* names are historical: read them as "the accent ramp". */
+[data-theme="dark"] {
+  --bg-base:    #0b0b0d;
+  --bg-surface: #121215;
+  --bg-raised:  #1a1a1f;
+
+  --accent-rgb: 47,179,165;
+  --purple-900: #0c2d29;
+  --purple-700: #15514a;
+  --purple-600: #217d73;
+  --purple-500: #2fb3a5;
+  --purple-400: #59c2b7;
+  --purple-300: #78cec4;
+  --purple-200: #a1ddd6;
+  --purple-100: #e0f4f2;
+  --indigo-500: #217d73;
+  --indigo-400: #59c2b7;
+  --on-accent:  #04211e;
 }
 
 /* ── Reset & Base ────────────────────────────────────────────── */
@@ -85,45 +111,16 @@ body {
 }
 
 /* ── Animated background ─────────────────────────────────────── */
+/* Behind everything: with no backdrop-filter on the panels there is no
+   stacking context lifting them over a z-index 0 layer. */
 .bg-gradient {
   position: fixed;
   inset: 0;
-  z-index: 0;
-  background:
-    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(var(--accent-rgb),0.18) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(79,70,229,0.14) 0%, transparent 60%),
-    var(--bg-base);
+  z-index: -1;
+  background: var(--bg-base);
   pointer-events: none;
 }
 
-.bg-orb {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.15;
-  pointer-events: none;
-  animation: orbDrift 20s ease-in-out infinite alternate;
-}
-.bg-orb-1 { width: 500px; height: 500px; background: var(--purple-600); top: -100px; left: -100px; }
-.bg-orb-2 { width: 400px; height: 400px; background: var(--indigo-500); bottom: -80px; right: -80px; animation-delay: -8s; }
-.bg-orb-3 { width: 300px; height: 300px; background: var(--purple-400); top: 40%; left: 60%; animation-delay: -4s; }
-
-@keyframes orbDrift {
-  from { transform: translate(0,0) scale(1); }
-  to   { transform: translate(40px,30px) scale(1.1); }
-}
-
-/* The orbs hold still on the presenter screen.
-   Every `.glass` panel sits on top of them with a `backdrop-filter`, and a
-   backdrop that moves has to be re-blurred for each panel on every single
-   frame. That is a bill the other pages barely notice and a presenter screen
-   cannot pay: full-viewport, often a 1080p or 4K TV on a laptop's integrated
-   GPU, and the panel count grows with the room (participants, progress,
-   results). It showed up as the whole screen shimmering once a few people
-   had joined. The gradient and the orbs still do all the visual work — they
-   are 80px-blurred shapes behind frosted glass, and nobody across the room
-   was tracking their 20-second drift. */
-body:has(.presenter-page) .bg-orb { animation: none; }
 
 /* Same reasoning, taken from the viewer: a loop that never ends is decoration,
    and someone who asked their system to calm motion down did not ask for an
@@ -132,7 +129,6 @@ body:has(.presenter-page) .bg-orb { animation: none; }
    spin. Short state transitions (a hover, a progress bar) stay; they are what
    makes the UI legible. The confetti burst already checks this itself. */
 @media (prefers-reduced-motion: reduce) {
-  .bg-orb,
   .reveal-btn,
   .results-cards-grid.is-flipping-in .result-card { animation: none !important; }
 }
@@ -141,8 +137,6 @@ body:has(.presenter-page) .bg-orb { animation: none; }
 .glass {
   background: var(--glass);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 
 /* ── Buttons ─────────────────────────────────────────────────── */
@@ -166,14 +160,11 @@ body:has(.presenter-page) .bg-orb { animation: none; }
 .btn:disabled:active { transform: none; }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--purple-500), var(--indigo-500));
-  color: #fff;
-  box-shadow: 0 4px 16px var(--accent-glow);
+  background: var(--purple-500);
+  color: var(--on-accent);
 }
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--purple-400), var(--indigo-400));
-  box-shadow: 0 6px 24px var(--accent-glow);
-  transform: translateY(-1px);
+  background: var(--purple-400);
 }
 
 .btn-secondary {
@@ -272,7 +263,6 @@ label.field-label {
   border-radius: var(--r-lg);
   font-size: 0.875rem;
   font-weight: 500;
-  backdrop-filter: blur(12px);
   animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
   pointer-events: auto;
   white-space: nowrap;
@@ -289,7 +279,6 @@ label.field-label {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.7);
-  backdrop-filter: blur(8px);
   z-index: 200;
   display: flex;
   align-items: center;
@@ -488,22 +477,19 @@ html.australia-mode body {
   width: 72px;
   height: 72px;
   border-radius: 20px;
-  background: linear-gradient(135deg, var(--purple-600), var(--indigo-500));
+  background: var(--purple-500);
+  color: var(--on-accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 2.2rem;
   margin-bottom: 20px;
-  box-shadow: 0 8px 32px var(--accent-glow), 0 0 0 1px rgba(var(--accent-rgb),0.3);
 }
 
 .hero-title {
   font-size: clamp(2rem, 5vw, 3rem);
   font-weight: 800;
-  background: linear-gradient(135deg, var(--text-100), var(--purple-300));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text-100);
   line-height: 1.15;
   margin-bottom: 12px;
 }
@@ -552,7 +538,7 @@ html.australia-mode body {
   bottom: 0; left: 8px; right: 8px;
   height: 2px;
   border-radius: 2px 2px 0 0;
-  background: linear-gradient(90deg, var(--purple-500), var(--indigo-500));
+  background: var(--purple-500);
 }
 
 .tab-panel { padding: 28px; background: var(--bg-raised); }
@@ -581,8 +567,7 @@ html.australia-mode body {
   padding: 0 20px;
   height: 64px;
   border-bottom: 1px solid var(--glass-border);
-  background: rgba(7,7,15,0.8);
-  backdrop-filter: blur(20px);
+  background: var(--bg-base);
   z-index: 10;
   flex-shrink: 0;
   overflow-x: auto;
@@ -676,7 +661,7 @@ html.australia-mode body {
 /* ── Participants Sidebar ─────────────────────────────────────── */
 .participants-panel {
   border-right: 1px solid var(--glass-border);
-  background: rgba(13,13,26,0.6);
+  background: var(--bg-surface);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -716,7 +701,7 @@ html.australia-mode body {
 .participant-avatar {
   width: 34px; height: 34px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--purple-700), var(--indigo-500));
+  background: rgba(var(--accent-rgb),0.18);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -825,7 +810,7 @@ html.australia-mode body {
   height: var(--card-h);
   border-radius: 12px;
   border: 2px solid var(--glass-border);
-  background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+  background: rgba(255,255,255,0.04);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -842,7 +827,7 @@ html.australia-mode body {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, var(--purple-500), var(--indigo-500));
+  background: var(--purple-500);
   opacity: 0;
   transition: opacity 0.2s;
   border-radius: 10px;
@@ -852,7 +837,7 @@ html.australia-mode body {
 .vote-card:hover:not(.selected):not(.disabled) {
   border-color: var(--purple-400);
   transform: translateY(-6px) scale(1.04);
-  box-shadow: 0 12px 30px rgba(var(--accent-rgb),0.3);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.35);
   color: var(--text-100);
 }
 .vote-card:hover:not(.selected):not(.disabled)::before { opacity: 0.15; }
@@ -861,7 +846,7 @@ html.australia-mode body {
   border-color: var(--purple-400);
   color: var(--text-100);
   transform: translateY(-10px) scale(1.08);
-  box-shadow: 0 16px 40px rgba(var(--accent-rgb),0.4), 0 0 0 3px rgba(var(--accent-rgb),0.25);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 0 3px rgba(var(--accent-rgb),0.35);
 }
 .vote-card.selected::before { opacity: 0.5; }
 
@@ -1065,28 +1050,20 @@ html.australia-mode body {
   width: 68px;
   height: 96px;
   border-radius: 10px;
-  background: linear-gradient(145deg, var(--purple-700), var(--indigo-500));
-  border: 2px solid var(--purple-400);
+  background: var(--bg-raised);
+  border: 2px solid var(--purple-500);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.4rem;
   font-weight: 800;
-  color: #fff;
-  box-shadow: 0 8px 24px rgba(var(--accent-rgb),0.35);
+  color: var(--text-100);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   position: relative;
   overflow: hidden;
 }
-.result-card-face::before {
-  content: '';
-  position: absolute;
-  top: -20px; left: -20px;
-  width: 60px; height: 60px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.08);
-}
 .result-card-face.no-vote {
-  background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  background: rgba(255,255,255,0.04);
   border-color: var(--glass-border);
   color: var(--text-500);
 }
@@ -1117,10 +1094,7 @@ html.australia-mode body {
 .stat-value {
   font-size: 1.8rem;
   font-weight: 800;
-  background: linear-gradient(135deg, var(--text-100), var(--purple-300));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--purple-300);
   line-height: 1.1;
 }
 .stat-label {
@@ -1174,7 +1148,7 @@ html.australia-mode body {
 .dist-bar-fill {
   height: 100%;
   border-radius: 4px;
-  background: linear-gradient(90deg, var(--purple-500), var(--indigo-400));
+  background: var(--purple-500);
   transition: width 0.6s ease;
 }
 .dist-count {
@@ -1186,7 +1160,7 @@ html.australia-mode body {
 /* ── SM Controls Panel ───────────────────────────────────────── */
 .sm-panel {
   border-left: 1px solid var(--glass-border);
-  background: rgba(13,13,26,0.6);
+  background: var(--bg-surface);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -1222,9 +1196,9 @@ html.australia-mode body {
   padding: 14px;
   font-size: 1rem;
   border-radius: var(--r-lg);
-  background: linear-gradient(135deg, var(--purple-500), var(--indigo-500));
+  background: var(--purple-500);
   border: none;
-  color: #fff;
+  color: var(--on-accent);
   font-family: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -1233,19 +1207,18 @@ html.australia-mode body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 6px 24px var(--accent-glow);
-  transition: all 0.2s;
+  transition: background 0.2s;
 }
 /* The pulse says one thing: everyone has voted, so this is the moment to
    reveal. Before that the button just sits there. */
 .reveal-btn.is-ready:not(:disabled) { animation: revealPulse 2s ease-in-out infinite; }
-.reveal-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px var(--accent-glow); }
+.reveal-btn:hover:not(:disabled) { background: var(--purple-400); }
 .reveal-btn:active { transform: scale(0.97); }
 .reveal-btn:disabled { animation: none; opacity: 0.4; cursor: not-allowed; transform: none; }
 
 @keyframes revealPulse {
-  0%,100% { box-shadow: 0 6px 24px var(--accent-glow); }
-  50%      { box-shadow: 0 6px 36px rgba(var(--accent-rgb),0.45); }
+  0%   { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),0.55); }
+  100% { box-shadow: 0 0 0 10px rgba(var(--accent-rgb),0); }
 }
 
 .deck-selector-section { display: flex; flex-direction: column; gap: 8px; }
@@ -1308,7 +1281,7 @@ html.australia-mode body {
 .vote-progress-fill {
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--purple-500), var(--green));
+  background: var(--purple-500);
   transition: width 0.5s ease;
 }
 .vote-progress-text {
@@ -1336,9 +1309,8 @@ html.australia-mode body {
     position: fixed;
     bottom: 0; left: 0; right: 0;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-    background: rgba(13,13,26,0.95);
+    background: var(--bg-surface);
     border-top: 1px solid var(--glass-border);
-    backdrop-filter: blur(20px);
     display: flex !important;
     gap: 8px;
     z-index: 50;
@@ -1452,7 +1424,7 @@ html.australia-mode body {
 ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
 
 /* ── Selection ───────────────────────────────────────────────── */
-::selection { background: rgba(var(--accent-rgb),0.4); color: #fff; }
+::selection { background: rgba(var(--accent-rgb),0.35); color: inherit; }
 
 /* ════════════════════════════════════════════════════════════════
    LIGHT MODE
@@ -1464,7 +1436,7 @@ html.australia-mode body {
   --bg-raised:  #ffffff;
 
   --glass:        rgba(255,255,255,0.72);
-  --glass-border: rgba(100,80,200,0.12);
+  --glass-border: rgba(0,0,0,0.09);
   --glass-hover:  rgba(255,255,255,0.92);
 
   --text-100: #111827;
@@ -1473,7 +1445,22 @@ html.australia-mode body {
   --text-700: #e5e7eb;
 
   --accent-glow:  rgba(var(--accent-rgb),0.12);
-  --accent-glow2: rgba(var(--accent-rgb),0.07);
+  --accent-glow2: rgba(var(--accent-rgb),0.10);
+
+  /* Deep petrol: the dark theme's #2fb3a5 is too light to carry text or
+     white labels on a white page. */
+  --accent-rgb: 15,118,110;
+  --purple-900: #042f2e;
+  --purple-700: #134e4a;
+  --purple-600: #115e59;
+  --purple-500: #0f766e;
+  --purple-400: #115e59;
+  --purple-300: #0f766e;
+  --purple-200: #115e59;
+  --purple-100: #ccfbf1;
+  --indigo-500: #115e59;
+  --indigo-400: #0f766e;
+  --on-accent:  #ffffff;
 
   --shadow-sm:   0 2px 8px rgba(0,0,0,0.08);
   --shadow-md:   0 8px 32px rgba(0,0,0,0.10);
@@ -1481,13 +1468,6 @@ html.australia-mode body {
   --shadow-card: 0 4px 20px rgba(0,0,0,0.08);
 }
 
-[data-theme="light"] .bg-gradient {
-  background:
-    radial-gradient(ellipse 80% 50% at 20% 0%,  rgba(167,139,250,0.18) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(99,102,241,0.12) 0%, transparent 60%),
-    var(--bg-base);
-}
-[data-theme="light"] .bg-orb { opacity: 0.07; }
 
 [data-theme="light"] .room-header {
   background: rgba(244,245,251,0.92);
@@ -1512,18 +1492,19 @@ html.australia-mode body {
   color: var(--text-100);
 }
 [data-theme="light"] .input:focus { border-color: var(--purple-500); }
+[data-theme="light"] .story-title-input { background: #ffffff; color: var(--text-100); }
 [data-theme="light"] select.input option { background: #fff; color: #111; }
 [data-theme="light"] .vote-card {
-  background: linear-gradient(145deg, #ffffff, #f3f4fc);
-  border-color: rgba(100,80,200,0.14);
+  background: #ffffff;
+  border-color: rgba(0,0,0,0.10);
   color: var(--text-300);
   box-shadow: 0 2px 8px rgba(0,0,0,0.07);
 }
 [data-theme="light"] .vote-card:hover:not(.selected):not(.disabled) {
-  box-shadow: 0 12px 30px rgba(var(--accent-rgb),0.18);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.10);
 }
 [data-theme="light"] .result-card-face {
-  box-shadow: 0 8px 24px rgba(var(--accent-rgb),0.18);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.10);
 }
 [data-theme="light"] .results-stats {
   background: rgba(255,255,255,0.8);
@@ -1544,11 +1525,6 @@ html.australia-mode body {
 [data-theme="light"] .index-card {
   background: rgba(255,255,255,0.85);
   box-shadow: 0 20px 60px rgba(0,0,0,0.10);
-}
-[data-theme="light"] .hero-title {
-  background: linear-gradient(135deg, var(--text-100), var(--purple-600));
-  -webkit-background-clip: text;
-  background-clip: text;
 }
 [data-theme="light"] .qr-section { background: rgba(255,255,255,0.7); }
 [data-theme="light"] ::-webkit-scrollbar-thumb       { background: rgba(0,0,0,0.12); }
@@ -1704,22 +1680,22 @@ html.australia-mode body {
 [data-swatch="flow"].theme-swatch { background: linear-gradient(#333840 0 12px, transparent 12px), #f4f6f8; }
 [data-swatch="flow"] .theme-swatch-card { position: relative; margin-top: 10px; background: #fff; border: 1px solid #eaebed; border-radius: 6px; color: #333840; font-family: 'Montserrat', sans-serif; font-weight: 700; }
 [data-swatch="flow"] .theme-swatch-card::after { content: ''; position: absolute; left: 7px; right: 7px; bottom: 4px; height: 2px; border-radius: 2px; background: #ea515c; }
-[data-swatch="dark"].theme-swatch { background: radial-gradient(ellipse at 20% 0%, rgba(124,58,237,0.4), transparent 70%), #07070f; }
-[data-swatch="dark"] .theme-swatch-card { background: linear-gradient(145deg, #4c1d95, #4f46e5); border: 1.5px solid #8b5cf6; border-radius: 5px; color: #fff; font-family: 'Inter', sans-serif; }
-[data-swatch="light"].theme-swatch { background: radial-gradient(ellipse at 20% 0%, rgba(167,139,250,0.35), transparent 70%), #f4f5fb; }
-[data-swatch="light"] .theme-swatch-card { background: #fff; border: 1.5px solid rgba(100,80,200,0.3); border-radius: 5px; color: #5b21b6; font-family: 'Inter', sans-serif; }
+[data-swatch="dark"].theme-swatch { background: #0b0b0d; }
+[data-swatch="dark"] .theme-swatch-card { background: #1a1a1f; border: 1.5px solid #2fb3a5; border-radius: 5px; color: #f8f8f8; font-family: 'Inter', sans-serif; }
+[data-swatch="light"].theme-swatch { background: #f4f5fb; }
+[data-swatch="light"] .theme-swatch-card { background: #fff; border: 1.5px solid #0f766e; border-radius: 5px; color: #115e59; font-family: 'Inter', sans-serif; }
 [data-swatch="table"].theme-swatch { background: radial-gradient(ellipse at 50% 40%, #2a6450, #1f4d3a 60%, #12301f); }
 [data-swatch="table"] .theme-swatch-card { background: #f8f2e2; border-radius: 3px; color: #b3202a; font-family: 'Fraunces', Georgia, serif; box-shadow: inset 0 0 0 2px #f8f2e2, inset 0 0 0 3px rgba(179,32,42,0.3), 0 2px 4px rgba(0,0,0,0.4); transform: rotate(-6deg); }
 [data-swatch="paper"].theme-swatch { background: linear-gradient(90deg, transparent 10px, rgba(200,50,60,0.4) 10px 11px, transparent 11px), repeating-linear-gradient(180deg, transparent 0 9px, rgba(29,58,138,0.12) 9px 10px), #f4efe3; }
 [data-swatch="paper"] .theme-swatch-card { background: linear-gradient(180deg, #fffef8 0 8px, rgba(200,50,60,0.55) 8px 9px, transparent 9px), repeating-linear-gradient(180deg, transparent 0 6px, rgba(29,58,138,0.15) 6px 7px), #fffef8; border: 1px solid #ddd3bb; color: #1d3a8a; font-family: 'Caveat', cursive; font-size: 1.3rem; padding-top: 6px; box-shadow: 1px 2px 0 rgba(27,42,78,0.18); transform: rotate(3deg); }
 [data-swatch="blueprint"].theme-swatch { background: linear-gradient(rgba(232,241,255,0.12) 1px, transparent 1px) 0 0 / 8px 8px, linear-gradient(90deg, rgba(232,241,255,0.12) 1px, transparent 1px) 0 0 / 8px 8px, #1d4e89; }
 [data-swatch="blueprint"] .theme-swatch-card { border: 1.5px solid #e8f1ff; box-shadow: inset 0 0 0 2px #1d4e89, inset 0 0 0 3px rgba(232,241,255,0.6); color: #f4f8ff; font-family: 'Architects Daughter', cursive; font-weight: 400; }
-[data-swatch="random"].theme-swatch { background: conic-gradient(from 45deg, #333840, #7c3aed, #1d4e89, #1f4d3a, #f4efe3, #ea515c); }
+[data-swatch="random"].theme-swatch { background: conic-gradient(from 45deg, #333840, #2fb3a5, #1d4e89, #1f4d3a, #f4efe3, #ea515c); }
 [data-swatch="random"] .theme-swatch-card { background: #fff; border-radius: 4px; color: #111; box-shadow: 0 2px 6px rgba(0,0,0,0.35); font-family: 'Inter', sans-serif; }
 
 /* Accent dots: base and accent split diagonally. */
-.theme-accent[data-swatch="dark"]  { background: linear-gradient(135deg, #07070f 50%, #7c3aed 50%); }
-.theme-accent[data-swatch="light"] { background: linear-gradient(135deg, #ffffff 50%, #7c3aed 50%); }
+.theme-accent[data-swatch="dark"]  { background: linear-gradient(135deg, #0b0b0d 50%, #2fb3a5 50%); }
+.theme-accent[data-swatch="light"] { background: linear-gradient(135deg, #ffffff 50%, #0f766e 50%); }
 
 @media (max-width: 440px) {
   .theme-gallery { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1961,7 +1937,7 @@ html.australia-mode body {
 .presenter-progress .progress-fill {
   height: 100%;
   border-radius: var(--r-full);
-  background: linear-gradient(90deg, var(--purple-500), var(--indigo-500));
+  background: var(--purple-500);
   transition: width 0.3s ease;
 }
 
@@ -2018,7 +1994,7 @@ html.australia-mode body {
   border: none;
   background:
     repeating-linear-gradient(135deg, rgba(255,255,255,0.09) 0 6px, transparent 6px 12px),
-    var(--t-card-back, var(--t-fill, linear-gradient(135deg, var(--purple-600), var(--indigo-500))));
+    var(--t-card-back, var(--t-fill, var(--purple-500)));
   animation: seatDrop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3);
 }
 /* An inner frame, like the border printed on a real card back. */

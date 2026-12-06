@@ -121,7 +121,7 @@ router.get('/rooms/:id/qr', normalizeRoomParam, roomLimiter, async (req, res) =>
   const QR_COLORS = {
     light:  { dark: '#0f172a', light: '#ffffff' },
     flow:  { dark: '#333840', light: '#ffffff' },
-    dark:   { dark: '#a78bfa', light: '#0d0d1a' },
+    dark:   { dark: '#2fb3a5', light: '#121215' },
     table:  { dark: '#173d2d', light: '#f8f2e2' },
     paper:  { dark: '#1d3a8a', light: '#fffdf7' },
     blueprint: { dark: '#163f73', light: '#f4f8ff' },

@@ -5,8 +5,8 @@
    themes live in style.css and are not touched by anything here:
    every rule below is scoped to one of their data-theme values.
 
-   style.css only knows how to move hue — it hard-codes Inter, frosted
-   glass, blurred orbs and gradients. These themes swap the whole
+   style.css only knows how to move hue — it hard-codes Inter and
+   Classic's surfaces and card faces. These themes swap the whole
    material instead: type, surfaces, corner radius, shadows, background
    and the cards themselves. The shared layer (THEME LAYER below) points
    the hard-coded bits of style.css at a small set of --t-* tokens, and
@@ -26,9 +26,7 @@
   font-family: var(--font-ui);
 }
 
-/* Flat backgrounds: no orbs, no frosted glass. Dropping backdrop-filter
-   also takes the per-frame blur cost off the presenter TV. */
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .bg-orb { display: none; }
+/* Flat backgrounds, no frosted glass. */
 :is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .bg-gradient { background: var(--t-backdrop); }
 :is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.glass, .toast, .modal-overlay, .room-header, .mobile-sm-bar) {
   -webkit-backdrop-filter: none;
