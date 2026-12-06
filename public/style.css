@@ -1095,6 +1095,51 @@ html.australia-mode body {
   flex-wrap: wrap;
 }
 
+/* Tracker quick actions (host only): one line under the stats */
+.quick-actions {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.quick-actions-row,
+.quick-actions-editor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.quick-actions-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-500);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.quick-actions .input { padding: 6px 10px; font-size: 0.85rem; }
+.quick-actions-select { width: auto; min-width: 72px; }
+.quick-actions-preview {
+  flex: 1 1 220px;
+  min-width: 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.82rem;
+  color: var(--text-100);
+  overflow-wrap: anywhere;
+}
+.quick-actions-editor .input {
+  flex: 1 1 260px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.quick-actions-hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-500);
+}
+
 .stat-item { text-align: center; }
 .stat-value {
   font-size: 1.8rem;

@@ -93,6 +93,31 @@ the LAN route.
 - Docker needs no change: `COPY public ./public` is already in the
   `Dockerfile`, so the manifest, service worker and icons come along.
 
+### v2 direction (parked, December 2026)
+**Value: high, for later.** A proposal for a v2 that turns the app from "one
+round at a time" into "a whole refinement session". Parked until it is picked
+up; nothing here is built.
+
+1. **Story queue.** The host pastes a list of issues, one per line (e.g.
+   `#123 Login via SSO`). "Next" puts the next story up and clears the votes;
+   the presenter shows "story 3 of 8" and what is still to come. Removes the
+   title typing that every round starts with now. Medium (1–2 PRs): a
+   `queue` plus index on the room, new host events, input in the host UI and
+   on the presenter. In memory like everything else — no history or export.
+2. **Agreed estimate.** After the reveal the host picks the card the team
+   settled on (after discussion often not the average) and the presenter shows
+   it large. Small. It would also preset the quick-action picker (see Done).
+   Keeping that number next to each story in the queue comes close to round
+   history (#1), so leave that out unless it is wanted.
+3. **Round timer** — item #3.
+4. **PWA** — item #4.
+
+**Tracker:** the team uses GitLab. A full integration (import issues, write
+the weight back) needs OAuth or a token stored on a public server for an app
+without accounts — large, and it changes what the app is. The light version
+that fits: a link template per room so every issue in the queue links through
+to GitLab, and the quick-action copy button that already exists.
+
 ---
 
 ## 🔧 Technical
@@ -125,6 +150,19 @@ participant list, the stats block, the header and the QR panel. At
 ---
 
 ## ✅ Done
+
+### GitLab quick actions after a round (December 2026)
+
+- **Copy the quick actions instead of typing them** — after every round the
+  host typed `/estimate 8h /weight 8 /status "in progress"` into the issue by
+  hand. Under the revealed results the host now gets a card picker, preset to
+  the card picked most (a tie goes to the higher card; ❓ ☕ ♾️ never count),
+  the filled-in line as a preview and a Copy button. The template has a
+  `{value}` placeholder, is editable behind "Template" and is kept per device
+  in localStorage (`scrum_quick_action_template`), not per room: rooms are
+  short-lived, the person updating GitLab is not. Only the host sees it, and
+  the presenter screen does not. Pure logic in
+  `public/js/utils/quickActions.js`, tested in `tests/quickActions.test.js`.
 
 ### Voting tests and small cleanups (December 2026)
 

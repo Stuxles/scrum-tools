@@ -368,6 +368,25 @@
           <div class="results-stats" id="results-stats" role="region" aria-label="Statistieken">
             <!-- Filled by JS -->
           </div>
+
+          <!-- Tracker quick actions — host only; see room/quick-actions.js -->
+          <div id="quick-actions" class="quick-actions hidden" role="region" aria-labelledby="qa-title">
+            <div class="quick-actions-row">
+              <label class="quick-actions-label" id="qa-title" for="qa-value" data-i18n="qa-label">Voor het issue</label>
+              <select id="qa-value" class="input quick-actions-select"></select>
+              <code id="qa-preview" class="quick-actions-preview"></code>
+              <button class="btn btn-primary btn-sm" id="qa-copy-btn" data-i18n="qa-copy-btn">Kopieer</button>
+              <button class="btn btn-secondary btn-sm" id="qa-edit-btn" aria-expanded="false" aria-controls="qa-editor"
+                data-i18n="qa-edit-btn">Sjabloon</button>
+            </div>
+            <div id="qa-editor" class="quick-actions-editor hidden">
+              <input type="text" id="qa-template-input" class="input" maxlength="300" spellcheck="false"
+                aria-describedby="qa-template-hint" />
+              <button class="btn btn-primary btn-sm" id="qa-template-save" data-i18n="story-btn-save">Opslaan</button>
+              <button class="btn btn-secondary btn-sm" id="qa-template-reset" data-i18n="qa-template-reset">Standaard</button>
+              <p class="quick-actions-hint" id="qa-template-hint" data-i18n="qa-template-hint">{value} wordt de gekozen kaart. Bewaard op dit apparaat.</p>
+            </div>
+          </div>
         </div>
 
       </main>
