@@ -335,6 +335,8 @@ html, button, .vote-card { touch-action: manipulation; }
 /* ── Options Modal Rows ───────────────────────────────────────── */
 .option-row {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   align-items: center;
   justify-content: space-between;
   background: rgba(255,255,255,0.04);
@@ -1403,7 +1405,6 @@ html.australia-mode body {
   .header-right { gap: 4px; }
   .header-brand span:last-child { display: none; }
   .room-name-display { max-width: 80px; font-size: 0.85rem; }
-  #header-spectator-text { display: none; }
 
   .voting-area { padding: 16px 12px; gap: 20px; }
   .card-deck { gap: 8px; }
@@ -1580,8 +1581,14 @@ html.australia-mode body {
 /* The theme picker is a plain <select>, so the native dropdown does the work
    and only the sizing is ours: `.input` is full-width by default, which is
    wrong both in the page corner and in an options row. */
+/* The text column takes what is left and may shrink; a control too wide
+   for the row (the theme picker's "Thema van de room (…)") drops to its
+   own line instead of running past the card. */
+.option-row > div:first-child { flex: 1 1 140px; min-width: 0; }
 .theme-select {
   width: auto;
+  max-width: 100%;
+  min-width: 0;
   height: 36px;
   padding: 0 10px;
   font-size: 0.85rem;
