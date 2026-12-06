@@ -133,8 +133,6 @@ body:has(.presenter-page) .bg-orb { animation: none; }
    makes the UI legible. The confetti burst already checks this itself. */
 @media (prefers-reduced-motion: reduce) {
   .bg-orb,
-  .online-dot,
-  .hero-logo,
   .reveal-btn,
   .results-cards-grid.is-flipping-in .result-card { animation: none !important; }
 }
@@ -492,11 +490,6 @@ html.australia-mode body {
   font-size: 2.2rem;
   margin-bottom: 20px;
   box-shadow: 0 8px 32px var(--accent-glow), 0 0 0 1px rgba(var(--accent-rgb),0.3);
-  animation: logoPulse 3s ease-in-out infinite;
-}
-@keyframes logoPulse {
-  0%,100% { transform: scale(1); }
-  50%      { transform: scale(1.05); }
 }
 
 .hero-title {
@@ -653,17 +646,16 @@ html.australia-mode body {
   font-size: 0.8rem;
   color: var(--text-500);
 }
+/* Connected is the normal state and gets no marker; only a lost connection
+   shows, as a still red dot beside the count. */
 .online-dot {
+  display: none;
   width: 7px; height: 7px;
   border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 6px var(--green);
-  animation: dotPulse 2s ease-in-out infinite;
+  background: var(--red);
 }
-@keyframes dotPulse {
-  0%,100% { opacity:1; }
-  50%      { opacity:0.5; }
-}
+.online-indicator.is-offline .online-dot { display: block; }
+.online-indicator.is-offline { color: var(--red); }
 
 .my-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -1238,8 +1230,10 @@ html.australia-mode body {
   gap: 8px;
   box-shadow: 0 6px 24px var(--accent-glow);
   transition: all 0.2s;
-  animation: revealPulse 2s ease-in-out infinite;
 }
+/* The pulse says one thing: everyone has voted, so this is the moment to
+   reveal. Before that the button just sits there. */
+.reveal-btn.is-ready:not(:disabled) { animation: revealPulse 2s ease-in-out infinite; }
 .reveal-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px var(--accent-glow); }
 .reveal-btn:active { transform: scale(0.97); }
 .reveal-btn:disabled { animation: none; opacity: 0.4; cursor: not-allowed; transform: none; }

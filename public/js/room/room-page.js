@@ -428,6 +428,7 @@ export function initRoomPage(socket, urlRoomId) {
       if (room.revealed || (voted === 0 && !room.revealed)) isRevealing = false;
       smRevealBtn.disabled       = room.revealed || isRevealing || voted === 0;
       mobileRevealBtn.disabled   = smRevealBtn.disabled;
+      smRevealBtn.classList.toggle('is-ready', !room.revealed && total > 0 && voted === total);
     }
   }
 
@@ -467,7 +468,11 @@ export function initRoomPage(socket, urlRoomId) {
   });
 
   socket.on('error',      ({ message }) => toast(message, 'error'));
-  socket.on('disconnect', ()   => toast(t('toast-disconnect'), 'error'));
+  const onlineIndicator = headerOnline.closest('.online-indicator');
+  socket.on('disconnect', () => {
+    onlineIndicator?.classList.add('is-offline');
+    toast(t('toast-disconnect'), 'error');
+  });
   socket.io.on('reconnect', () => toast(t('toast-reconnected'), 'success'));
 
   // Single re-join point. `connect` fires for every established connection —
@@ -477,6 +482,7 @@ export function initRoomPage(socket, urlRoomId) {
   // first join succeeded, so the initial connection still goes through the
   // normal join flow instead of auto-joining behind the modal.
   socket.on('connect', () => {
+    onlineIndicator?.classList.remove('is-offline');
     if (!urlRoomId || !window._isInScrumRoom) return;
     const savedSpec = getSpectatorPref(urlRoomId);
     socket.emit('join-room', {

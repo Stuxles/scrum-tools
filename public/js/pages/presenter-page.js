@@ -345,6 +345,10 @@ export function initPresenterPage(socket, urlRoomId) {
   // Re-attach on every established connection, the same way the room page
   // re-joins: `connect` covers socket.io's own reconnect as well as a manual
   // one, where the manager-level `reconnect` event covers only the former.
+  // A lost connection is the one state the count's marker reports.
+  const onlineIndicator = onlineCount.closest('.online-indicator');
+  socket.on('disconnect', () => onlineIndicator?.classList.add('is-offline'));
+  socket.on('connect', () => onlineIndicator?.classList.remove('is-offline'));
   socket.on('connect', watch);
   if (socket.connected) watch();
 
