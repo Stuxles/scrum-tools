@@ -119,10 +119,13 @@ router.get('/rooms/:id/qr', normalizeRoomParam, roomLimiter, async (req, res) =>
   // Every picker theme gets a code in its own colours; anything
   // unrecognised lands on dark. The character themes use dark modules on a
   // light ground: felt on card stock, ink on paper, a print of the
-  // blueprint, dark grey on white for flow.
+  // blueprint, dark grey on white for flow (light and dark).
   const QR_COLORS = {
     light:  { dark: '#0f172a', light: '#ffffff' },
     flow:  { dark: '#333840', light: '#ffffff' },
+    // Dark Flow keeps a dark-on-white code too (it scans best that way),
+    // in its header's deeper grey.
+    'flow-dark': { dark: '#1f2226', light: '#ffffff' },
     dark:   { dark: '#2fb3a5', light: '#121215' },
     table:  { dark: '#173d2d', light: '#f8f2e2' },
     paper:  { dark: '#1d3a8a', light: '#fffdf7' },

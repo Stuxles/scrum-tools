@@ -1691,6 +1691,9 @@ html.australia-mode body {
 [data-swatch="flow"].theme-swatch { background: linear-gradient(#333840 0 12px, transparent 12px), #f4f6f8; }
 [data-swatch="flow"] .theme-swatch-card { position: relative; margin-top: 10px; background: #fff; border: 1px solid #eaebed; border-radius: 6px; color: #333840; font-family: 'Montserrat', sans-serif; font-weight: 700; }
 [data-swatch="flow"] .theme-swatch-card::after { content: ''; position: absolute; left: 7px; right: 7px; bottom: 4px; height: 2px; border-radius: 2px; background: #ea515c; }
+[data-swatch="flow-dark"].theme-swatch { background: linear-gradient(#1f2226 0 12px, transparent 12px), #282c32; }
+[data-swatch="flow-dark"] .theme-swatch-card { position: relative; margin-top: 10px; background: #3b4048; border: 1px solid #50565f; border-radius: 6px; color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; }
+[data-swatch="flow-dark"] .theme-swatch-card::after { content: ''; position: absolute; left: 7px; right: 7px; bottom: 4px; height: 2px; border-radius: 2px; background: #ea515c; }
 [data-swatch="dark"].theme-swatch { background: #0b0b0d; }
 [data-swatch="dark"] .theme-swatch-card { background: #1a1a1f; border: 1.5px solid #2fb3a5; border-radius: 5px; color: #f8f8f8; font-family: 'Inter', sans-serif; }
 [data-swatch="light"].theme-swatch { background: #f4f5fb; }
@@ -1707,6 +1710,8 @@ html.australia-mode body {
 /* Accent dots: base and accent split diagonally. */
 .theme-accent[data-swatch="dark"]  { background: linear-gradient(135deg, #0b0b0d 50%, #2fb3a5 50%); }
 .theme-accent[data-swatch="light"] { background: linear-gradient(135deg, #ffffff 50%, #0f766e 50%); }
+.theme-accent[data-swatch="flow"]      { background: linear-gradient(135deg, #f4f6f8 50%, #333840 50%); }
+.theme-accent[data-swatch="flow-dark"] { background: linear-gradient(135deg, #333840 50%, #ea515c 50%); }
 
 @media (max-width: 440px) {
   .theme-gallery { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }

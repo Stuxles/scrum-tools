@@ -479,6 +479,12 @@ describe('Presenter screens (displays are not participants)', () => {
       screen.emit('set-room-theme', { roomId, theme: 'blueprint' });
       await changed;
       assert.strictEqual(rooms[roomId].theme, 'blueprint');
+
+      // A variant is a theme of its own, so the room carries it as is.
+      const dark = waitForRoomState(alice, r => r.theme === 'flow-dark');
+      screen.emit('set-room-theme', { roomId, theme: 'flow-dark' });
+      await dark;
+      assert.strictEqual(rooms[roomId].theme, 'flow-dark');
     });
 
     test('while a screen is attached, only a screen sets the theme', async () => {

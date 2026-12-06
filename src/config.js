@@ -192,7 +192,7 @@ export const DECKS = {
  * a per-device choice, never a room theme: the facilitator's screen sends the
  * theme it actually rolled.
  */
-export const ROOM_THEMES = ['dark', 'light', 'flow', 'table', 'paper', 'blueprint'];
+export const ROOM_THEMES = ['dark', 'light', 'flow', 'flow-dark', 'table', 'paper', 'blueprint'];
 
 /**
  * A client-supplied theme name, or null when it is not one of ours.

@@ -17,7 +17,7 @@ describe('theme picker', () => {
   });
 
   test('each theme reads as itself', () => {
-    for (const mode of ['flow', 'dark', 'light', 'table', 'paper', 'blueprint']) {
+    for (const mode of ['flow', 'flow-dark', 'dark', 'light', 'table', 'paper', 'blueprint']) {
       assert.strictEqual(normalizeTheme(mode), mode);
       assert.strictEqual(normalizeChoice(mode), mode);
     }
@@ -36,20 +36,22 @@ describe('theme picker', () => {
     assert.strictEqual(normalizeChoice('coral'), 'flow');
   });
 
-  test('dark and light are one group; the other themes stand alone', () => {
+  test('Classic and Flow each come light and dark; the other themes stand alone', () => {
     assert.deepStrictEqual(groupOf('light'), ['dark', 'light']);
-    assert.deepStrictEqual(groupOf('flow'), ['flow']);
+    assert.deepStrictEqual(groupOf('flow'), ['flow', 'flow-dark']);
+    assert.deepStrictEqual(groupOf('flow-dark'), ['flow', 'flow-dark']);
     assert.deepStrictEqual(groupOf('paper'), ['paper']);
   });
 });
 
 describe('random theme', () => {
-  // Random picks a look, not a variant: the classic group always lands on dark.
-  test('only ever lands on dark for the classic group', () => {
+  // Random picks a look, not a variant: the classic group always lands on
+  // dark, and Flow on its light original.
+  test('only ever lands on one variant per group', () => {
     for (let i = 0; i < 40; i++) {
       const theme = rollTheme(undefined, () => i / 40);
       assert.ok(RANDOM_POOL.includes(theme), theme);
-      assert.ok(theme !== 'light', theme);
+      assert.ok(theme !== 'light' && theme !== 'flow-dark', theme);
     }
   });
 
