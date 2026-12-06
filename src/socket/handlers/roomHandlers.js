@@ -1,7 +1,7 @@
 import { rooms, sanitizeRoom } from '../../store/rooms.js';
 import {
   DECKS, DECK_MIN_CARDS, parseCustomDeck, parseRoomTheme,
-  MAX_ROOMS, MAX_ROOMS_PER_IP, MAX_PARTICIPANTS_PER_ROOM, TRUST_PROXY,
+  MAX_ROOMS, MAX_ROOMS_PER_IP, MAX_PARTICIPANTS_PER_ROOM, MAX_DISPLAYS_PER_ROOM, TRUST_PROXY,
 } from '../../config.js';
 import { generateRoomId, normalizeRoomId } from '../../utils/roomId.js';
 import {
@@ -12,6 +12,7 @@ import {
 import { applyAutoReveal }     from '../../utils/autoReveal.js';
 import { generateSessionToken, normalizeSessionToken } from '../../utils/sessionToken.js';
 import { info }                from '../../utils/logger.js';
+import { forwardedClientIp }   from '../../utils/clientIp.js';
 
 /**
  * Trim first, then fall back to the default — `('   ' || 'Anoniem').trim()`
@@ -36,18 +37,15 @@ export function cleanText(raw, maxLength, fallback) {
 /**
  * The address a socket connected from, for the per-IP room cap.
  * X-Forwarded-For is only read when TRUST_PROXY is set — otherwise a client
- * could name its own address and dodge the cap.
- *
- * shortcut: takes the last X-Forwarded-For entry, which is right for exactly
- * one trusted proxy; honour the TRUST_PROXY hop count if a proxy chain is ever
- * deployed.
+ * could name its own address and dodge the cap. A hop count picks the right
+ * entry behind a proxy chain (Bunny CDN plus a local reverse proxy is 2);
+ * see `forwardedClientIp()`.
  *
  * @param {import('socket.io').Socket} socket
  * @returns {string}
  */
 function clientIp(socket) {
-  const forwarded = TRUST_PROXY ? socket.handshake.headers['x-forwarded-for'] : '';
-  return String(forwarded || '').split(',').pop().trim() || socket.handshake.address;
+  return forwardedClientIp(socket.handshake.headers['x-forwarded-for'], socket.handshake.address, TRUST_PROXY);
 }
 
 /**
@@ -160,14 +158,21 @@ export function handleWatchRoom(socket, { roomId } = {}) {
     return;
   }
 
-  // Cancel a pending deletion the same way a join does: a screen watching the
-  // room is a reason to keep it alive.
-  if (room.disconnectTimer) {
-    clearTimeout(room.disconnectTimer);
-    delete room.disconnectTimer;
+  if (!room.displays) room.displays = new Set();
+
+  // Screens were not counted at all, and every one costs a broadcast per state
+  // change. A screen that is already attached (a repeated watch-room on the
+  // same connection) is not a new one.
+  if (MAX_DISPLAYS_PER_ROOM && !room.displays.has(socket.id)
+      && room.displays.size >= MAX_DISPLAYS_PER_ROOM) {
+    socket.emit('error', { message: `Room "${roomId}" has too many presenter screens (max ${MAX_DISPLAYS_PER_ROOM}).` });
+    return;
   }
 
-  if (!room.displays) room.displays = new Set();
+  // A pending deletion is left running on purpose. A screen keeps the room
+  // alive, but only for SCREEN_ONLY_ROOM_MS after the last participant left:
+  // the timer re-checks when it fires and re-arms while that window is open.
+  // Cancelling it here was what let one open screen hold a room for a day.
   room.displays.add(socket.id);
   socket.join(roomId);
 
