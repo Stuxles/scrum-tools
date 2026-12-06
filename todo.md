@@ -156,8 +156,9 @@ participant list, the stats block, the header and the QR panel. At
 - **Copy the quick actions instead of typing them** — after every round the
   host typed `/estimate 8h`, `/weight 8` and `/status "in progress"` into the
   issue by hand. After a reveal the host's sidebar now has a "For the issue"
-  section: a card picker, preset to the card picked most (a tie goes to the
-  higher card; ❓ ☕ ♾️ never count), and a Copy button. The copied text is
+  section: a card picker, preset to the deck card closest to the average
+  (halfway goes to the higher card; ❓ ☕ ♾️ never count; a deck of labels
+  falls back to the card picked most), and a Copy button. The copied text is
   one quick action per line, because GitLab only processes several commands
   "when entered on separate lines". The template (`{value}` is the card) is
   edited in the options modal and kept per device in localStorage
