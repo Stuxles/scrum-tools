@@ -22,13 +22,13 @@
 /* ════════════════════════════════════════════════════════════════
    THEME LAYER — shared by the themes below
 ════════════════════════════════════════════════════════════════ */
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) body {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) body {
   font-family: var(--font-ui);
 }
 
 /* Flat backgrounds, no frosted glass. */
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .bg-gradient { background: var(--t-backdrop); }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.glass, .toast, .modal-overlay, .room-header, .mobile-sm-bar) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .bg-gradient { background: var(--t-backdrop); }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.glass, .toast, .modal-overlay, .room-header, .mobile-sm-bar) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -37,142 +37,142 @@
 /* In style.css the panel's backdrop-filter is what lifts it over the fixed
    .bg-gradient (z-index 0) on the index page. Without the filter it needs
    its own stacking context, or the felt paints over the whole form. */
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .index-card { position: relative; z-index: 1; }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .glass {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .index-card { position: relative; z-index: 1; }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .glass {
   background: var(--t-panel);
   border: var(--t-edge-w) solid var(--glass-border);
   box-shadow: var(--t-panel-shadow);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-header {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-header {
   background: var(--t-bar);
   border-bottom: var(--t-edge-w) solid var(--glass-border);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participants-panel {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participants-panel {
   background: var(--t-side);
   border-right: var(--t-edge-w) solid var(--glass-border);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .sm-panel {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .sm-panel {
   background: var(--t-side);
   border-left: var(--t-edge-w) solid var(--glass-border);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .mobile-sm-bar:not(.hidden) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .mobile-sm-bar:not(.hidden) {
   background: var(--t-bar);
   border-top: var(--t-edge-w) solid var(--glass-border);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .modal-overlay,
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .presenter-closed {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .modal-overlay,
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .presenter-closed {
   background: var(--t-overlay);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .modal-box {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .modal-box {
   background: var(--bg-raised);
   border: var(--t-edge-w) solid var(--glass-border);
   box-shadow: var(--t-panel-shadow);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-bar   { background: var(--bg-surface); }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-panel { background: var(--bg-raised); }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-btn.active::after { background: var(--t-fill); }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .results-stats,
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-status-bar:not(.voted-state),
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .qr-section {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-bar   { background: var(--bg-surface); }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-panel { background: var(--bg-raised); }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-btn.active::after { background: var(--t-fill); }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .results-stats,
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-status-bar:not(.voted-state),
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .qr-section {
   background: var(--t-field);
   border: var(--t-edge-w) solid var(--glass-border);
 }
 
 /* Fields */
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.input, .story-title-input) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.input, .story-title-input) {
   background: var(--t-field);
   border-color: var(--t-field-edge);
   color: var(--text-100);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .input:focus {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .input:focus {
   border-color: var(--purple-500);
   box-shadow: 0 0 0 3px var(--accent-glow2);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) select.input option {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) select.input option {
   background: var(--bg-raised);
   color: var(--text-100);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) select.input optgroup {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) select.input optgroup {
   background: var(--bg-raised);
   color: var(--text-500);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.option-row, .create-mode-option) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.option-row, .create-mode-option) {
   background: var(--t-field);
 }
 
 /* Buttons: one flat fill, no gradient, no glow pulse */
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.btn-primary, .reveal-btn) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.btn-primary, .reveal-btn) {
   background: var(--t-fill);
   color: var(--t-on-fill);
   box-shadow: var(--t-btn-shadow);
   animation: none;
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.btn-primary, .reveal-btn):hover:not(:disabled) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.btn-primary, .reveal-btn):hover:not(:disabled) {
   background: var(--t-fill-hover);
   box-shadow: var(--t-btn-shadow-hover);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .btn-secondary {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .btn-secondary {
   background: var(--t-field);
   border: var(--t-edge-w) solid var(--glass-border);
   color: var(--text-300);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .btn-secondary:hover:not(:disabled) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .btn-secondary:hover:not(:disabled) {
   background: var(--glass-hover);
   color: var(--text-100);
 }
 
 /* Type */
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.hero-title, .header-brand, .presenter-room-name) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.hero-title, .header-brand, .presenter-room-name) {
   font-family: var(--font-display);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.phase-title, .modal-title) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.phase-title, .modal-title) {
   font-family: var(--font-heading);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.hero-title, .stat-value) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.hero-title, .stat-value) {
   background: none;
   -webkit-text-fill-color: currentColor;
   color: var(--t-title);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .stat-value { font-family: var(--font-num); }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-code-pill { font-family: var(--font-mono); }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .stat-value { font-family: var(--font-num); }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-code-pill { font-family: var(--font-mono); }
 
 /* Bars */
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-track, .vote-progress-track, .presenter-progress .progress-track) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-track, .vote-progress-track, .presenter-progress .progress-track) {
   background: var(--t-track);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-fill, .vote-progress-fill, .presenter-progress .progress-fill) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-fill, .vote-progress-fill, .presenter-progress .progress-fill) {
   background: var(--t-fill);
 }
 
 /* People */
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-avatar {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-avatar {
   background: var(--t-avatar-bg);
   color: var(--t-avatar-ink);
   border-radius: var(--t-avatar-radius);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-status.not-voted { background: var(--t-track); }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .online-dot { box-shadow: none; }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-status.not-voted { background: var(--t-track); }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .online-dot { box-shadow: none; }
 
 /* Toasts: an opaque slip with a coloured edge reads on any background,
    where style.css's tinted glass assumed a dark one. */
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.toast-error, .toast-success, .toast-info) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.toast-error, .toast-success, .toast-info) {
   background: var(--bg-raised);
   color: var(--text-100);
   border: var(--t-edge-w) solid var(--glass-border);
   border-left: 5px solid var(--toast-edge);
   box-shadow: var(--t-panel-shadow);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-error   { --toast-edge: var(--red); }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-success { --toast-edge: var(--green); }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-info    { --toast-edge: var(--purple-500); }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-error   { --toast-edge: var(--red); }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-success { --toast-edge: var(--green); }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .toast-info    { --toast-edge: var(--purple-500); }
 
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) ::-webkit-scrollbar-thumb { background: var(--glass-border); }
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) ::-webkit-scrollbar-thumb { background: var(--glass-border); }
 
 /* Cards: the face is the theme's, not a purple gradient. style.css uses
    ::before on both card types as a decorative overlay; it goes here, and
    the card table puts its corner indices there instead. */
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card,
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .result-card-face {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card,
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .result-card-face {
   background: var(--t-card-bg);
   color: var(--t-card-ink);
   border: var(--t-card-edge);
@@ -180,12 +180,12 @@
   box-shadow: var(--t-card-shadow);
   font-family: var(--font-num);
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card::before,
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card:hover:not(.selected):not(.disabled)::before,
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .result-card-face::before {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card::before,
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card:hover:not(.selected):not(.disabled)::before,
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .result-card-face::before {
   display: none;
 }
-:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card:hover:not(.selected):not(.disabled) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-card:hover:not(.selected):not(.disabled) {
   color: var(--t-card-ink);
 }
 
@@ -802,7 +802,7 @@
 [data-theme="blueprint"] .waiting-seat.is-voted .waiting-card { animation: blueprintPlot 0.6s steps(12, end); }
 
 /* ════════════════════════════════════════════════════════════════
-   FLOW — data-theme="flow"
+   FLOW — data-theme="flow" and "flow-dark"
    Clean and businesslike: Montserrat (400 and 700, 600 for small caps
    labels), dark grey #333840 for type, the header and every button,
    light greys #F4F6F8 / #EAEBED for the page and edges, #595E66 for
@@ -820,8 +820,13 @@
    'flow:' keys in i18n.js).
    Replaces the old coral variant of the glass design; a stored
    'coral' reads as 'flow' (js/theme.js, LEGACY_THEMES).
+
+   Flow comes light ('flow') and dark ('flow-dark'), like Classic. The
+   rules here match both through [data-theme|="flow"], which takes
+   "flow" and anything starting "flow-"; the dark variant only
+   re-points tokens and the few literal colours (FLOW DARK, below).
 ════════════════════════════════════════════════════════════════ */
-[data-theme="flow"] {
+[data-theme|="flow"] {
   --bg-base:    #f4f6f8;
   --bg-surface: #eaebed;
   --bg-raised:  #ffffff;
@@ -906,7 +911,7 @@
 
 /* The header is the one dark band. Re-pointing the tokens inside it
    flips everything there (text, pills, fields, buttons) at once. */
-[data-theme="flow"] .room-header {
+[data-theme|="flow"] .room-header {
   border-bottom: none;
   --text-100: #ffffff;
   --text-300: #eaebed;
@@ -923,45 +928,45 @@
   --t-on-fill: #333840;
   color: #ffffff;
 }
-[data-theme="flow"] .mobile-sm-bar:not(.hidden) { border-top: 1px solid #eaebed; background: #ffffff; }
+[data-theme|="flow"] .mobile-sm-bar:not(.hidden) { border-top: 1px solid #eaebed; background: #ffffff; }
 
 /* Floating things keep a soft shadow; nothing else has one. */
-[data-theme="flow"] .modal-box,
-[data-theme="flow"] :is(.toast-error, .toast-success, .toast-info) { box-shadow: var(--t-float-shadow); border-radius: 15px; }
+[data-theme|="flow"] .modal-box,
+[data-theme|="flow"] :is(.toast-error, .toast-success, .toast-info) { box-shadow: var(--t-float-shadow); border-radius: 15px; }
 
 /* Pill buttons, at every size. */
-[data-theme="flow"] :is(.btn, .reveal-btn, .theme-select, .lang-toggle) { border-radius: 50px; }
-[data-theme="flow"] .btn { font-weight: 700; }
-[data-theme="flow"] .btn-primary,
-[data-theme="flow"] .reveal-btn { border: 2px solid var(--t-fill); }
-[data-theme="flow"] .btn-secondary { border-width: 3px; border-color: currentColor; color: var(--text-100); background: transparent; }
-[data-theme="flow"] .btn-secondary:hover:not(:disabled) { background: var(--text-100); color: var(--bg-raised); }
-[data-theme="flow"] .room-header .btn-secondary:hover:not(:disabled) { color: #333840; }
-[data-theme="flow"] .btn:active:not(:disabled) { transform: scale(0.97); }
+[data-theme|="flow"] :is(.btn, .reveal-btn, .theme-select, .lang-toggle) { border-radius: 50px; }
+[data-theme|="flow"] .btn { font-weight: 700; }
+[data-theme|="flow"] .btn-primary,
+[data-theme|="flow"] .reveal-btn { border: 2px solid var(--t-fill); }
+[data-theme|="flow"] .btn-secondary { border-width: 3px; border-color: currentColor; color: var(--text-100); background: transparent; }
+[data-theme|="flow"] .btn-secondary:hover:not(:disabled) { background: var(--text-100); color: var(--bg-raised); }
+[data-theme|="flow"] .room-header .btn-secondary:hover:not(:disabled) { color: #333840; }
+[data-theme|="flow"] .btn:active:not(:disabled) { transform: scale(0.97); }
 
 /* Type */
-[data-theme="flow"] :is(.hero-title, .phase-title, .modal-title, .presenter-room-name) { font-weight: 700; letter-spacing: -0.01em; }
-[data-theme="flow"] .hero-title { font-weight: 800; }
+[data-theme|="flow"] :is(.hero-title, .phase-title, .modal-title, .presenter-room-name) { font-weight: 700; letter-spacing: -0.01em; }
+[data-theme|="flow"] .hero-title { font-weight: 800; }
 /* The coral full stop. */
-[data-theme="flow"] :is(.hero-title, .phase-title)::after { content: '.'; color: #ea515c; }
-[data-theme="flow"] .header-brand { font-weight: 700; color: #ffffff; }
-[data-theme="flow"] :is(.panel-title, .sm-section-title, .presenter-section-title, .stat-label, label.field-label, .theme-gallery-title) {
+[data-theme|="flow"] :is(.hero-title, .phase-title)::after { content: '.'; color: #ea515c; }
+[data-theme|="flow"] .header-brand { font-weight: 700; color: #ffffff; }
+[data-theme|="flow"] :is(.panel-title, .sm-section-title, .presenter-section-title, .stat-label, label.field-label, .theme-gallery-title) {
   font-weight: 600;
   letter-spacing: 0.14em;
   color: #6b7079;
 }
-[data-theme="flow"] .stat-value { font-weight: 700; }
-[data-theme="flow"] .presenter-code { color: #333840; font-weight: 700; }
-[data-theme="flow"] .room-code-pill { letter-spacing: 0.12em; }
-[data-theme="flow"] .participant-item { border-radius: 15px; }
-[data-theme="flow"] .tab-btn.active::after { background: #ea515c; }
+[data-theme|="flow"] .stat-value { font-weight: 700; }
+[data-theme|="flow"] .presenter-code { color: #333840; font-weight: 700; }
+[data-theme|="flow"] .room-code-pill { letter-spacing: 0.12em; }
+[data-theme|="flow"] .participant-item { border-radius: 15px; }
+[data-theme|="flow"] .tab-btn.active::after { background: #ea515c; }
 /* A picked option is grey, not a coral block: coral stays a thin accent. */
-[data-theme="flow"] .create-mode-option:has(input:checked) { border-color: #333840; background: #f4f6f8; }
-[data-theme="flow"] .theme-tile-btn { font-size: 0.66rem; letter-spacing: -0.02em; padding-left: 2px; padding-right: 2px; }
-[data-theme="flow"] .create-mode-option input { accent-color: #333840; }
-[data-theme="flow"] ::selection { background: rgba(234,81,92,0.25); color: inherit; }
+[data-theme|="flow"] .create-mode-option:has(input:checked) { border-color: #333840; background: #f4f6f8; }
+[data-theme|="flow"] .theme-tile-btn { font-size: 0.66rem; letter-spacing: -0.02em; padding-left: 2px; padding-right: 2px; }
+[data-theme|="flow"] .create-mode-option input { accent-color: #333840; }
+[data-theme|="flow"] ::selection { background: rgba(234,81,92,0.25); color: inherit; }
 
-[data-theme="flow"] .hero-logo {
+[data-theme|="flow"] .hero-logo {
   background: #333840;
   color: #ffffff;
   border-radius: 15px;
@@ -973,8 +978,8 @@
    the seats already read as a flow waiting to join. A seat that has voted
    lights its connector turquoise and shows the dark card with the coral
    bar, the same as a picked card on the phone. */
-[data-theme="flow"] .waiting-grid { position: relative; padding-bottom: 16px; row-gap: 26px; }
-[data-theme="flow"] .waiting-grid::after {
+[data-theme|="flow"] .waiting-grid { position: relative; padding-bottom: 16px; row-gap: 26px; }
+[data-theme|="flow"] .waiting-grid::after {
   content: '';
   position: absolute;
   left: 6%;
@@ -984,8 +989,8 @@
   border-radius: 2px;
   background: var(--flow-line);
 }
-[data-theme="flow"] .waiting-seat { position: relative; }
-[data-theme="flow"] .waiting-seat::after {
+[data-theme|="flow"] .waiting-seat { position: relative; }
+[data-theme|="flow"] .waiting-seat::after {
   content: '';
   position: absolute;
   left: calc(50% - 1px);
@@ -995,10 +1000,10 @@
   background: var(--flow-line);
   transition: background 0.3s ease;
 }
-[data-theme="flow"] .waiting-seat.is-voted::after { background: #0dceb1; }
-[data-theme="flow"] .waiting-card { border-color: #c9ccd1; border-width: 1.5px; }
-[data-theme="flow"] .waiting-seat.is-voted .waiting-card { background: #333840; }
-[data-theme="flow"] .waiting-seat.is-voted .waiting-card { animation: flowRise 0.45s ease-out; }
+[data-theme|="flow"] .waiting-seat.is-voted::after { background: #0dceb1; }
+[data-theme|="flow"] .waiting-card { border-color: #c9ccd1; border-width: 1.5px; }
+[data-theme|="flow"] .waiting-seat.is-voted .waiting-card { background: #333840; }
+[data-theme|="flow"] .waiting-seat.is-voted .waiting-card { animation: flowRise 0.45s ease-out; }
 /* A vote comes up from its connector: the card fills in from the bottom
    edge upwards while the connector lights. Clipped in place rather than
    moved, so it never slides over the name underneath. */
@@ -1006,7 +1011,7 @@
   from { clip-path: inset(100% 0 0 0 round 15px); }
   to   { clip-path: inset(0 0 0 0 round 15px); }
 }
-[data-theme="flow"] .waiting-seat.is-voted .waiting-card::after {
+[data-theme|="flow"] .waiting-seat.is-voted .waiting-card::after {
   inset: auto 26% 14px;
   height: 3px;
   border: none;
@@ -1017,22 +1022,22 @@
 
 /* Cards: white, 15px, no shadow. The picked card turns dark grey with a
    coral bar under the number. */
-[data-theme="flow"] .vote-card { font-size: 1.6rem; font-weight: 700; }
-[data-theme="flow"] .result-card-face { font-size: 1.6rem; font-weight: 700; }
-[data-theme="flow"] .presenter-page .result-card-face { font-size: calc(var(--card-w) * 0.36); border-radius: 15px; }
-[data-theme="flow"] .vote-card:hover:not(.selected):not(.disabled) {
+[data-theme|="flow"] .vote-card { font-size: 1.6rem; font-weight: 700; }
+[data-theme|="flow"] .result-card-face { font-size: 1.6rem; font-weight: 700; }
+[data-theme|="flow"] .presenter-page .result-card-face { font-size: calc(var(--card-w) * 0.36); border-radius: 15px; }
+[data-theme|="flow"] .vote-card:hover:not(.selected):not(.disabled) {
   border-color: #595e66;
   transform: translateY(-4px);
   box-shadow: none;
 }
-[data-theme="flow"] .vote-card.selected {
+[data-theme|="flow"] .vote-card.selected {
   background: #333840;
   color: #ffffff;
   border-color: #333840;
   transform: translateY(-10px);
   box-shadow: none;
 }
-[data-theme="flow"] .vote-card.selected::after {
+[data-theme|="flow"] .vote-card.selected::after {
   content: '';
   position: absolute;
   left: 26%;
@@ -1042,17 +1047,17 @@
   border-radius: 3px;
   background: #ea515c;
 }
-[data-theme="flow"] .vote-card.is-jackpot { border-color: #ea515c; }
-[data-theme="flow"] .result-card-face.no-vote {
+[data-theme|="flow"] .vote-card.is-jackpot { border-color: #ea515c; }
+[data-theme|="flow"] .result-card-face.no-vote {
   background: transparent;
   color: var(--text-700);
   border: 1.5px dashed #c9ccd1;
 }
-[data-theme="flow"] .result-card-name { color: var(--text-300); font-weight: 600; }
+[data-theme|="flow"] .result-card-name { color: var(--text-300); font-weight: 600; }
 /* On the presenter the results sit in a white panel, where a white card
    with a hairline edge all but vanished. There the card takes the page's
    grey and a firmer edge; on the room page it already sits on that grey. */
-[data-theme="flow"] .glass .result-card-face:not(.no-vote) { background: #f4f6f8; border-color: #c9ccd1; }
+[data-theme|="flow"] .glass .result-card-face:not(.no-vote) { background: #f4f6f8; border-color: #c9ccd1; }
 
 /* ── The reveal as an integration flow ─────────────────────────────
    Each result card drops a connector, the connectors land on one shared
@@ -1062,12 +1067,12 @@
    long as the grid's bottom padding and shorter than its row gap, so
    with several rows only the last one touches the line and the others
    stop short instead of crossing the names below them. */
-[data-theme="flow"] .results-cards-grid {
+[data-theme|="flow"] .results-cards-grid {
   position: relative;
   row-gap: 22px;
   padding-bottom: 16px;
 }
-[data-theme="flow"] .results-cards-grid::after {
+[data-theme|="flow"] .results-cards-grid::after {
   content: '';
   position: absolute;
   left: 6%;
@@ -1078,8 +1083,8 @@
   background: var(--flow-line);
   transform-origin: center;
 }
-[data-theme="flow"] .result-card { position: relative; }
-[data-theme="flow"] .result-card::after {
+[data-theme|="flow"] .result-card { position: relative; }
+[data-theme|="flow"] .result-card::after {
   content: '';
   position: absolute;
   left: calc(50% - 1px);
@@ -1088,8 +1093,8 @@
   height: 16px;
   background: var(--flow-line);
 }
-[data-theme="flow"] .results-stats { position: relative; overflow: visible; }
-[data-theme="flow"] .results-stats::before {
+[data-theme|="flow"] .results-stats { position: relative; overflow: visible; }
+[data-theme|="flow"] .results-stats::before {
   content: '';
   position: absolute;
   left: calc(50% - 1px);
@@ -1098,7 +1103,7 @@
   height: 24px;
   background: var(--flow-line);
 }
-[data-theme="flow"] .results-stats::after {
+[data-theme|="flow"] .results-stats::after {
   content: '';
   position: absolute;
   left: calc(50% - 6px);
@@ -1111,7 +1116,7 @@
 }
 /* On a fresh reveal the connectors draw down after their card lands, then
    the shared line spreads out from the middle. */
-[data-theme="flow"] .results-cards-grid.is-flipping-in .result-card::after {
+[data-theme|="flow"] .results-cards-grid.is-flipping-in .result-card::after {
   animation: flowDrop 0.25s ease-out backwards;
   animation-delay: min(calc((var(--card-index, 0) + 1) * 50ms + 450ms), 1050ms);
   transform-origin: top;
@@ -1123,7 +1128,7 @@
    step starts. The line is drawn as a 2px band in an 8px box here so the
    dots fit; the band sits exactly where the plain 2px line does, so
    nothing jumps. */
-[data-theme="flow"] .results-cards-grid.is-flipping-in::after {
+[data-theme|="flow"] .results-cards-grid.is-flipping-in::after {
   height: 8px;
   bottom: -3px;
   background:
@@ -1132,14 +1137,14 @@
     linear-gradient(var(--flow-line), var(--flow-line)) center / 100% 2px no-repeat;
   animation: flowSpread 0.4s ease-out 0.8s backwards, flowRunIn 0.6s ease-in 1.25s;
 }
-[data-theme="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::before {
+[data-theme|="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::before {
   background:
     linear-gradient(#ea515c, #ea515c) 50% -10px / 2px 8px no-repeat,
     var(--flow-line);
   transform-origin: top;
   animation: flowDrop 0.3s ease-in 1.85s backwards, flowDropIn 0.3s ease-in 1.85s forwards;
 }
-[data-theme="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::after {
+[data-theme|="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::after {
   animation: flowLand 0.45s ease-out 2.15s backwards;
 }
 @keyframes flowDrop   { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -1155,23 +1160,23 @@
   50% { transform: scale(1.7); box-shadow: 0 0 0 3px var(--bg-raised), 0 0 0 9px rgba(234,81,92,0.25); }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="flow"] .results-cards-grid.is-flipping-in .result-card::after,
-  [data-theme="flow"] .results-cards-grid.is-flipping-in::after,
-  [data-theme="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::before,
-  [data-theme="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::after { animation: none !important; }
+  [data-theme|="flow"] .results-cards-grid.is-flipping-in .result-card::after,
+  [data-theme|="flow"] .results-cards-grid.is-flipping-in::after,
+  [data-theme|="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::before,
+  [data-theme|="flow"] .results-cards-grid.is-flipping-in ~ .results-stats::after { animation: none !important; }
 }
 
 /* ── Sections and tints ─────────────────────────────────────────────
    The page alternates light and dark: light grey ground, white panels,
    and one dark block where the answer is — the average and the spread. The status tints carry state: turquoise for
    "voted", and the three soft tints for avatars and the spread. */
-[data-theme="flow"] {
+[data-theme|="flow"] {
   --flow-teal:  #0dceb1;
   --flow-mint:  #ddfaf5;
   --flow-sun:   #fce3a6;
   --flow-lilac: #f0ddfa;
 }
-[data-theme="flow"] .results-stats {
+[data-theme|="flow"] .results-stats {
   background: #333840;
   border-color: #333840;
   color: #ffffff;
@@ -1181,18 +1186,115 @@
   --text-700: #c9ccd1;
   --t-track: rgba(255,255,255,0.14);
 }
-[data-theme="flow"] .results-stats .stat-value { color: #ffffff; }
-[data-theme="flow"] .results-stats :is(.stat-label, .vote-distribution-label) { color: #c9ccd1; }
-[data-theme="flow"] .results-stats .stat-divider { background: rgba(255,255,255,0.18); }
-[data-theme="flow"] .results-stats :is(.dist-val, .dist-count) { color: #ffffff; }
-[data-theme="flow"] .dist-row:nth-child(3n+1) .dist-bar-fill { background: var(--flow-mint); }
-[data-theme="flow"] .dist-row:nth-child(3n+2) .dist-bar-fill { background: var(--flow-sun); }
-[data-theme="flow"] .dist-row:nth-child(3n)   .dist-bar-fill { background: var(--flow-lilac); }
+[data-theme|="flow"] .results-stats .stat-value { color: #ffffff; }
+[data-theme|="flow"] .results-stats :is(.stat-label, .vote-distribution-label) { color: #c9ccd1; }
+[data-theme|="flow"] .results-stats .stat-divider { background: rgba(255,255,255,0.18); }
+[data-theme|="flow"] .results-stats :is(.dist-val, .dist-count) { color: #ffffff; }
+[data-theme|="flow"] .dist-row:nth-child(3n+1) .dist-bar-fill { background: var(--flow-mint); }
+[data-theme|="flow"] .dist-row:nth-child(3n+2) .dist-bar-fill { background: var(--flow-sun); }
+[data-theme|="flow"] .dist-row:nth-child(3n)   .dist-bar-fill { background: var(--flow-lilac); }
 
-[data-theme="flow"] .participant-status.voted { background: var(--flow-teal); color: #333840; }
-[data-theme="flow"] .vote-status-bar.voted-state { background: var(--flow-mint); border-color: var(--flow-teal); color: #333840; }
-[data-theme="flow"] :is(.vote-progress-fill, .presenter-progress .progress-fill) { background: var(--flow-teal); }
-[data-theme="flow"] .participant-item:nth-child(3n+1) .participant-avatar { background: var(--flow-mint); }
-[data-theme="flow"] .participant-item:nth-child(3n+2) .participant-avatar { background: var(--flow-sun); }
-[data-theme="flow"] .participant-item:nth-child(3n)   .participant-avatar { background: var(--flow-lilac); }
+[data-theme|="flow"] .participant-status.voted { background: var(--flow-teal); color: #333840; }
+[data-theme|="flow"] .vote-status-bar.voted-state { background: var(--flow-mint); border-color: var(--flow-teal); color: #333840; }
+[data-theme|="flow"] :is(.vote-progress-fill, .presenter-progress .progress-fill) { background: var(--flow-teal); }
+[data-theme|="flow"] .participant-item:nth-child(3n+1) .participant-avatar { background: var(--flow-mint); }
+[data-theme|="flow"] .participant-item:nth-child(3n+2) .participant-avatar { background: var(--flow-sun); }
+[data-theme|="flow"] .participant-item:nth-child(3n)   .participant-avatar { background: var(--flow-lilac); }
 
+
+/* ════════════════════════════════════════════════════════════════
+   FLOW DARK — data-theme="flow-dark"
+   The same theme with the lights off. Everything above still applies;
+   this flips the ground to the house dark grey and inverts what was
+   dark on light: the page is a deeper grey, panels are #333840, the
+   header and the results block go darker still, and buttons and a
+   picked card turn white with dark grey type. Coral stays an accent
+   only, turquoise and the soft tints still carry state. Flat: no glow,
+   and shadows only on things that float, as in the light variant.
+════════════════════════════════════════════════════════════════ */
+[data-theme="flow-dark"] {
+  color-scheme: dark;
+  --bg-base:    #282c32;
+  --bg-surface: #40454e;
+  --bg-raised:  #333840;
+
+  --glass:        #333840;
+  --glass-border: #474c55;
+  --glass-hover:  #3b4048;
+
+  --purple-900: #ffffff;
+  --purple-700: #ffffff;
+  --purple-600: #ffffff;
+  --purple-300: #ffffff;
+  --purple-200: #ffffff;
+  --purple-100: #40454e;
+  --indigo-500: #ffffff;
+  --indigo-400: #c3c7cc;
+
+  --text-100: #ffffff;
+  --text-300: #d5d8dc;
+  --text-500: #b4b8bf;
+  --text-700: #9ca1a8;
+
+  --green: #3ecf8e;
+  --red:   #ff7a82;
+  --amber: #f2b84b;
+  --blue:  #ffffff;
+
+  --shadow-lg:   0 12px 32px rgba(0,0,0,0.45);
+
+  --t-backdrop: #282c32;
+  --t-panel: #333840;
+  --t-float-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  --t-bar: #1f2226;
+  --t-side: #333840;
+  --t-field: #282c32;
+  --t-field-edge: #565c65;
+  --t-track: #474c55;
+  --t-overlay: rgba(15,17,20,0.7);
+  --t-fill: #ffffff;
+  --t-fill-hover: #eaebed;
+  --t-on-fill: #333840;
+  --t-title: #ffffff;
+
+  --t-card-bg: #3b4048;
+  --t-card-ink: #ffffff;
+  --t-card-edge: 1.5px solid #50565f;
+
+  --t-avatar-bg: #474c55;
+  --t-avatar-ink: #333840;
+
+  --flow-line: #656b74;
+}
+[data-theme="flow-dark"] .room-header { --t-on-fill: #1f2226; }
+[data-theme="flow-dark"] .mobile-sm-bar:not(.hidden) { border-top-color: #474c55; background: #333840; }
+[data-theme="flow-dark"] :is(.panel-title, .sm-section-title, .presenter-section-title, .stat-label, label.field-label, .theme-gallery-title) { color: #b4b8bf; }
+[data-theme="flow-dark"] .presenter-code { color: #ffffff; }
+[data-theme="flow-dark"] .create-mode-option:has(input:checked) { border-color: #ffffff; background: #40454e; }
+[data-theme="flow-dark"] .create-mode-option input { accent-color: #ffffff; }
+[data-theme="flow-dark"] .hero-logo { background: #ffffff; color: #333840; }
+
+/* Cards: dark on dark, and the picked one turns white with the coral bar,
+   the light variant's dark card turned over. A voted seat matches it. */
+[data-theme="flow-dark"] .vote-card:hover:not(.selected):not(.disabled) { border-color: #9ca1a8; }
+[data-theme="flow-dark"] .vote-card.selected { background: #ffffff; color: #333840; border-color: #ffffff; }
+[data-theme="flow-dark"] .result-card-face.no-vote { border-color: #656b74; }
+[data-theme="flow-dark"] .glass .result-card-face:not(.no-vote) { background: #40454e; border-color: #5a6069; }
+[data-theme="flow-dark"] .waiting-card { border-color: #656b74; }
+[data-theme="flow-dark"] .waiting-seat.is-voted .waiting-card { background: #ffffff; border-color: #ffffff; }
+
+/* The answer still sits in its own block, now the darkest thing on the
+   page, with an edge so it reads on the #333840 presenter panel too. */
+[data-theme="flow-dark"] .results-stats {
+  background: #1f2226;
+  border-color: #474c55;
+  --t-track: rgba(255,255,255,0.12);
+}
+
+/* State on dark: the mint bar would glare, so "voted" is a turquoise
+   edge on a faint turquoise wash with white type. */
+[data-theme="flow-dark"] .vote-status-bar.voted-state { background: rgba(13,206,177,0.14); border-color: var(--flow-teal); color: #ffffff; }
+
+/* The QR stays dark on white (it scans best that way); a white tile with
+   the theme's corners keeps it from looking cut out of the panel. */
+[data-theme="flow-dark"] :is(#sm-qr-img, #presenter-qr, #qr-modal-img) { border-radius: 8px; }

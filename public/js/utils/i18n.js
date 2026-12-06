@@ -200,6 +200,8 @@ export const translations = {
     'theme-mode-light': 'Lichte modus',
     'theme-flow': 'Flow',
     'theme-mode-flow': 'Lichte kaarten met lijnen naar het gemiddelde',
+    'theme-flow-dark': 'Flow donker',
+    'theme-mode-flow-dark': 'Donkere kaarten met lijnen naar het gemiddelde',
     'theme-table': 'Kaarttafel',
     'theme-mode-table': 'Groen vilt en speelkaarten',
     'theme-paper': 'Papier',
@@ -413,6 +415,8 @@ export const translations = {
     'theme-mode-light': 'Light mode',
     'theme-flow': 'Flow',
     'theme-mode-flow': 'Light cards with lines into the average',
+    'theme-flow-dark': 'Flow dark',
+    'theme-mode-flow-dark': 'Dark cards with lines into the average',
     'theme-table': 'Card table',
     'theme-mode-table': 'Green felt and playing cards',
     'theme-paper': 'Paper',
@@ -442,17 +446,21 @@ export function getLang() {
 /**
  * A theme can reword a few strings: a `<theme>:<key>` entry wins over
  * `<key>` while that theme is on. Only Flow does this, for a little wink
- * in its tone. Own-property lookups only, so a theme name like
+ * in its tone; its dark variant speaks the same way (THEME_VOICE). Own-property lookups only, so a theme name like
  * 'constructor' can never reach the prototype.
  * @param {string} lang
  * @param {string} key
  * @returns {string|undefined}
  */
+/** Variants that share another theme's wording. */
+const THEME_VOICE = { 'flow-dark': 'flow' };
+
 function themed(lang, key) {
   // No document in Node, where the tests import this module.
   const theme = globalThis.document?.documentElement?.getAttribute('data-theme');
   if (!theme) return undefined;
-  const k = `${theme}:${key}`;
+  const voice = Object.hasOwn(THEME_VOICE, theme) ? THEME_VOICE[theme] : theme;
+  const k = `${voice}:${key}`;
   const table = translations[lang] || translations.nl;
   return Object.hasOwn(table, k) ? table[k] : undefined;
 }

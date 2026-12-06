@@ -3,7 +3,8 @@
  *
  * Themes come in groups. Dark and light are one look — the original glass
  * design — in two variants, so they form one group ("Classic") and the
- * pickers show them that way. The other themes are a group of one.
+ * pickers show them that way. Flow is a group of two the same way: light
+ * ('flow') and dark ('flow-dark'). The other themes are a group of one.
  *
  * There used to be a coral variant of Classic. The Flow theme replaces it, so a stored 'coral' reads as
  * 'flow' (LEGACY_THEMES below and in each page-head bootstrap).
@@ -37,7 +38,7 @@ import { t } from './utils/i18n.js';
     stored. Changing the order changes the default — keep them in step. */
 export const GROUPS = [
   ['dark', 'light'],
-  ['flow'],
+  ['flow', 'flow-dark'],
   ['table'],
   ['paper'],
   ['blueprint'],
@@ -53,7 +54,10 @@ export const RANDOM_POOL = ['dark', 'flow', 'table', 'paper', 'blueprint'];
 export const LEGACY_THEMES = { coral: 'flow' };
 
 const THEMES = {
-  flow: { label: 'theme-flow', sub: 'theme-mode-flow' },
+  // `short` is the variant's name inside its group's picker (Light, Dark);
+  // `label` is the full name, used where the theme stands alone.
+  flow:        { label: 'theme-flow',      sub: 'theme-mode-flow',      short: 'theme-light' },
+  'flow-dark': { label: 'theme-flow-dark', sub: 'theme-mode-flow-dark', short: 'theme-dark' },
   dark:  { label: 'theme-dark',  sub: 'theme-mode-dark'  },
   light: { label: 'theme-light', sub: 'theme-mode-light' },
   // These live in themes.css rather than style.css.
@@ -63,7 +67,7 @@ const THEMES = {
   [RANDOM]:  { label: 'theme-random',    sub: 'theme-mode-random'    },
 };
 /** Display name of a group of more than one theme, by its first theme. */
-const GROUP_LABEL = { dark: 'theme-classic' };
+const GROUP_LABEL = { dark: 'theme-classic', flow: 'theme-flow' };
 
 const CHOICE_KEY = 'scrumpoker_theme';
 const LEGACY_CHOICE_KEY = 'stuxpoker_theme';
@@ -232,6 +236,7 @@ export function initThemePicker({ personal = true } = {}) {
   if (!select && !gallery) return;
 
   const label = (name) => t(THEMES[name].label);
+  const short = (name) => t(THEMES[name].short ?? THEMES[name].label);
 
   // Options and tiles are built here rather than written out in all three
   // pages: the list and the labels then have one source, and the
@@ -251,7 +256,7 @@ export function initThemePicker({ personal = true } = {}) {
           if (group.length === 1) return option(group[0], label(group[0]));
           const optgroup = document.createElement('optgroup');
           optgroup.label = t(GROUP_LABEL[group[0]]);
-          optgroup.append(...group.map((name) => option(name, label(name))));
+          optgroup.append(...group.map((name) => option(name, short(name))));
           return optgroup;
         }),
         option(RANDOM, label(RANDOM)),
@@ -298,8 +303,8 @@ export function initThemePicker({ personal = true } = {}) {
             dot.type = 'button';
             dot.className = 'theme-accent';
             dot.dataset.swatch = variant;
-            dot.title = label(variant);
-            dot.setAttribute('aria-label', label(variant));
+            dot.title = short(variant);
+            dot.setAttribute('aria-label', short(variant));
             dot.setAttribute('aria-pressed', String(variant === choice));
             dot.addEventListener('click', () => pick(variant));
             return dot;
