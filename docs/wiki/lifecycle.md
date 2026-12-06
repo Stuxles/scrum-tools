@@ -99,11 +99,13 @@ When the last person in a room closes their browser tab, drops Wi-Fi, or locks t
 1. **Disconnect Event**:  
    The server intercepts the socket `disconnect` and checks whether anything is still attached (see the personal grace period above — a lone disconnecting participant doesn't empty the room instantly, but the check runs off active connections, not raw entry count).
 2. **Start Grace Timer**:  
-   Only when `isRoomUnattended()` holds — **no connected participant *and* no presenter screen in `room.displays`** — is `room.disconnectTimer = setTimeout(..., RECONNECT_GRACE_PERIOD_MS)` armed. A team at lunch with the screen still up has not abandoned the room, so the countdown does not run; it starts instead when that last screen closes.
+   When the last connected participant leaves, `room.lastParticipantAt` is recorded and `room.disconnectTimer = setTimeout(..., RECONNECT_GRACE_PERIOD_MS)` is armed, whether or not a presenter screen is still attached. A brand new room gets the same timer at creation.
 3. **Return (Within 30 Minutes)**:  
-   As soon as anyone rejoins (`join-room`) or opens a presenter screen (`watch-room`), the pending wipe is cancelled. Room state, votes and the active ticket title are restored without data loss.
+   As soon as anyone rejoins (`join-room`), the pending wipe is cancelled. Room state, votes and the active ticket title are restored without data loss. Opening a presenter screen (`watch-room`) does **not** cancel it.
 4. **Final Deletion (After 30 Minutes)**:  
    The timer re-checks `isRoomUnattended()` when it fires rather than trusting the state at scheduling time, since anyone may have returned meanwhile. If the room really is unattended, `closeRoom(roomId)` notifies any screens with `room-closed`, then clears all internal timer handles and purges the room from memory.
+5. **Screens Only (`SCREEN_ONLY_ROOM_MS`, 2 hours)**:  
+   A team at lunch with the screen still up has not abandoned the room, so a presenter screen counts as attendance — but only for two hours after the last participant left (or after creation, if nobody ever joined). While that window is open, the firing timer re-arms for the rest of it instead of deleting. After it, the room is closed and the screens get `room-closed`. Without this bound, one forgotten screen (or a script attaching one to every room it creates) held a room until the 24h cleanup.
 
 > ⚠️ **Note the gap with the personal grace period.** A disconnected participant's seat expires after `PARTICIPANT_GRACE_MS` (10 minutes), but the room itself survives for 30. Return after 20 minutes and the room is still there while your seat is not: you rejoin with a fresh seat, no vote, and — if nobody else is left — as the new host. That is deliberate (the room code stays valid across a break), not an oversight.
 

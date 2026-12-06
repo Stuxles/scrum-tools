@@ -5,7 +5,7 @@
 
 import { rooms, sanitizeRoom, deleteRoom } from '../store/rooms.js';
 import { info } from './logger.js';
-import { ROOM_CLEANUP_INTERVAL_MS, RECONNECT_GRACE_PERIOD_MS } from '../config.js';
+import { ROOM_CLEANUP_INTERVAL_MS, RECONNECT_GRACE_PERIOD_MS, SCREEN_ONLY_ROOM_MS } from '../config.js';
 
 /** @type {import('socket.io').Server} */
 let _io;
@@ -102,16 +102,39 @@ export function scheduleRoomCleanup(roomId) {
 }
 
 /**
- * Nobody is looking at this room — no connected participant and no presenter
- * screen. Both have to be gone: a team at lunch with the screen still up has
- * not abandoned the room.
- *
  * @param {import('../store/rooms.js').Room} room
  * @returns {boolean}
  */
-export function isRoomUnattended(room) {
-  if (room.displays?.size) return false;
-  return Object.values(room.participants).every(p => p.connected === false);
+export function hasConnectedParticipant(room) {
+  return Object.values(room.participants).some(p => p.connected !== false);
+}
+
+/**
+ * When presenter screens alone stop keeping this room alive: SCREEN_ONLY_ROOM_MS
+ * after the last participant left, or after creation if nobody ever joined.
+ *
+ * @param {import('../store/rooms.js').Room} room
+ * @returns {number} epoch ms
+ */
+export function screenOnlyDeadline(room) {
+  return (room.lastParticipantAt ?? room.createdAt ?? 0) + SCREEN_ONLY_ROOM_MS;
+}
+
+/**
+ * Nobody is looking at this room — no connected participant, and no presenter
+ * screen that may still hold it. A team at lunch with the screen still up has
+ * not abandoned the room, but a screen alone only counts for
+ * SCREEN_ONLY_ROOM_MS: past that, a forgotten screen (or a script attaching
+ * one to every room it creates) no longer keeps the room in memory.
+ *
+ * @param {import('../store/rooms.js').Room} room
+ * @param {number} [now]
+ * @returns {boolean}
+ */
+export function isRoomUnattended(room, now = Date.now()) {
+  if (hasConnectedParticipant(room)) return false;
+  if (room.displays?.size && now < screenOnlyDeadline(room)) return false;
+  return true;
 }
 
 /**
@@ -119,28 +142,38 @@ export function isRoomUnattended(room) {
  * state at scheduling time, because anyone — participant or screen — may
  * have come back in the meantime.
  *
- * Armed from two places, and the second one is the point: a brand new room is
- * unattended by definition, since creating a room no longer seats anyone (the
- * creator usually lands on the presenter screen, which attaches over a *new*
- * connection). Without this, a room nobody ever joined fell through to the
- * 24h cleanup alone and sat in memory for a full day. `create-room` needs no
- * authentication, so that was a day of memory per message.
+ * Armed whenever the last connected participant leaves, and also for a brand
+ * new room: that is unattended by definition, since creating a room seats
+ * nobody (the creator usually lands on the presenter screen, which attaches
+ * over a *new* connection). Without this, a room nobody ever joined fell
+ * through to the 24h cleanup alone and sat in memory for a full day.
  *
- * shortcut: a flood can still hold one grace window's worth of rooms (~30
- * minutes). Add a per-IP room cap if this is ever exposed to untrusted
- * traffic rather than a team LAN or an authenticated reverse proxy.
+ * When it fires and only screens are holding the room, it re-arms for the
+ * rest of the screen-only window instead of deleting — so a screen keeps the
+ * room alive for a while, never indefinitely. Attaching a screen leaves the
+ * timer alone for the same reason.
  *
  * @param {string} roomId
+ * @param {number} [delayMs]
  */
-export function scheduleEmptyRoomCleanup(roomId) {
+export function scheduleEmptyRoomCleanup(roomId, delayMs = RECONNECT_GRACE_PERIOD_MS) {
   const room = rooms[roomId];
   if (!room) return;
   if (room.disconnectTimer) clearTimeout(room.disconnectTimer);
 
   room.disconnectTimer = setTimeout(() => {
     const r = rooms[roomId];
-    if (!r || !isRoomUnattended(r)) return;
+    if (!r) return;
+    delete r.disconnectTimer;
+    if (hasConnectedParticipant(r)) return;
+
+    const now = Date.now();
+    if (!isRoomUnattended(r, now)) {
+      // Held by screens only, and their window is still open.
+      scheduleEmptyRoomCleanup(roomId, Math.max(1000, screenOnlyDeadline(r) - now));
+      return;
+    }
     closeRoom(roomId);
-    info('cleanup', `Room ${roomId} deleted after ${RECONNECT_GRACE_PERIOD_MS / 60000}m inactivity.`);
-  }, RECONNECT_GRACE_PERIOD_MS);
+    info('cleanup', `Room ${roomId} deleted: nobody joined or connected within the grace window.`);
+  }, delayMs);
 }

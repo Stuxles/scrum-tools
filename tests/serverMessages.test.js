@@ -6,7 +6,7 @@ import { io as ioc } from 'socket.io-client';
 import { initBroadcast } from '../src/utils/broadcast.js';
 import { initSocketHandlers } from '../src/socket/index.js';
 import { rooms, deleteRoom } from '../src/store/rooms.js';
-import { MAX_ROOMS, MAX_ROOMS_PER_IP, MAX_PARTICIPANTS_PER_ROOM } from '../src/config.js';
+import { MAX_ROOMS, MAX_ROOMS_PER_IP, MAX_PARTICIPANTS_PER_ROOM, MAX_DISPLAYS_PER_ROOM } from '../src/config.js';
 import { translateServerMsg, translations } from '../public/js/utils/i18n.js';
 
 /**
@@ -175,6 +175,18 @@ describe('Server error messages reach the UI translated', () => {
     client.emit('join-room', { roomId, name: 'Zoe' });
     const err = await onceEvent(client, 'error');
     assertTranslated(err.message, 'toast-room-full');
+  });
+
+  test('"too many presenter screens" from watch-room', async () => {
+    const client = createClient();
+    await waitForConnect(client);
+    client.emit('create-room', { deckType: 'standard', roomName: 'Screens' });
+    const { roomId } = await onceEvent(client, 'room-created');
+    for (let i = 0; i < MAX_DISPLAYS_PER_ROOM; i++) rooms[roomId].displays.add(`screen${i}`);
+
+    client.emit('watch-room', { roomId });
+    const err = await onceEvent(client, 'error');
+    assertTranslated(err.message, 'toast-screens-full');
   });
 
   test('"too many actions" from the per-socket rate limiter', async () => {

@@ -5,7 +5,7 @@
  *             masterToken: string|null,
  *             deckType: string, deck: string[], revealed: boolean, theme: string,
  *             participants: Record<string,Participant>, displays: Set<string>,
- *             createdAt: number,
+ *             createdAt: number, lastParticipantAt?: number,
  *             disconnectTimer?: ReturnType<typeof setTimeout>,
  *             cleanupTimer?: ReturnType<typeof setTimeout>,
  *             masterGraceTimer?: ReturnType<typeof setTimeout>,
