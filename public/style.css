@@ -195,6 +195,9 @@ body {
   font-size: 1rem;
 }
 
+/* Line icons (Lucide shapes, inlined): they take the button's text colour. */
+.icon { display: block; flex-shrink: 0; }
+
 .btn-sm {
   padding: 5px 12px;
   font-size: 0.82rem;
@@ -318,6 +321,8 @@ html, button, .vote-card { touch-action: manipulation; }
   color: var(--text-500);
   margin-bottom: 24px;
 }
+/* Most modals have no subtitle; the title then keeps the gap to the form. */
+.modal-title:not(:has(+ .modal-subtitle)) { margin-bottom: 24px; }
 .modal-actions {
   display: flex;
   gap: 10px;

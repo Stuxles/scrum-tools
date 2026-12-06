@@ -48,14 +48,14 @@ export const RANDOM_POOL = ['dark', 'flow', 'table', 'paper', 'blueprint'];
 export const LEGACY_THEMES = { coral: 'flow' };
 
 const THEMES = {
-  flow: { icon: '🔗', label: 'theme-flow', sub: 'theme-mode-flow' },
-  dark:  { icon: '🌙', label: 'theme-dark',  sub: 'theme-mode-dark'  },
-  light: { icon: '☀️', label: 'theme-light', sub: 'theme-mode-light' },
+  flow: { label: 'theme-flow', sub: 'theme-mode-flow' },
+  dark:  { label: 'theme-dark',  sub: 'theme-mode-dark'  },
+  light: { label: 'theme-light', sub: 'theme-mode-light' },
   // These live in themes.css rather than style.css.
-  table:     { icon: '🃏', label: 'theme-table',     sub: 'theme-mode-table'     },
-  paper:     { icon: '📝', label: 'theme-paper',     sub: 'theme-mode-paper'     },
-  blueprint: { icon: '📐', label: 'theme-blueprint', sub: 'theme-mode-blueprint' },
-  [RANDOM]:  { icon: '🎲', label: 'theme-random',    sub: 'theme-mode-random'    },
+  table:     { label: 'theme-table',     sub: 'theme-mode-table'     },
+  paper:     { label: 'theme-paper',     sub: 'theme-mode-paper'     },
+  blueprint: { label: 'theme-blueprint', sub: 'theme-mode-blueprint' },
+  [RANDOM]:  { label: 'theme-random',    sub: 'theme-mode-random'    },
 };
 /** Display name of a group of more than one theme, by its first theme. */
 const GROUP_LABEL = { dark: 'theme-classic' };
@@ -151,10 +151,9 @@ export function initThemePicker() {
   if (!select && !gallery) return;
 
   const label = (name) => t(THEMES[name].label);
-  const withIcon = (name) => `${THEMES[name].icon} ${label(name)}`;
 
   // Options and tiles are built here rather than written out in all three
-  // pages: the list, the icons and the labels then have one source, and the
+  // pages: the list and the labels then have one source, and the
   // labels have to be re-rendered on a language switch anyway.
   const render = () => {
     const choice = storedChoice();
@@ -164,13 +163,13 @@ export function initThemePicker() {
     if (select) {
       select.replaceChildren(
         ...GROUPS.map((group) => {
-          if (group.length === 1) return option(group[0], withIcon(group[0]));
+          if (group.length === 1) return option(group[0], label(group[0]));
           const optgroup = document.createElement('optgroup');
           optgroup.label = t(GROUP_LABEL[group[0]]);
-          optgroup.append(...group.map((name) => option(name, withIcon(name))));
+          optgroup.append(...group.map((name) => option(name, label(name))));
           return optgroup;
         }),
-        option(RANDOM, withIcon(RANDOM)),
+        option(RANDOM, label(RANDOM)),
       );
       select.value = choice;
     }

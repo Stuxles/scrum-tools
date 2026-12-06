@@ -65,12 +65,12 @@
              open, collapsed to a rail, or stacked away on a narrow screen. -->
         <button class="btn btn-primary presenter-header-action" id="presenter-reveal-btn"
           data-i18n-title="sm-reveal-label" title="Reveal">
-          <span class="btn-glyph" aria-hidden="true">🃏</span>
+          <span class="btn-glyph"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
           <span class="btn-text" data-i18n="sm-reveal-label">Reveal</span>
         </button>
         <button class="btn btn-secondary presenter-header-action" id="presenter-reset-btn"
           data-i18n-title="sm-reset-label" title="Nieuwe ronde">
-          <span class="btn-glyph" aria-hidden="true">🔄</span>
+          <span class="btn-glyph"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span>
           <span class="btn-text" data-i18n="sm-reset-label">Nieuwe ronde</span>
         </button>
         <!-- Label and title come from JS, which knows which way it swings. -->
@@ -79,7 +79,7 @@
           <span id="presenter-side-toggle-glyph" aria-hidden="true">»</span>
         </button>
         <button class="btn btn-secondary btn-icon" id="presenter-options-btn" title="Opties & instellingen"
-          data-i18n-title="options-btn-title" aria-label="Opties">⚙️</button>
+          data-i18n-title="options-btn-title" aria-label="Opties"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
     </header>
 
@@ -131,7 +131,7 @@
         <div id="voting-phase" class="hidden"></div>
 
         <div id="results-phase" class="results-section glass hidden">
-          <h2 class="presenter-section-title" data-i18n="results-phase-title">🎉 Resultaten</h2>
+          <h2 class="presenter-section-title" data-i18n="results-phase-title">Resultaten</h2>
           <p class="phase-subtitle" id="results-subtitle"></p>
           <div class="results-cards-grid" id="results-cards-grid" role="list"></div>
           <div class="results-stats" id="results-stats" role="region" aria-label="Statistieken"></div>
@@ -190,7 +190,7 @@
               <div class="option-row-sub" id="presenter-current-deck">—</div>
             </div>
             <button class="btn btn-secondary btn-sm" id="presenter-deck-btn"
-              data-i18n="sm-change-deck-btn">🎴 Wijzig deck</button>
+              data-i18n="sm-change-deck-btn">Kaartdek wijzigen</button>
           </div>
 
           <div class="option-row">
@@ -216,7 +216,6 @@
             </div>
             <button class="btn btn-secondary btn-sm" id="confetti-toggle" title="Confetti aan/uit"
               data-i18n-title="confetti-btn-title">
-              <span id="confetti-icon">🎉</span>
               <span id="confetti-label" data-i18n="confetti-on">Aan</span>
             </button>
           </div>
@@ -224,11 +223,10 @@
           <div class="option-row">
             <div>
               <div class="option-row-title" data-i18n="options-label-chaos">Onenigheid-alarm</div>
-              <div class="option-row-sub" data-i18n="options-sub-chaos">Kabaal als niemand het eens is 🔥</div>
+              <div class="option-row-sub" data-i18n="options-sub-chaos">Kabaal als niemand het eens is</div>
             </div>
             <button class="btn btn-secondary btn-sm" id="chaos-toggle" title="Onenigheid-alarm aan/uit"
               data-i18n-title="chaos-btn-title">
-              <span id="chaos-icon">🔥</span>
               <span id="chaos-label" data-i18n="confetti-off">Uit</span>
             </button>
           </div>
@@ -236,11 +234,10 @@
           <div class="option-row">
             <div>
               <div class="option-row-title" data-i18n="options-label-australia">Australië-modus</div>
-              <div class="option-row-sub" data-i18n="options-sub-australia">Alles ondersteboven 🇦🇺</div>
+              <div class="option-row-sub" data-i18n="options-sub-australia">Alles ondersteboven</div>
             </div>
             <button class="btn btn-secondary btn-sm" id="australia-toggle" title="Australië-modus aan/uit"
               data-i18n-title="australia-btn-title">
-              <span id="australia-icon">🙃</span>
               <span id="australia-label" data-i18n="confetti-off">Uit</span>
             </button>
           </div>
