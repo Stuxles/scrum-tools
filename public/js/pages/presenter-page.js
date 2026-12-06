@@ -51,7 +51,6 @@ export function initPresenterPage(socket, urlRoomId) {
   const deckCustomField = document.getElementById('deck-modal-custom-field');
   const deckModalSave   = document.getElementById('deck-modal-save');
   const deckModalCancel = document.getElementById('deck-modal-cancel');
-  const progressWrap    = document.getElementById('presenter-progress-wrap');
   const progressFill    = document.getElementById('presenter-progress-fill');
   const progressText    = document.getElementById('presenter-progress-text');
   const emptyState      = document.getElementById('presenter-empty');
@@ -62,6 +61,7 @@ export function initPresenterPage(socket, urlRoomId) {
   const tableWrap       = document.getElementById('presenter-table');
   const waitingGrid     = document.getElementById('waiting-grid');
   const resultsSubtitle = document.getElementById('results-subtitle');
+  const resultsFill     = document.getElementById('results-progress-fill');
   const resultsCardsGrid = document.getElementById('results-cards-grid');
   const resultsStats    = document.getElementById('results-stats');
   const closedOverlay   = document.getElementById('presenter-closed');
@@ -282,7 +282,6 @@ export function initPresenterPage(socket, urlRoomId) {
     const pct    = voters.length > 0 ? Math.round((voted / voters.length) * 100) : 0;
     progressFill.style.width = `${pct}%`;
     progressText.textContent = t('progress-text', { voted, total: voters.length });
-    progressWrap.classList.toggle('hidden', !hasPeople || room.revealed);
 
     revealBtn.disabled = room.revealed || voted === 0;
 
@@ -300,6 +299,10 @@ export function initPresenterPage(socket, urlRoomId) {
       const roundVoters = eligibleVoters(round.participants);
       resultsCardsGrid.dataset.size = roundVoters.length <= 8 ? 'lg' : roundVoters.length <= 16 ? 'md' : 'sm';
       renderResults({ votingPhase, resultsPhase, resultsSubtitle, resultsCardsGrid, resultsStats }, round);
+      // The bar stays, frozen at the round as it was revealed, so the header
+      // keeps its height and the cards do not shift up into its place.
+      const roundVoted = roundVoters.filter(p => p.hasVoted).length;
+      resultsFill.style.width = `${roundVoters.length ? Math.round((roundVoted / roundVoters.length) * 100) : 0}%`;
 
       // The screen is where everyone is already looking, so this is the place
       // to celebrate a unanimous round. The on/off preference is per device,
