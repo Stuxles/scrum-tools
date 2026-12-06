@@ -234,6 +234,9 @@ body {
 
 select.input { cursor: pointer; }
 select.input option { background: var(--bg-raised); color: var(--text-100); }
+/* The group label ("Klassiek" in the theme picker) is painted by the
+   browser's default white otherwise, with this page's light text on it. */
+select.input optgroup { background: var(--bg-raised); color: var(--text-500); font-style: normal; }
 
 /* ── Labels ──────────────────────────────────────────────────── */
 label.field-label {
@@ -1494,6 +1497,7 @@ html.australia-mode body {
 [data-theme="light"] .input:focus { border-color: var(--purple-500); }
 [data-theme="light"] .story-title-input { background: #ffffff; color: var(--text-100); }
 [data-theme="light"] select.input option { background: #fff; color: #111; }
+[data-theme="light"] select.input optgroup { background: #fff; color: #6b7280; }
 [data-theme="light"] .vote-card {
   background: #ffffff;
   border-color: rgba(0,0,0,0.10);

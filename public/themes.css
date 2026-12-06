@@ -92,6 +92,10 @@
   background: var(--bg-raised);
   color: var(--text-100);
 }
+:is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) select.input optgroup {
+  background: var(--bg-raised);
+  color: var(--text-500);
+}
 :is([data-theme="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.option-row, .create-mode-option) {
   background: var(--t-field);
 }
