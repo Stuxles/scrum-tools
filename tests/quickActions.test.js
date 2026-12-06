@@ -23,16 +23,38 @@ describe('estimateCards', () => {
   });
 });
 
+const FIBONACCI = ['0','1','2','3','5','8','13','21','34','55','89','❓','☕'];
+
 describe('suggestQuickActionValue', () => {
-  test('the card picked most', () => {
-    assert.strictEqual(suggestQuickActionValue(voted('3', '5', '5', '8'), STANDARD), '5');
+  test('the deck card closest to the average', () => {
+    // 8, 5, 5 average 6, which is a card on the standard deck.
+    assert.strictEqual(suggestQuickActionValue(voted('8', '5', '5'), STANDARD), '6');
+    // 3, 5, 12 average 6.67: 6 is 0.67 away, 8 is 1.33.
+    assert.strictEqual(suggestQuickActionValue(voted('3', '5', '12'), STANDARD), '6');
   });
 
-  test('a tie goes to the higher card', () => {
-    assert.strictEqual(suggestQuickActionValue(voted('3', '8', '3', '8'), STANDARD), '8');
+  test('the nearest card, not the most picked', () => {
+    // 5 was picked twice, but 5, 5, 24, 24 average 14.5: 16 is 1.5 away, 12 is 2.5.
+    assert.strictEqual(suggestQuickActionValue(voted('5', '5', '24', '24'), STANDARD), '16');
   });
 
-  test('"no idea" and "break" never win, however many picked them', () => {
+  test('the same average lands on a different card per deck', () => {
+    // 8, 5, 5 average 6: a card on the standard deck, between 5 and 8 on Fibonacci.
+    assert.strictEqual(suggestQuickActionValue(voted('8', '5', '5'), FIBONACCI), '5');
+  });
+
+  test('exactly halfway goes to the higher card', () => {
+    // 4 and 5 average 4.5: both 0.5 away.
+    assert.strictEqual(suggestQuickActionValue(voted('4', '5'), STANDARD), '5');
+    // 2 and 3 average 2.5 on Fibonacci: both 0.5 away.
+    assert.strictEqual(suggestQuickActionValue(voted('2', '3'), FIBONACCI), '3');
+  });
+
+  test('a tie is the higher card whatever order a custom deck is in', () => {
+    assert.strictEqual(suggestQuickActionValue(voted('4', '5'), ['5', '4', '?']), '5');
+  });
+
+  test('"no idea" and "break" do not pull the average', () => {
     assert.strictEqual(suggestQuickActionValue(voted('❓', '❓', '☕', '2'), STANDARD), '2');
   });
 
@@ -42,12 +64,9 @@ describe('suggestQuickActionValue', () => {
     assert.strictEqual(suggestQuickActionValue([], STANDARD), null);
   });
 
-  test('a vote that is not in the deck is ignored', () => {
-    assert.strictEqual(suggestQuickActionValue(voted('7', '7', '3'), STANDARD), '3');
-  });
-
-  test('works for a deck of labels', () => {
+  test('a deck of labels has no average: the card picked most, tie to the higher', () => {
     assert.strictEqual(suggestQuickActionValue(voted('M', 'L', 'M'), ['S', 'M', 'L', '❓']), 'M');
+    assert.strictEqual(suggestQuickActionValue(voted('S', 'L'), ['S', 'M', 'L', '❓']), 'L');
   });
 });
 

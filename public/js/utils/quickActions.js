@@ -4,12 +4,16 @@
  * After a round the host updates the issue in the tracker by hand — in
  * GitLab that is a comment of quick actions such as
  * `/estimate 8h`, `/weight 8` and `/status "in progress"`, one per line. This
- * builds that text from
- * a template with a `{value}` placeholder, so the host copies it instead of
+ * builds that text from a template with a `{value}` placeholder, so the host copies it instead of
  * typing it each round.
  *
  * Pure functions only: the DOM side lives in `public/js/room/quick-actions.js`.
  */
+
+import { computeVoteStats } from './stats.js';
+
+/** Same rule as `computeVoteStats`: only a plain number is averaged. */
+const NUMBER = /^-?\d+(\.\d+)?$/;
 
 /**
  * The template a host starts with: cards read as hours. One quick action per
@@ -37,16 +41,44 @@ export function estimateCards(deck) {
 }
 
 /**
- * The value to put first in the picker: the card picked most often, among
- * cards that are an estimate. A tie goes to the higher card in deck order,
- * the cautious side of an estimate. Null when nobody voted an estimate.
+ * The value to put first in the picker: the deck card closest to the
+ * average, because that is the number the team just looked at. A card
+ * exactly halfway between two goes to the higher one, the cautious side of
+ * an estimate. Votes 8, 5, 5 average 6 and give "6" on the standard deck;
+ * on Fibonacci the same 6 sits between 5 and 8 and gives "5".
+ *
+ * A deck of labels (T-shirt sizes) has no average, so there it is the card
+ * picked most, again with a tie to the higher card. Null when nobody voted
+ * an estimate.
  *
  * @param {Array<{hasVoted?: boolean, vote?: string|null}>} participants
  * @param {string[]} deck
  * @returns {string|null}
  */
 export function suggestQuickActionValue(participants, deck) {
-  const cards  = estimateCards(deck);
+  const cards = estimateCards(deck);
+  const { avg } = computeVoteStats(participants || []);
+
+  const numericCards = cards.filter(c => NUMBER.test(String(c).trim()));
+  if (avg !== null && numericCards.length) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const card of numericCards) {
+      const dist = Math.abs(Number(card) - avg);
+      // A tie goes to the higher card, whatever order a custom deck is in.
+      if (dist < bestDist || (dist === bestDist && Number(card) > Number(best))) {
+        best = card;
+        bestDist = dist;
+      }
+    }
+    return best;
+  }
+
+  return mostPicked(participants, cards);
+}
+
+/** Card picked most among `cards`, tie to the later card in deck order. */
+function mostPicked(participants, cards) {
   const counts = new Map();
   for (const p of participants || []) {
     if (!p?.hasVoted || p.vote == null) continue;
