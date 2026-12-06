@@ -135,54 +135,20 @@ places where two pieces of code disagree with each other.
 - **The role "Scrum Master" is hardcoded in `render-users.js`.** Next to
   `role-spectator` and `role-participant`, which go through `t()` properly.
   There is no `role-master` key; that has to be added in both languages first.
-- **The REST endpoints do not normalize the room code.** `/api/rooms/:id` and
-  `/api/rooms/:id/qr` do `rooms[req.params.id]` directly, where every socket
-  handler calls `normalizeRoomId()` first. Harmless today, because `main.js`
-  always uppercases the code from the URL; call the endpoint directly in
-  lowercase and you get a 404 on a room that does exist.
 - **`#header-spectator-btn` is not in the header.** It moved to the options
   modal but kept its name, which points the wrong way when you go looking for
   the button (and when writing a test).
 
-### 9. Clean up dead i18n keys and CSS
-**Priority: low.** Pure maintenance, no visible effect.
+### 9. Presenter screen: a large-screen test
+**Priority: low.** Two things left over after the code review of the
+presenter screen, neither of them a bug.
 
-- Unused i18n keys (present in both languages, called nowhere):
-  `footer-text`, `voting-phase-waiting`, `btn-switch-to-spectator`,
-  `story-btn-edit`, `claim-sm-btn`, `transfer-sm-btn`, `toast-sm-claimed`,
-  `toast-sm-transferred`, `options-theme-btn`.
-- **Not** dead, though this list said they were until 22 October 2026:
-  `toast-rate-limit`, `toast-server-full`, `toast-generic-error` and
-  `toast-room-not-found-generic`. All four are called by
-  `translateServerMsg()` at the bottom of `i18n.js`, which is the one place
-  that resolves a key the page never names. Delete them and `t()` falls back
-  to returning the key, so an error toast would read `toast-rate-limit` at
-  the user. Grep `i18n.js` itself before removing anything from the list
-  above, not just the pages.
-- Unused CSS classes: `badge`, `badge-amber`, `badge-green`, `badge-purple`,
-  `field-row`, `my-name-btn`, `spinner`, `sr-only`, `waiting-overlay`.
-- Good news from the same sweep: `nl` and `en` both have exactly 169 keys and
-  have not drifted apart, and every `getElementById` in the frontend has an
-  element that exists. No duplicate ids on any page.
-
-### 10. Presenter screen: reveal theatre and a large-screen test
-**Priority: low.** Two things left over after the code review of the presenter
-screen, neither of them a bug.
-
-- **No face-down cards while voting.** `presenter.html` currently shows only a
-  progress bar until the reveal. Classic planning-poker screens show a
-  face-down card per participant that flips over on reveal — which makes the
-  moment itself more theatrical. It would want a `presenter-page.js` +
-  `render-voting.js`-style component, with a flip animation on
-  `#results-cards-grid` the way `render-results.js` already partly has
-  (`flipIn`, switched on by the `is-flipping-in` class the grid gets on a fresh
-  reveal).
 - **Never tested on a real 1920×1080 screen.** Only 1100×800, 1500×850 and
-  1600×900 verified in the browser pane. The result cards have a `clamp()`
-  upper bound of 132px wide (`public/style.css`,
-  `.presenter-page .result-card-face`) — on a bigger or more distant TV they
-  may look relatively small. Raise the bound, or scale on `vw` instead of a
-  fixed ceiling, after an actual test on such a screen.
+  1600×900 verified in the browser pane. The result cards scale on `vw` but
+  stop at 132px wide (`--card-w: clamp(84px, 7vw, 132px)` on
+  `.presenter-page .results-cards-grid` in `public/style.css`) — on a bigger
+  or more distant TV they may look relatively small. Raise the ceiling after
+  an actual test on such a screen.
 - **Empty column on an empty room.** The participants column gets `hidden`
   while nobody is there, but keeps its track in the grid. Deliberate: nothing
   jumps when the first participant arrives. Only worth addressing if that empty
@@ -191,6 +157,27 @@ screen, neither of them a bug.
 ---
 
 ## ✅ Done
+
+### Cleanup (December 2026)
+
+- **The REST endpoints normalize the room code** — `/api/rooms/:id` and
+  `/api/rooms/:id/qr` run `normalizeRoomId()` first, like every socket
+  handler, so a lowercase code no longer 404s on a room that exists (PR #38).
+- **Dead i18n keys and CSS classes removed** — the nine keys called nowhere
+  and the unused classes (`badge*`, `field-row`, `my-name-btn`, `spinner`,
+  `sr-only`, `waiting-overlay`) are gone (PR #38). The four keys only
+  `translateServerMsg()` resolves were kept.
+
+### Less generic UI (December 2026)
+
+- **Copy, emoji and motion** — decorative emoji and redundant hints left the
+  UI copy; the emoji that carry meaning came back (PRs #46, #52). Only what
+  signals a state change still animates (PR #47).
+- **Flat Classic with a petrol accent** — Classic lost its purple gradients
+  and glass for a flat look with a petrol accent (PR #48).
+- **Phones and contrast** — the options modal stays readable on a phone
+  (PR #51); Flow's result cards stand out on the presenter's white panel
+  (PR #53).
 
 ### Participants get the room's theme (December 2026)
 
@@ -216,7 +203,8 @@ screen, neither of them a bug.
   Seats update in place so only the card that just turned animates.
   Each theme has its own arrival: the card table deals the card in,
   blueprint plots the sheet, paper lays an index card down askew, Flow
-  raises it from its connector; Classic drops it in.
+  raises it from its connector; Classic drops it in. This was the
+  "face-down cards while voting" item from the presenter review.
 
 ### Review follow-ups (November 2026)
 
