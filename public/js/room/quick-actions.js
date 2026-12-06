@@ -27,7 +27,7 @@ function setTemplate(template) {
 }
 
 /**
- * The host's "copy for the issue" line under the revealed results: a card
+ * The host's "copy for the issue" section in the sidebar after a reveal: a card
  * picker (preset to the card picked most), the filled template as a preview,
  * and a copy button.
  *
@@ -136,7 +136,7 @@ export function initQuickActions() {
 
   saveBtn.addEventListener('click', save);
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter')  { e.preventDefault(); save(); }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save(); }  // Shift+Enter for a new line
     if (e.key === 'Escape') { e.stopPropagation(); closeEditor(); }
   });
   resetBtn.addEventListener('click', () => {

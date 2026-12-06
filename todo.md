@@ -155,13 +155,14 @@ participant list, the stats block, the header and the QR panel. At
 
 - **Copy the quick actions instead of typing them** — after every round the
   host typed `/estimate 8h /weight 8 /status "in progress"` into the issue by
-  hand. Under the revealed results the host now gets a card picker, preset to
+  hand. After a reveal the host's sidebar now has a card picker, preset to
   the card picked most (a tie goes to the higher card; ❓ ☕ ♾️ never count),
   the filled-in line as a preview and a Copy button. The template has a
   `{value}` placeholder, is editable behind "Template" and is kept per device
   in localStorage (`scrum_quick_action_template`), not per room: rooms are
-  short-lived, the person updating GitLab is not. Only the host sees it, and
-  the presenter screen does not. Pure logic in
+  short-lived, the person updating GitLab is not. Only the host sees it, on
+  desktop: it sits in the sidebar, which phones don't show (not needed
+  there), and the presenter screen does not have it. Pure logic in
   `public/js/utils/quickActions.js`, tested in `tests/quickActions.test.js`.
 
 ### Voting tests and small cleanups (December 2026)
