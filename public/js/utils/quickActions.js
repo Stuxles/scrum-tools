@@ -3,15 +3,20 @@
  *
  * After a round the host updates the issue in the tracker by hand — in
  * GitLab that is a comment of quick actions such as
- * `/estimate 8h /weight 8 /status "in progress"`. This builds that text from
+ * `/estimate 8h`, `/weight 8` and `/status "in progress"`, one per line. This
+ * builds that text from
  * a template with a `{value}` placeholder, so the host copies it instead of
  * typing it each round.
  *
  * Pure functions only: the DOM side lives in `public/js/room/quick-actions.js`.
  */
 
-/** The template a host starts with: cards read as hours. */
-export const DEFAULT_QUICK_ACTION_TEMPLATE = '/estimate {value}h /weight {value} /status "in progress"';
+/**
+ * The template a host starts with: cards read as hours. One quick action per
+ * line, because GitLab only processes "multiple commands when entered on
+ * separate lines" (docs.gitlab.com/user/project/quick_actions).
+ */
+export const DEFAULT_QUICK_ACTION_TEMPLATE = '/estimate {value}h\n/weight {value}\n/status "in progress"';
 
 /** Longest template accepted; a comment of quick actions is one short line. */
 export const QUICK_ACTION_TEMPLATE_MAX = 300;
@@ -71,11 +76,11 @@ export function fillQuickActionTemplate(template, value) {
 }
 
 /**
- * A template as stored: trimmed and capped. An empty result means "use the
+ * A template as stored: line endings as `\n`, trimmed and capped. An empty result means "use the
  * default" to the caller.
  * @param {unknown} template
  * @returns {string}
  */
 export function cleanQuickActionTemplate(template) {
-  return String(template ?? '').trim().slice(0, QUICK_ACTION_TEMPLATE_MAX);
+  return String(template ?? '').replace(/\r\n?/g, '\n').trim().slice(0, QUICK_ACTION_TEMPLATE_MAX);
 }

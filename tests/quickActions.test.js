@@ -52,10 +52,11 @@ describe('suggestQuickActionValue', () => {
 });
 
 describe('fillQuickActionTemplate', () => {
-  test('the default template gives the GitLab line, estimate and weight alike', () => {
+  test('the default template gives GitLab one quick action per line, estimate and weight alike', () => {
+    // GitLab only runs several quick actions when each is on its own line.
     assert.strictEqual(
       fillQuickActionTemplate(DEFAULT_QUICK_ACTION_TEMPLATE, '8'),
-      '/estimate 8h /weight 8 /status "in progress"',
+      '/estimate 8h\n/weight 8\n/status "in progress"',
     );
   });
 
@@ -72,6 +73,10 @@ describe('cleanQuickActionTemplate', () => {
   test('trims and caps', () => {
     assert.strictEqual(cleanQuickActionTemplate('  /weight {value}  '), '/weight {value}');
     assert.strictEqual(cleanQuickActionTemplate('x'.repeat(500)).length, QUICK_ACTION_TEMPLATE_MAX);
+  });
+
+  test('Windows line endings become \\n', () => {
+    assert.strictEqual(cleanQuickActionTemplate('/weight {value}\r\n/estimate {value}h'), '/weight {value}\n/estimate {value}h');
   });
 
   test('nothing stored is an empty string', () => {

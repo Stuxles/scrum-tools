@@ -28,7 +28,7 @@ A modern, interactive, and real-time **Scrum Poker web application** designed fo
   - **New Round / Reset** (clears votes for all participants).
   - Deck changes, the current ticket title and auto-reveal.
   - Participant management (kick members, or hand the host role to someone else).
-  - **Tracker quick actions** after a reveal: pick the settled card and copy a ready-made line such as `/estimate 5h /weight 5 /status "in progress"` to paste into the GitLab issue. The template (`{value}` is the card) is editable and kept on the host's device.
+  - **Tracker quick actions** after a reveal: pick the settled card in the sidebar and copy ready-made GitLab quick actions (`/estimate 5h`, `/weight 5`, `/status "in progress"`, one per line) to paste into the issue. The template (`{value}` is the card) is edited in the options modal and kept on the host's device.
   - The host is an **ordinary voter**: running the session no longer means sitting it out. Don't want to estimate? Toggle spectator, same as anyone else.
 - **🪶 Lightweight & Fast**: No database required! State is kept in-memory with automatic cleanup timers (`disconnectTimer`) for inactive rooms.
 - **🛡️ Hardened & Resilient**: Per-socket rate limiting (35 events/s) and a two-layer REST rate limiter (a 300/min per-IP ceiling plus a 120/min per-room budget, so a shared office connection or reverse proxy doesn't collapse everyone into one bucket) plus a safe-dispatch layer that defaults missing payloads, isolates handler errors, and rejects prototype-polluting room IDs — a single malformed client message can never crash the server.

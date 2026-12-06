@@ -356,6 +356,7 @@ export function initRoomPage(socket, urlRoomId) {
       }
     }
 
+    quickActions.setHost(isMaster);
     if (isMaster) {
       showSMControls();
       smCurrentDeck.textContent = getDeckLabel(room.deckType);
