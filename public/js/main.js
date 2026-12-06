@@ -35,7 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const socket = io({ transports: ['websocket', 'polling'], autoConnect: isRoomPage || isPresenterPage });
 
   initI18n();
-  initThemePicker();
+  // Only the room page's picker is your own theme; see theme.js.
+  initThemePicker({ personal: isRoomPage });
 
   // Escape closes any open modal. Not the join modal: there is no room behind
   // it to go back to until a name has been entered.

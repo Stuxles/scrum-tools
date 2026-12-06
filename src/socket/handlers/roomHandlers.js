@@ -152,7 +152,7 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
  * @param {import('socket.io').Socket} socket
  * @param {{ roomId: string }} payload
  */
-export function handleWatchRoom(socket, { roomId, theme } = {}) {
+export function handleWatchRoom(socket, { roomId } = {}) {
   roomId = normalizeRoomId(roomId);
   const room = rooms[roomId];
   if (!room) {
@@ -177,14 +177,6 @@ export function handleWatchRoom(socket, { roomId, theme } = {}) {
   // itself a second time — for every attach, which on a flaky connection is
   // every reconnect. That is what the presenter screen is re-attaching after.
   socket.emit('room-watched', { room: sanitizeRoom(room, null) });
-
-  // The screen on the wall sets the room's look. Only a real change goes out
-  // to the phones, so a reconnecting screen still costs them nothing.
-  const watchedTheme = parseRoomTheme(theme);
-  if (watchedTheme && watchedTheme !== room.theme) {
-    room.theme = watchedTheme;
-    broadcastRoomState(roomId);
-  }
 
   info('watch', `presenter screen → ${roomId} (${room.displays.size} screen(s))`);
 }

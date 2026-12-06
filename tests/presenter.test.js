@@ -388,7 +388,7 @@ describe('Presenter screens (displays are not participants)', () => {
       assert.strictEqual(rooms[other].theme, 'dark', 'random is a device choice, not a room theme');
     });
 
-    test('an attaching screen sets the theme and the phones get it', async () => {
+    test('a screen sets the theme and the phones get it', async () => {
       const creator = createClient();
       await waitForConnect(creator);
       const roomId = await makeRoom(creator);
@@ -401,9 +401,9 @@ describe('Presenter screens (displays are not participants)', () => {
 
       const screen = createClient();
       await waitForConnect(screen);
-      const got = waitForRoomState(alice, r => r.theme === 'table');
       screen.emit('watch-room', { roomId, theme: 'table' });
-      assert.strictEqual((await got).theme, 'table');
+      const { room: watched } = await onceEvent(screen, 'room-watched');
+      assert.strictEqual(watched.theme, 'dark', 'attaching never changes the theme: the screen wears the room\'s');
 
       const changed = waitForRoomState(alice, r => r.theme === 'blueprint');
       screen.emit('set-room-theme', { roomId, theme: 'blueprint' });
@@ -433,8 +433,9 @@ describe('Presenter screens (displays are not participants)', () => {
 
       const screen = createClient();
       await waitForConnect(screen);
-      screen.emit('watch-room', { roomId, theme: 'table' });
+      screen.emit('watch-room', { roomId });
       await onceEvent(screen, 'room-watched');
+      screen.emit('set-room-theme', { roomId, theme: 'table' });
       host.emit('set-room-theme', { roomId, theme: 'light' });
       screen.emit('set-room-theme', { roomId, theme: 'constructor' });
       await new Promise(r => setTimeout(r, 100));

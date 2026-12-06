@@ -13,7 +13,7 @@
 
 import { toast }              from '../utils/toast.js';
 import { t }                  from '../utils/i18n.js';
-import { onThemeChange }      from '../theme.js';
+import { onThemeChange, wearRoomTheme } from '../theme.js';
 import { getConfettiEnabled, setConfettiEnabled, getChaosEnabled, setChaosEnabled, getAustraliaModeEnabled, setAustraliaModeEnabled, applyAustraliaMode } from '../utils/helpers.js';
 import { renderParticipants } from '../room/render-users.js';
 import { renderResults }      from '../room/render-results.js';
@@ -324,14 +324,18 @@ export function initPresenterPage(socket, urlRoomId) {
   }
 
   // ── Socket ────────────────────────────────────────────────────────────────
-  // The screen's theme is the room's: participants who never picked one of
-  // their own follow it. Sent on every attach, and again on every pick.
-  const screenTheme = () => document.documentElement.getAttribute('data-theme') || 'dark';
-  const watch = () => socket.emit('watch-room', { roomId: urlRoomId, theme: screenTheme() });
+  // The screen wears the room's theme, set when the room was created, and a
+  // pick here changes the room's. Participants who never picked one of their
+  // own follow it.
+  const watch = () => socket.emit('watch-room', { roomId: urlRoomId });
   window.addEventListener('theme-picked', ({ detail: theme }) => emitRoom('set-room-theme', { theme }));
 
-  socket.on('room-watched', ({ room }) => applyRoomState(room));
-  socket.on('room-state',   ({ room }) => applyRoomState(room));
+  const onRoom = ({ room }) => {
+    wearRoomTheme(room.theme, urlRoomId);
+    applyRoomState(room);
+  };
+  socket.on('room-watched', onRoom);
+  socket.on('room-state',   onRoom);
 
   socket.on('room-closed', () => {
     currentRoom = null;

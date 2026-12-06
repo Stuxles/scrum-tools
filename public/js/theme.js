@@ -68,6 +68,14 @@ const GROUP_LABEL = { dark: 'theme-classic' };
 const CHOICE_KEY = 'scrumpoker_theme';
 const LEGACY_CHOICE_KEY = 'stuxpoker_theme';
 const ROLL_KEY = 'scrumpoker_random_theme';
+/** sessionStorage: the theme picked on the start or presenter screen. That is
+    a pick for a room, not for you, so it never reaches CHOICE_KEY. */
+const PREVIEW_KEY = 'scrumpoker_preview_theme';
+
+/** Does the picker on this page set your own theme? Only on the room page.
+    On the start screen it picks the next room's look, and on the presenter
+    screen the current room's; browsing the tiles must not pin you to one. */
+let _personal = true;
 
 /** The stored theme is user-writable, so anything unknown reads as the first.
     Tested against ORDER, not THEMES: `THEMES['constructor']` is truthy. */
@@ -131,7 +139,8 @@ function applyChoice(choice) {
     theme = rollTheme(currentTheme());
     sessionStorage.setItem(ROLL_KEY, theme);
   }
-  localStorage.setItem(CHOICE_KEY, choice);
+  if (_personal) localStorage.setItem(CHOICE_KEY, choice);
+  else sessionStorage.setItem(PREVIEW_KEY, choice);
   showTheme(theme);
   // Only a pick by hand, never a room's default arriving: the presenter
   // screen and a lone host pass this on as the room's theme.
@@ -163,6 +172,19 @@ export function applyRoomTheme(theme, roomId) {
   // Known even with a pick of your own, so the picker can offer to follow it.
   if (!known) window.dispatchEvent(new CustomEvent('room-theme-known', { detail: theme }));
   if (hasOwnChoice()) return;
+  try { sessionStorage.setItem(roomThemeKey(roomId), theme); } catch { /* private mode */ }
+  showTheme(theme);
+}
+
+/**
+ * The presenter screen *is* the room's look, so it wears the room's theme
+ * whatever this browser picked for itself.
+ *
+ * @param {string} theme
+ * @param {string} roomId
+ */
+export function wearRoomTheme(theme, roomId) {
+  if (!ORDER.includes(theme)) return;
   try { sessionStorage.setItem(roomThemeKey(roomId), theme); } catch { /* private mode */ }
   showTheme(theme);
 }
@@ -201,7 +223,10 @@ function swatch(name, text) {
   return el;
 }
 
-export function initThemePicker() {
+/** @param {{ personal?: boolean }} [opts] personal: false on the start and
+    presenter screens, where a pick is for the room. */
+export function initThemePicker({ personal = true } = {}) {
+  _personal = personal;
   const select  = document.getElementById('theme-select');
   const gallery = document.getElementById('theme-gallery');
   if (!select && !gallery) return;
@@ -215,8 +240,9 @@ export function initThemePicker() {
     const theme  = currentTheme();
     // Without a pick of your own you are on the room's theme (or the
     // default), and the picker shows what is on screen.
-    const own    = hasOwnChoice();
-    const choice = own ? storedChoice() : theme;
+    const own    = _personal && hasOwnChoice();
+    const random = !_personal && sessionStorage.getItem(PREVIEW_KEY) === RANDOM;
+    const choice = own ? storedChoice() : random ? RANDOM : theme;
     const pick = (name) => { applyChoice(name); render(); };
 
     if (select) {

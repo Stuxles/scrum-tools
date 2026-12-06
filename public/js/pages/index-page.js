@@ -8,6 +8,7 @@
 import { toast }                    from '../utils/toast.js';
 import { getSavedName, saveName }   from '../utils/helpers.js';
 import { t }                        from '../utils/i18n.js';
+import { roomThemeKey }             from '../theme.js';
 
 export function initIndexPage(socket, urlRoomId) {
   const joinName       = document.getElementById('join-name');
@@ -184,6 +185,10 @@ export function initIndexPage(socket, urlRoomId) {
   // presenter display; voting here seats you straight away, so the room page
   // is told to skip the join modal — it already has your name.
   socket.on('room-created', ({ roomId }) => {
+    // So the next page paints the room's theme straight away.
+    try {
+      sessionStorage.setItem(roomThemeKey(roomId), document.documentElement.getAttribute('data-theme') || 'dark');
+    } catch { /* private mode */ }
     window.location.href = createMode === 'here'
       ? `/room.html?id=${roomId}&autojoin=1`
       : `/presenter.html?id=${roomId}`;

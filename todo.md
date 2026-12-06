@@ -201,6 +201,9 @@ screen, neither of them a bug.
   No theme choice on the join screen. In the room the picker starts with
   "Room theme", which also takes someone who once picked a theme back to
   following the room.
+- **Browsing themes on the start screen no longer pins you to one** — the
+  start and presenter screens pick the room's theme, kept per tab; only the
+  picker in the room sets your own.
 
 ### Presenter shows the table while voting (December 2026)
 
