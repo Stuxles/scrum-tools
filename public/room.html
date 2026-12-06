@@ -65,13 +65,12 @@
           autocomplete="nickname" autofocus />
         <label class="modal-spectator-label" style="display:flex; align-items:center; gap:8px; margin-top: 14px; font-size: 0.9rem; color: var(--text-300); cursor:pointer;">
           <input type="checkbox" id="modal-spectator-chk" style="width:16px; height:16px; cursor:pointer;" />
-          <span data-i18n="join-as-spectator">👁️ Alleen meekijken / Toeschouwer (niet stemmen)</span>
+          <span data-i18n="join-as-spectator">Alleen meekijken, niet stemmen</span>
         </label>
       </div>
 
       <div class="modal-actions" style="flex-direction:column;">
-        <button class="btn btn-primary btn-lg btn-full" id="modal-join-btn" data-i18n="modal-join-btn">🃏
-          Meedoen</button>
+        <button class="btn btn-primary btn-lg btn-full" id="modal-join-btn" data-i18n="modal-join-btn">Meedoen</button>
         <a href="/" class="btn btn-secondary btn-full" style="justify-content:center;text-decoration:none;"
           data-i18n="modal-back-btn">← Terug naar home</a>
       </div>
@@ -82,8 +81,6 @@
   <div id="name-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="name-modal-title">
     <div class="modal-box">
       <h2 class="modal-title" id="name-modal-title" data-i18n="name-modal-title">Naam aanpassen</h2>
-      <p class="modal-subtitle" data-i18n="name-modal-subtitle">Je nieuwe naam wordt direct zichtbaar voor iedereen in
-        de room.</p>
 
       <div class="field">
         <label class="field-label" for="name-modal-input" data-i18n="name-modal-label">Nieuwe naam</label>
@@ -102,8 +99,6 @@
   <div id="qr-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
     <div class="modal-box" style="max-width:360px;">
       <h2 class="modal-title" id="qr-modal-title" style="text-align:center;" data-i18n="qr-modal-title">Uitnodigen</h2>
-      <p class="modal-subtitle" style="text-align:center;" data-i18n="qr-modal-subtitle">Scan de QR-code of deel de
-        link.</p>
 
       <div style="display:flex;flex-direction:column;align-items:center;gap:16px;margin:20px 0;">
         <img id="qr-modal-img" src="" alt="QR Code voor de room" title="Klik op de QR-code om te sluiten"
@@ -114,7 +109,7 @@
       </div>
 
       <div class="modal-actions" style="flex-direction:column;">
-        <button class="btn btn-primary btn-full" id="qr-copy-btn" data-i18n="qr-copy-btn">📋 Kopieer link</button>
+        <button class="btn btn-primary btn-full" id="qr-copy-btn" data-i18n="qr-copy-btn">Kopieer link</button>
         <button class="btn btn-secondary btn-full" id="qr-close-btn" data-i18n="qr-close-btn">Sluiten</button>
       </div>
     </div>
@@ -156,7 +151,6 @@
   <div id="options-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="options-modal-title">
     <div class="modal-box" style="max-width: 440px;">
       <h2 class="modal-title" id="options-modal-title" data-i18n="options-modal-title">Opties & Instellingen</h2>
-      <p class="modal-subtitle" data-i18n="options-modal-subtitle">Beheer hier je rol, naam en weergave.</p>
 
       <div class="options-list" style="display: flex; flex-direction: column; gap: 12px; margin: 16px 0;">
         <!-- 1. Jouw Naam aanpassen -->
@@ -166,7 +160,7 @@
             <div class="option-row-sub" id="options-current-name">—</div>
           </div>
           <button class="btn btn-secondary btn-sm" id="header-name-btn" title="Naam aanpassen" data-i18n-title="name-btn-title">
-            ✏️ <span class="my-name-text" id="header-my-name" style="margin-left:4px; font-weight:600;">—</span>
+            <span class="my-name-text" id="header-my-name" style="font-weight:600;">—</span>
           </button>
         </div>
 
@@ -177,8 +171,7 @@
             <div class="option-row-sub" id="options-current-role">Stemmer / Toeschouwer</div>
           </div>
           <button class="btn btn-secondary btn-sm" id="header-spectator-btn" title="Wissel tussen Stemmer en Toeschouwer">
-            <span id="header-spectator-icon">🃏</span>
-            <span id="header-spectator-text" style="margin-left:4px; font-weight:600;" data-i18n="role-voter">Stemmer</span>
+            <span id="header-spectator-text" style="font-weight:600;" data-i18n="role-voter">Stemmer</span>
           </button>
         </div>
 
@@ -189,7 +182,7 @@
             <div class="option-row-sub" data-i18n="options-sub-claim">Neem het beheer over</div>
           </div>
           <button class="btn btn-secondary btn-sm claim-sm-btn" id="btn-claim-sm" title="Scrum Master rol overnemen" data-i18n-title="claim-sm-title">
-            👑 <span style="margin-left:4px; font-weight:600;" data-i18n="claim-sm-btn-text">Overnemen</span>
+            <span style="font-weight:600;" data-i18n="claim-sm-btn-text">Overnemen</span>
           </button>
         </div>
 
@@ -218,7 +211,6 @@
             <div class="option-row-sub" data-i18n="options-sub-confetti">Feestje bij unanieme stem</div>
           </div>
           <button class="btn btn-secondary btn-sm" id="confetti-toggle" title="Confetti aan/uit" data-i18n-title="confetti-btn-title">
-            <span id="confetti-icon">🎉</span>
             <span id="confetti-label" data-i18n="confetti-on">Aan</span>
           </button>
         </div>
@@ -227,10 +219,9 @@
         <div class="option-row">
           <div>
             <div class="option-row-title" data-i18n="options-label-chaos">Onenigheid-alarm</div>
-            <div class="option-row-sub" data-i18n="options-sub-chaos">Kabaal als niemand het eens is 🔥</div>
+            <div class="option-row-sub" data-i18n="options-sub-chaos">Kabaal als niemand het eens is</div>
           </div>
           <button class="btn btn-secondary btn-sm" id="chaos-toggle" title="Onenigheid-alarm aan/uit" data-i18n-title="chaos-btn-title">
-            <span id="chaos-icon">🔥</span>
             <span id="chaos-label" data-i18n="confetti-off">Uit</span>
           </button>
         </div>
@@ -239,10 +230,9 @@
         <div class="option-row">
           <div>
             <div class="option-row-title" data-i18n="options-label-australia">Australië-modus</div>
-            <div class="option-row-sub" data-i18n="options-sub-australia">Alles ondersteboven 🇦🇺</div>
+            <div class="option-row-sub" data-i18n="options-sub-australia">Alles ondersteboven</div>
           </div>
           <button class="btn btn-secondary btn-sm" id="australia-toggle" title="Australië-modus aan/uit" data-i18n-title="australia-btn-title">
-            <span id="australia-icon">🙃</span>
             <span id="australia-label" data-i18n="confetti-off">Uit</span>
           </button>
         </div>
@@ -272,7 +262,6 @@
         <span class="room-name-display" id="header-room-name" title=""></span>
         <button class="room-code-pill" id="header-room-code" title="Klik om te kopiëren"
           aria-label="Room code kopiëren">
-          <span aria-hidden="true">🔑</span>
           <span id="room-code-text">——</span>
         </button>
 
@@ -298,24 +287,24 @@
 
         <button class="btn btn-secondary btn-icon" id="header-qr-btn" title="QR-code tonen / link delen"
           data-i18n-title="qr-btn-title" aria-label="Link delen">
-          🔗
+          <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
         </button>
 
         <!-- SM only -->
         <button class="btn btn-secondary btn-icon hidden" id="header-deck-btn" title="Kaartdek wijzigen"
           data-i18n-title="deck-btn-title" aria-label="Kaartdek wijzigen">
-          🎴
+          <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
         </button>
 
         <!-- Options modal trigger -->
         <button class="btn btn-secondary btn-icon" id="header-options-btn" title="Opties & instellingen"
           data-i18n-title="options-btn-title" aria-label="Opties & instellingen">
-          ⚙️
+          <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
 
         <button class="btn btn-secondary btn-icon" id="header-leave-btn" title="Verlaat room"
           data-i18n-title="leave-btn-title" aria-label="Verlaat room">
-          🚪
+          <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
         </button>
       </div>
     </header>
@@ -347,15 +336,14 @@
             <div class="presenter-banner-icon" aria-hidden="true">👁️</div>
             <div>
               <strong data-i18n="spectator-banner-title">Je kijkt mee als Toeschouwer</strong>
-              <p data-i18n="spectator-banner-sub">Je stemt niet mee en telt niet mee voor de voortgangsbalk.</p>
-              <button class="btn btn-primary btn-sm" id="btn-switch-to-voter" style="margin-top:12px;" data-i18n="btn-switch-to-voter">🃏 Word Stemmer</button>
+              <p data-i18n="spectator-banner-sub">Je stemt niet mee.</p>
+              <button class="btn btn-primary btn-sm" id="btn-switch-to-voter" style="margin-top:12px;" data-i18n="btn-switch-to-voter">Word Stemmer</button>
             </div>
           </div>
 
           <!-- Deck + status bar — hidden for SM on the shared screen -->
           <div id="deck-wrapper">
             <div id="vote-status-bar" class="vote-status-bar" role="status">
-              <span aria-hidden="true">🃏</span>
               <span id="vote-status-text" data-i18n="vote-status-text-init">Nog niet gestemd</span>
             </div>
 
@@ -366,7 +354,7 @@
         <!-- RESULTS PHASE -->
         <div id="results-phase" class="results-section hidden">
           <div style="text-align:center;">
-            <h2 class="phase-title" data-i18n="results-phase-title">🎉 Resultaten</h2>
+            <h2 class="phase-title" data-i18n="results-phase-title">Resultaten</h2>
             <p class="phase-subtitle" id="results-subtitle"></p>
           </div>
 
@@ -398,11 +386,11 @@
           <p class="sm-section-title" data-i18n="sm-section-actions">Acties</p>
           <div class="sm-actions">
             <button class="reveal-btn" id="sm-reveal-btn" aria-label="Stemmen onthullen" data-i18n="sm-reveal-btn">
-              🃏 Reveal
+              Reveal
             </button>
             <button class="btn btn-secondary btn-full" id="sm-reset-btn" aria-label="Nieuwe ronde starten"
               data-i18n="sm-reset-btn">
-              🔄 Nieuwe ronde
+              Nieuwe ronde
             </button>
             <label class="sm-auto-reveal" for="sm-auto-reveal-chk" title="Onthul automatisch zodra iedereen gestemd heeft"
               data-i18n-title="sm-auto-reveal-title">
@@ -416,8 +404,7 @@
         <div class="deck-selector-section">
           <p class="sm-section-title" data-i18n="sm-section-deck">Kaartdek</p>
           <div id="sm-current-deck" style="font-size:0.82rem;color:var(--text-500);margin-bottom:8px;">Standaard</div>
-          <button class="btn btn-secondary btn-full" id="sm-change-deck-btn" data-i18n="sm-change-deck-btn">🎴 Wijzig
-            deck</button>
+          <button class="btn btn-secondary btn-full" id="sm-change-deck-btn" data-i18n="sm-change-deck-btn">Kaartdek wijzigen</button>
         </div>
 
         <!-- QR -->
@@ -428,8 +415,7 @@
             <img class="qr-image hidden" id="sm-qr-img" src="" alt="QR Code" title="Klik om te vergroten"
               data-i18n-title="sm-qr-img-title" />
             <p class="qr-room-url" id="sm-qr-url"></p>
-            <button class="btn btn-secondary btn-full" id="sm-copy-link-btn" data-i18n="sm-copy-link-btn">📋 Kopieer
-              link</button>
+            <button class="btn btn-secondary btn-full" id="sm-copy-link-btn" data-i18n="sm-copy-link-btn">Kopieer link</button>
           </div>
         </div>
 
@@ -438,12 +424,12 @@
 
     <!-- Mobile SM bar (bottom strip, only SM on mobile) -->
     <div id="mobile-sm-bar" class="mobile-sm-bar hidden">
-      <button class="btn btn-primary" id="mobile-reveal-btn" style="flex:1;" data-i18n="sm-reveal-btn">🃏 Reveal</button>
-      <button class="btn btn-secondary" id="mobile-reset-btn" style="flex:1;" data-i18n="sm-reset-btn">🔄 Nieuwe ronde</button>
+      <button class="btn btn-primary" id="mobile-reveal-btn" style="flex:1;" data-i18n="sm-reveal-btn">Reveal</button>
+      <button class="btn btn-secondary" id="mobile-reset-btn" style="flex:1;" data-i18n="sm-reset-btn">Nieuwe ronde</button>
       <button class="btn btn-secondary btn-icon" id="mobile-qr-btn" title="QR-code tonen / link delen"
-        data-i18n-title="qr-btn-title" aria-label="Link delen">🔗</button>
+        data-i18n-title="qr-btn-title" aria-label="Link delen"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
       <button class="btn btn-secondary btn-icon" id="mobile-deck-btn" title="Kaartdek wijzigen"
-        data-i18n-title="deck-btn-title" aria-label="Kaartdek wijzigen">🎴</button>
+        data-i18n-title="deck-btn-title" aria-label="Kaartdek wijzigen"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></button>
     </div>
 
   </div><!-- /#room-ui -->
