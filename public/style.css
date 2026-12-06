@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    Scrum Poker — Design System
-   Classic (dark and light): flat surfaces and one amber accent.
+   Classic (dark and light): flat surfaces and one petrol accent.
    The character themes in themes.css bring their own palettes.
 ═══════════════════════════════════════════════════════════════ */
 
@@ -73,7 +73,7 @@
 }
 
 /* Classic dark. :root keeps the old purple ramp as the fallback the
-   character themes build on; Classic overrides it with amber here, and
+   character themes build on; Classic overrides it with petrol here, and
    Classic light does the same in its own block further down. The
    --purple-* names are historical: read them as "the accent ramp". */
 [data-theme="dark"] {
@@ -81,18 +81,18 @@
   --bg-surface: #121215;
   --bg-raised:  #1a1a1f;
 
-  --accent-rgb: 242,178,51;
-  --purple-900: #3d2a05;
-  --purple-700: #6e4c0c;
-  --purple-600: #a8740d;
-  --purple-500: #f2b233;
-  --purple-400: #f6c55e;
-  --purple-300: #f8d283;
-  --purple-200: #fbe2ad;
-  --purple-100: #fef4dc;
-  --indigo-500: #a8740d;
-  --indigo-400: #f6c55e;
-  --on-accent:  #1a1204;
+  --accent-rgb: 47,179,165;
+  --purple-900: #0c2d29;
+  --purple-700: #15514a;
+  --purple-600: #217d73;
+  --purple-500: #2fb3a5;
+  --purple-400: #59c2b7;
+  --purple-300: #78cec4;
+  --purple-200: #a1ddd6;
+  --purple-100: #e0f4f2;
+  --indigo-500: #217d73;
+  --indigo-400: #59c2b7;
+  --on-accent:  #04211e;
 }
 
 /* ── Reset & Base ────────────────────────────────────────────── */
@@ -1447,19 +1447,19 @@ html.australia-mode body {
   --accent-glow:  rgba(var(--accent-rgb),0.12);
   --accent-glow2: rgba(var(--accent-rgb),0.10);
 
-  /* Deep amber: the dark theme's #f2b233 is too light to carry text or
+  /* Deep petrol: the dark theme's #2fb3a5 is too light to carry text or
      white labels on a white page. */
-  --accent-rgb: 180,83,9;
-  --purple-900: #451a03;
-  --purple-700: #78350f;
-  --purple-600: #92400e;
-  --purple-500: #b45309;
-  --purple-400: #92400e;
-  --purple-300: #b45309;
-  --purple-200: #92400e;
-  --purple-100: #fef3c7;
-  --indigo-500: #92400e;
-  --indigo-400: #b45309;
+  --accent-rgb: 15,118,110;
+  --purple-900: #042f2e;
+  --purple-700: #134e4a;
+  --purple-600: #115e59;
+  --purple-500: #0f766e;
+  --purple-400: #115e59;
+  --purple-300: #0f766e;
+  --purple-200: #115e59;
+  --purple-100: #ccfbf1;
+  --indigo-500: #115e59;
+  --indigo-400: #0f766e;
   --on-accent:  #ffffff;
 
   --shadow-sm:   0 2px 8px rgba(0,0,0,0.08);
@@ -1681,21 +1681,21 @@ html.australia-mode body {
 [data-swatch="flow"] .theme-swatch-card { position: relative; margin-top: 10px; background: #fff; border: 1px solid #eaebed; border-radius: 6px; color: #333840; font-family: 'Montserrat', sans-serif; font-weight: 700; }
 [data-swatch="flow"] .theme-swatch-card::after { content: ''; position: absolute; left: 7px; right: 7px; bottom: 4px; height: 2px; border-radius: 2px; background: #ea515c; }
 [data-swatch="dark"].theme-swatch { background: #0b0b0d; }
-[data-swatch="dark"] .theme-swatch-card { background: #1a1a1f; border: 1.5px solid #f2b233; border-radius: 5px; color: #f8f8f8; font-family: 'Inter', sans-serif; }
+[data-swatch="dark"] .theme-swatch-card { background: #1a1a1f; border: 1.5px solid #2fb3a5; border-radius: 5px; color: #f8f8f8; font-family: 'Inter', sans-serif; }
 [data-swatch="light"].theme-swatch { background: #f4f5fb; }
-[data-swatch="light"] .theme-swatch-card { background: #fff; border: 1.5px solid #b45309; border-radius: 5px; color: #92400e; font-family: 'Inter', sans-serif; }
+[data-swatch="light"] .theme-swatch-card { background: #fff; border: 1.5px solid #0f766e; border-radius: 5px; color: #115e59; font-family: 'Inter', sans-serif; }
 [data-swatch="table"].theme-swatch { background: radial-gradient(ellipse at 50% 40%, #2a6450, #1f4d3a 60%, #12301f); }
 [data-swatch="table"] .theme-swatch-card { background: #f8f2e2; border-radius: 3px; color: #b3202a; font-family: 'Fraunces', Georgia, serif; box-shadow: inset 0 0 0 2px #f8f2e2, inset 0 0 0 3px rgba(179,32,42,0.3), 0 2px 4px rgba(0,0,0,0.4); transform: rotate(-6deg); }
 [data-swatch="paper"].theme-swatch { background: linear-gradient(90deg, transparent 10px, rgba(200,50,60,0.4) 10px 11px, transparent 11px), repeating-linear-gradient(180deg, transparent 0 9px, rgba(29,58,138,0.12) 9px 10px), #f4efe3; }
 [data-swatch="paper"] .theme-swatch-card { background: linear-gradient(180deg, #fffef8 0 8px, rgba(200,50,60,0.55) 8px 9px, transparent 9px), repeating-linear-gradient(180deg, transparent 0 6px, rgba(29,58,138,0.15) 6px 7px), #fffef8; border: 1px solid #ddd3bb; color: #1d3a8a; font-family: 'Caveat', cursive; font-size: 1.3rem; padding-top: 6px; box-shadow: 1px 2px 0 rgba(27,42,78,0.18); transform: rotate(3deg); }
 [data-swatch="blueprint"].theme-swatch { background: linear-gradient(rgba(232,241,255,0.12) 1px, transparent 1px) 0 0 / 8px 8px, linear-gradient(90deg, rgba(232,241,255,0.12) 1px, transparent 1px) 0 0 / 8px 8px, #1d4e89; }
 [data-swatch="blueprint"] .theme-swatch-card { border: 1.5px solid #e8f1ff; box-shadow: inset 0 0 0 2px #1d4e89, inset 0 0 0 3px rgba(232,241,255,0.6); color: #f4f8ff; font-family: 'Architects Daughter', cursive; font-weight: 400; }
-[data-swatch="random"].theme-swatch { background: conic-gradient(from 45deg, #333840, #f2b233, #1d4e89, #1f4d3a, #f4efe3, #ea515c); }
+[data-swatch="random"].theme-swatch { background: conic-gradient(from 45deg, #333840, #2fb3a5, #1d4e89, #1f4d3a, #f4efe3, #ea515c); }
 [data-swatch="random"] .theme-swatch-card { background: #fff; border-radius: 4px; color: #111; box-shadow: 0 2px 6px rgba(0,0,0,0.35); font-family: 'Inter', sans-serif; }
 
 /* Accent dots: base and accent split diagonally. */
-.theme-accent[data-swatch="dark"]  { background: linear-gradient(135deg, #0b0b0d 50%, #f2b233 50%); }
-.theme-accent[data-swatch="light"] { background: linear-gradient(135deg, #ffffff 50%, #b45309 50%); }
+.theme-accent[data-swatch="dark"]  { background: linear-gradient(135deg, #0b0b0d 50%, #2fb3a5 50%); }
+.theme-accent[data-swatch="light"] { background: linear-gradient(135deg, #ffffff 50%, #0f766e 50%); }
 
 @media (max-width: 440px) {
   .theme-gallery { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
