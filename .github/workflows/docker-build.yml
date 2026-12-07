@@ -119,18 +119,21 @@ jobs:
           git push origin --tags
 
       # A GitHub Release per bump, so the home page's "Release notes" link
-      # has something to show. --generate-notes lists the PRs merged since
-      # the previous tag (their titles are Conventional Commits already).
-      # The start tag is explicit: the earlier tags have no Release, and
-      # without one GitHub would list the whole history in the first notes.
+      # has something to show. One merged feat/fix PR is one bump, so the
+      # note is that PR's title without its prefix plus the opening of its
+      # "What this changes" section; see .github/scripts/release-notes.js.
+      # chore/docs/ci-only merges bump nothing and so get no release.
       - name: Publish GitHub Release
         if: steps.bump.outputs.type != 'none'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
         run: |
           TAG="v$(node -p "require('./package.json').version")"
           PREV=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
-          gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes ${PREV:+--notes-start-tag "$PREV"}
+          TITLE=$(node .github/scripts/release-notes.js title "$TAG" "$PREV" "$REPO")
+          node .github/scripts/release-notes.js notes "$TAG" "$PREV" "$REPO" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --verify-tag --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
 
       - name: Skip (no feat/fix commits in this push)
         if: steps.bump.outputs.type == 'none'
