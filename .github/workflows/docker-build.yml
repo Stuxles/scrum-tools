@@ -118,6 +118,20 @@ jobs:
           git push origin HEAD:main
           git push origin --tags
 
+      # A GitHub Release per bump, so the home page's "Release notes" link
+      # has something to show. --generate-notes lists the PRs merged since
+      # the previous tag (their titles are Conventional Commits already).
+      # The start tag is explicit: the earlier tags have no Release, and
+      # without one GitHub would list the whole history in the first notes.
+      - name: Publish GitHub Release
+        if: steps.bump.outputs.type != 'none'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v$(node -p "require('./package.json').version")"
+          PREV=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
+          gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes ${PREV:+--notes-start-tag "$PREV"}
+
       - name: Skip (no feat/fix commits in this push)
         if: steps.bump.outputs.type == 'none'
         run: |

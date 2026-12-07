@@ -1638,6 +1638,34 @@ html.australia-mode body {
   .index-page .hero { margin-top: 52px; }
 }
 
+/* ── Source links (index page corner) ────────────────────────────
+   Plain text in the muted colour, so it reads as page furniture and not
+   as a control. Same words in both languages, so no i18n keys. */
+.site-links {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  gap: 16px;
+  font-size: 0.78rem;
+}
+.site-links a {
+  color: var(--text-500);
+  text-decoration: none;
+}
+.site-links a:hover,
+.site-links a:focus-visible {
+  color: var(--text-300);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* On a phone the corner sits on top of the form, so the links follow
+   the card instead. */
+@media (max-width: 560px) {
+  .site-links { position: static; margin-top: 28px; justify-content: center; }
+}
+
 /* ── Theme gallery (index page) ──────────────────────────────────
    One tile per theme group plus Random, built by js/theme.js. The tile
    itself follows the current theme; the swatch inside always shows the
