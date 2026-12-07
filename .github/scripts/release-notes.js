@@ -21,17 +21,19 @@ const SHOWN = new Set(['feat', 'fix']);
 
 /**
  * One change from the first-parent history. A merge commit's subject is
- * "Merge pull request #N from …" and its body starts with the PR title; a
- * direct push is its own subject.
+ * "Merge pull request #N from …"; its body usually starts with the PR title,
+ * but the merge dialog lets that be cleared (v1.22.0 shipped as "Maintenance
+ * only" that way), so `prTitle(n)` is asked first when given. A direct push
+ * is its own subject.
  * @returns {{ type: string, breaking: boolean, text: string, pr: number|null } | null}
  */
-export function parseCommit(subject, body = '') {
+export function parseCommit(subject, body = '', prTitle = () => '') {
   let title = subject.trim();
   let pr = null;
   const merge = title.match(/^Merge pull request #(\d+)\b/);
   if (merge) {
     pr = Number(merge[1]);
-    title = (body.trim().split('\n')[0] || '').trim();
+    title = (prTitle(pr) || String(body ?? '').trim().split('\n')[0] || '').trim();
   }
   const m = title.match(HEADER);
   if (!m) return null;
@@ -83,21 +85,24 @@ export function buildTitle(tag, changes) {
   return shown.length === 1 ? `${tag}: ${shown[0].text}` : tag;
 }
 
-function readPrBody(repo, pr) {
+/** The PR's title and body from the API, or empty strings if unreadable. */
+function readPr(repo, pr) {
   try {
-    return execFileSync('gh', ['api', `repos/${repo}/pulls/${pr}`, '--jq', '.body // ""'], { encoding: 'utf8' });
+    const out = execFileSync('gh', ['api', `repos/${repo}/pulls/${pr}`, '--jq', '{title, body}'], { encoding: 'utf8' });
+    const { title, body } = JSON.parse(out);
+    return { title: title || '', body: body || '' };
   } catch {
-    return '';
+    return { title: '', body: '' };
   }
 }
 
-function readHistory(from, to) {
+function readHistory(from, to, prTitle) {
   const range = from ? `${from}..${to}` : to;
   const raw = execFileSync('git', ['log', '--first-parent', '--format=%s%x1f%b%x1e', range], { encoding: 'utf8' });
   return raw.split('\x1e')
     .map(r => r.trim())
     .filter(Boolean)
-    .map(r => { const [s, b] = r.split('\x1f'); return parseCommit(s, b); })
+    .map(r => { const [s, b] = r.split('\x1f'); return parseCommit(s, b, prTitle); })
     .reverse();
 }
 
@@ -107,14 +112,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error('usage: release-notes.js title|notes <tag> [previous-tag] [owner/repo]');
     process.exit(2);
   }
-  const changes = readHistory(prev, tag);
+  const prs = new Map();
+  const pr = n => {
+    if (!prs.has(n)) prs.set(n, repo ? readPr(repo, n) : { title: '', body: '' });
+    return prs.get(n);
+  };
+  const changes = readHistory(prev, tag, n => pr(n).title);
   if (mode === 'title') {
     process.stdout.write(buildTitle(tag, changes) + '\n');
   } else {
     const summaries = {};
     if (repo) {
       for (const c of changes) {
-        if (c && c.pr && SHOWN.has(c.type)) summaries[c.pr] = summaryFromBody(readPrBody(repo, c.pr));
+        if (c && c.pr && SHOWN.has(c.type)) summaries[c.pr] = summaryFromBody(pr(c.pr).body);
       }
     }
     const compareUrl = prev && repo ? `https://github.com/${repo}/compare/${prev}...${tag}` : undefined;
