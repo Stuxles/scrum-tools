@@ -1640,7 +1640,8 @@ html.australia-mode body {
 
 /* ── Source links (index page corner) ────────────────────────────
    Plain text in the muted colour, so it reads as page furniture and not
-   as a control. Same words in both languages, so no i18n keys. */
+   as a control. The GitHub mark is inline SVG in currentColor, so it
+   follows each theme. Same words in both languages, so no i18n keys. */
 .site-links {
   position: fixed;
   right: 16px;
@@ -1651,9 +1652,13 @@ html.australia-mode body {
   font-size: 0.78rem;
 }
 .site-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--text-500);
   text-decoration: none;
 }
+.site-links-icon { flex-shrink: 0; }
 .site-links a:hover,
 .site-links a:focus-visible {
   color: var(--text-300);
