@@ -9,6 +9,19 @@ describe('parseCommit', () => {
       { type: 'feat', breaking: false, text: 'Preset the card closest to the average', pr: 65 });
   });
 
+  test('asks for the PR title when the merge body is empty', () => {
+    const titles = { 66: 'feat(index): link to GitHub and release notes' };
+    assert.deepEqual(
+      parseCommit('Merge pull request #66 from Stuxles/feat/x', '', n => titles[n]),
+      { type: 'feat', breaking: false, text: 'Link to GitHub and release notes', pr: 66 });
+  });
+
+  test('prefers the PR title over a merge body that was edited', () => {
+    assert.equal(
+      parseCommit('Merge pull request #7 from a/b', 'some text', () => 'fix: the real title').text,
+      'The real title');
+  });
+
   test('reads a direct push from its subject', () => {
     assert.deepEqual(parseCommit('fix: keep the seat (#12)'), { type: 'fix', breaking: false, text: 'Keep the seat', pr: null });
   });
