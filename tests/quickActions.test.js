@@ -75,7 +75,7 @@ describe('fillQuickActionTemplate', () => {
     // GitLab only runs several quick actions when each is on its own line.
     assert.strictEqual(
       fillQuickActionTemplate(DEFAULT_QUICK_ACTION_TEMPLATE, '8'),
-      '/estimate 8h\n/weight 8\n/status "in progress"',
+      '/estimate 8h\n/weight 8\n/status "Impact bekend"',
     );
   });
 

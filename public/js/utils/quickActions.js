@@ -3,7 +3,7 @@
  *
  * After a round the host updates the issue in the tracker by hand — in
  * GitLab that is a comment of quick actions such as
- * `/estimate 8h`, `/weight 8` and `/status "in progress"`, one per line. This
+ * `/estimate 8h`, `/weight 8` and `/status "Impact bekend"`, one per line. This
  * builds that text from a template with a `{value}` placeholder, so the host copies it instead of
  * typing it each round.
  *
@@ -20,7 +20,7 @@ const NUMBER = /^-?\d+(\.\d+)?$/;
  * line, because GitLab only processes "multiple commands when entered on
  * separate lines" (docs.gitlab.com/user/project/quick_actions).
  */
-export const DEFAULT_QUICK_ACTION_TEMPLATE = '/estimate {value}h\n/weight {value}\n/status "in progress"';
+export const DEFAULT_QUICK_ACTION_TEMPLATE = '/estimate {value}h\n/weight {value}\n/status "Impact bekend"';
 
 /** Longest template accepted; a comment of quick actions is one short line. */
 export const QUICK_ACTION_TEMPLATE_MAX = 300;
