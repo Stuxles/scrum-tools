@@ -7,18 +7,19 @@
  */
 
 import { toast }                    from '../utils/toast.js';
-import { getSavedName, saveName, getSessionToken, setSessionToken, getSpectatorPref, setSpectatorPref, copyToClipboard, requestWakeLock, getConfettiEnabled, setConfettiEnabled, getChaosEnabled, setChaosEnabled, getAustraliaModeEnabled, setAustraliaModeEnabled, applyAustraliaMode } from '../utils/helpers.js';
+import { getSavedName, saveName, getSessionToken, setSessionToken, getSpectatorPref, setSpectatorPref, copyToClipboard, requestWakeLock } from '../utils/helpers.js';
 import { onThemeChange, applyRoomTheme } from '../theme.js';
 import { t }                        from '../utils/i18n.js';
 import { renderVoting, selectVoteCard } from './render-voting.js';
 import { renderResults }            from './render-results.js';
 import { renderParticipants }       from './render-users.js';
 import { initQrModule }             from './qr-module.js';
-import { computeVoteStats, isUnanimousConsensus, isTotalDisagreement, eligibleVoters } from '../utils/stats.js';
-import { celebrateConsensus, celebrateChaos } from '../utils/confetti.js';
-import { onKonami }                from '../utils/konami.js';
-import { spinDeck }                from './slot-machine.js';
-import { initQuickActions }        from './quick-actions.js';
+import { eligibleVoters }           from '../utils/stats.js';
+import { onKonami }                 from '../utils/konami.js';
+import { spinDeck }                 from './slot-machine.js';
+import { initQuickActions }         from './quick-actions.js';
+import { openModal, closeModal, confirmDialog } from '../utils/modal.js';
+import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts } from './shared-controls.js';
 
 export function initRoomPage(socket, urlRoomId) {
   if (!urlRoomId) {
@@ -55,13 +56,6 @@ export function initRoomPage(socket, urlRoomId) {
   const optionsCurrentRole = document.getElementById('options-current-role');
   const optionsRowClaimSm  = document.getElementById('options-row-claim-sm');
   const optionsRowSpectator = document.getElementById('options-row-spectator');
-  const optionsVersion   = document.getElementById('options-version');
-  const confettiToggle   = document.getElementById('confetti-toggle');
-  const confettiLabel    = document.getElementById('confetti-label');
-  const chaosToggle      = document.getElementById('chaos-toggle');
-  const chaosLabel       = document.getElementById('chaos-label');
-  const australiaToggle  = document.getElementById('australia-toggle');
-  const australiaLabel   = document.getElementById('australia-label');
 
   const btnClaimSm       = document.getElementById('btn-claim-sm');
   const optionsRoleBtn   = document.getElementById('options-role-btn');
@@ -122,13 +116,6 @@ export function initRoomPage(socket, urlRoomId) {
   const qrModalUrl       = document.getElementById('qr-modal-url');
   const qrCopyBtn        = document.getElementById('qr-copy-btn');
   const qrCloseBtn       = document.getElementById('qr-close-btn');
-
-  const deckModal        = document.getElementById('deck-modal');
-  const deckModalType    = document.getElementById('deck-modal-type');
-  const deckModalCustom  = document.getElementById('deck-modal-custom');
-  const deckCustomField  = document.getElementById('deck-modal-custom-field');
-  const deckModalSave    = document.getElementById('deck-modal-save');
-  const deckModalCancel  = document.getElementById('deck-modal-cancel');
 
   // ── QR module ─────────────────────────────────────────────────────────────
   const qr = initQrModule({
@@ -253,49 +240,36 @@ export function initRoomPage(socket, urlRoomId) {
   });
 
   // ── Deck modal ────────────────────────────────────────────────────────────
-  function openDeckModal() {
-    if (!currentRoom) return;
-    deckModalType.value = currentRoom.deckType || 'standard';
-    deckCustomField.classList.toggle('hidden', deckModalType.value !== 'custom');
-    deckModal.classList.remove('hidden');
-  }
-
-  smChangeDeckBtn.addEventListener('click',  openDeckModal);
-  headerDeckBtn.addEventListener('click',    openDeckModal);
-  mobileDeckBtn.addEventListener('click',    openDeckModal);
-  deckModalCancel.addEventListener('click',  () => deckModal.classList.add('hidden'));
-  deckModal.addEventListener('click', e => { if (e.target === deckModal) deckModal.classList.add('hidden'); });
-  deckModalType.addEventListener('change',   () => {
-    deckCustomField.classList.toggle('hidden', deckModalType.value !== 'custom');
+  const deckModalCtl = initDeckModal({
+    getRoom: () => currentRoom,
+    onSave:  (deckType, customCards) => {
+      socket.emit('change-deck', { roomId: currentRoom.id, deckType, customCards });
+      myVote = null;
+    },
   });
 
-  deckModalSave.addEventListener('click', () => {
-    const deckType = deckModalType.value;
-    let customCards = [];
-    if (deckType === 'custom') {
-      customCards = deckModalCustom.value.split(',').map(s => s.trim()).filter(Boolean);
-      if (customCards.length < 2) { toast(t('toast-min-cards'), 'error'); return; }
-    }
-    socket.emit('change-deck', { roomId: currentRoom.id, deckType, customCards });
-    deckModal.classList.add('hidden');
-    myVote = null;
+  smChangeDeckBtn.addEventListener('click', deckModalCtl.open);
+  headerDeckBtn.addEventListener('click',   deckModalCtl.open);
+  mobileDeckBtn.addEventListener('click',   deckModalCtl.open);
+
+  initFacilitatorShortcuts({
+    canAct:   () => Boolean(isMaster && currentRoom),
+    onReveal: doReveal,
+    onReset:  doReset,
   });
 
   // ── Options modal ─────────────────────────────────────────────────────────
   if (headerOptionsBtn && optionsModal) {
-    headerOptionsBtn.addEventListener('click', () => {
-      optionsModal.classList.remove('hidden');
-    });
-    if (optionsCloseBtn) optionsCloseBtn.addEventListener('click', () => optionsModal.classList.add('hidden'));
-    optionsModal.addEventListener('click', e => { if (e.target === optionsModal) optionsModal.classList.add('hidden'); });
+    headerOptionsBtn.addEventListener('click', () => openModal(optionsModal));
+    if (optionsCloseBtn) optionsCloseBtn.addEventListener('click', () => closeModal(optionsModal));
+    optionsModal.addEventListener('click', e => { if (e.target === optionsModal) closeModal(optionsModal); });
   }
 
   // ── Name modal ────────────────────────────────────────────────────────────
   headerNameBtn.addEventListener('click', () => {
-    if (optionsModal) optionsModal.classList.add('hidden');
+    if (optionsModal) closeModal(optionsModal);
     nameModalInput.value = getSavedName();
-    nameModal.classList.remove('hidden');
-    nameModalInput.focus();
+    openModal(nameModal, { initialFocus: nameModalInput });
     nameModalInput.select();
   });
 
@@ -304,25 +278,16 @@ export function initRoomPage(socket, urlRoomId) {
     if (!name) { toast(t('toast-name-empty'), 'error'); return; }
     saveName(name);
     if (currentRoom) socket.emit('update-name', { roomId: currentRoom.id, name });
-    nameModal.classList.add('hidden');
+    closeModal(nameModal);
     toast(t('toast-name-updated'), 'success');
   }
 
   nameModalSave.addEventListener('click',   saveNameChange);
-  nameModalCancel.addEventListener('click', () => nameModal.classList.add('hidden'));
+  nameModalCancel.addEventListener('click', () => closeModal(nameModal));
   nameModalInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveNameChange(); });
-  nameModal.addEventListener('click', e => { if (e.target === nameModal) nameModal.classList.add('hidden'); });
+  nameModal.addEventListener('click', e => { if (e.target === nameModal) closeModal(nameModal); });
 
   // ── Apply room state ──────────────────────────────────────────────────────
-  function getDeckLabel(type) {
-    const labels = {
-      standard:  t('deck-standard').split(' — ')[0],
-      fibonacci: t('deck-fibonacci').split(' — ')[0],
-      tshirt:    t('deck-tshirt').split(' — ')[0],
-      custom:    t('deck-custom').replace('…', ''),
-    };
-    return labels[type] || type;
-  }
 
   function applyRoomState(room) {
     currentRoom = room;
@@ -405,16 +370,7 @@ export function initRoomPage(socket, urlRoomId) {
       quickActions.render(round, isMaster);
 
       if (!hasCelebratedThisReveal) {
-        const eligible = eligibleVoters(round.participants);
-        const stats    = computeVoteStats(round.participants);
-        // Two extremes, two preferences: the confetti is on by default, the
-        // alarm for the opposite extreme is something you switch on yourself.
-        if (isUnanimousConsensus(stats.votes, eligible.length)) {
-          if (getConfettiEnabled()) celebrateConsensus();
-        } else if (isTotalDisagreement(stats.votes, eligible.length) && getChaosEnabled()) {
-          celebrateChaos();
-          toast(t('toast-total-disagreement'));
-        }
+        maybeCelebrateReveal(round);
         hasCelebratedThisReveal = true; // only ever attempt once per reveal, win or lose
       }
     } else {
@@ -506,68 +462,8 @@ export function initRoomPage(socket, urlRoomId) {
     });
   });
 
-  // ── App version (shown in the options modal) ────────────────────────────────
-  let appVersion = null;
-  function renderVersion() {
-    if (optionsVersion && appVersion) {
-      optionsVersion.textContent = `${t('options-version-label')} ${appVersion}`;
-    }
-  }
-  if (optionsVersion) {
-    fetch('/api/config')
-      .then(r => r.json())
-      .then(data => {
-        if (data.version) { appVersion = data.version; renderVersion(); }
-      })
-      .catch(() => {});
-  }
-
-  // ── Confetti toggle ("no fun mode") ─────────────────────────────────────────
-  function renderConfettiToggle() {
-    if (!confettiLabel) return;
-    const enabled = getConfettiEnabled();
-    confettiLabel.textContent = enabled ? t('confetti-on') : t('confetti-off');
-    if (confettiToggle) confettiToggle.setAttribute('aria-pressed', String(enabled));
-  }
-  renderConfettiToggle();
-  if (confettiToggle) {
-    confettiToggle.addEventListener('click', () => {
-      setConfettiEnabled(!getConfettiEnabled());
-      renderConfettiToggle();
-    });
-  }
-
-  // ── Disagreement alarm ────────────────────────────────────────────────────
-  function renderChaosToggle() {
-    if (!chaosLabel) return;
-    const enabled = getChaosEnabled();
-    chaosLabel.textContent = enabled ? t('confetti-on') : t('confetti-off');
-    if (chaosToggle) chaosToggle.setAttribute('aria-pressed', String(enabled));
-  }
-  renderChaosToggle();
-  if (chaosToggle) {
-    chaosToggle.addEventListener('click', () => {
-      setChaosEnabled(!getChaosEnabled());
-      renderChaosToggle();
-    });
-  }
-
-  // ── Australia mode ("everything upside down") ───────────────────────────────
-  function renderAustraliaToggle() {
-    if (!australiaLabel) return;
-    const enabled = getAustraliaModeEnabled();
-    australiaLabel.textContent = enabled ? t('confetti-on') : t('confetti-off');
-    if (australiaToggle) australiaToggle.setAttribute('aria-pressed', String(enabled));
-  }
-  renderAustraliaToggle();
-  if (australiaToggle) {
-    australiaToggle.addEventListener('click', () => {
-      const enabled = !getAustraliaModeEnabled();
-      setAustraliaModeEnabled(enabled);
-      applyAustraliaMode(enabled);
-      renderAustraliaToggle();
-    });
-  }
+  // ── Shared per-device options & app version ──────────────────────────────
+  const sharedOptions = initSharedOptions();
 
   // ── Konami code → slot machine ────────────────────────────
   // Not gated on the confetti preference: that one covers surprises the app
@@ -641,18 +537,18 @@ export function initRoomPage(socket, urlRoomId) {
     btnSwitchToVoter.addEventListener('click', () => toggleSpectator(false));
   }
   if (headerLeaveBtn) {
-    headerLeaveBtn.addEventListener('click', () => {
-      if (confirm(t('confirm-leave-room') || 'Weet je zeker dat je deze room wilt verlaten?')) {
+    headerLeaveBtn.addEventListener('click', async () => {
+      if (await confirmDialog(t('confirm-leave-room') || 'Weet je zeker dat je deze room wilt verlaten?', { danger: true })) {
         socket.disconnect();
         window.location.href = '/';
       }
     });
   }
   if (btnClaimSm) {
-    btnClaimSm.addEventListener('click', () => {
+    btnClaimSm.addEventListener('click', async () => {
       if (!currentRoom) return;
-      if (confirm(t('confirm-claim-sm') || 'Wil je de rol van Scrum Master overnemen?')) {
-        if (optionsModal) optionsModal.classList.add('hidden');
+      if (await confirmDialog(t('confirm-claim-sm') || 'Wil je de rol van Scrum Master overnemen?')) {
+        if (optionsModal) closeModal(optionsModal);
         socket.emit('claim-master', { roomId: currentRoom.id });
       }
     });
@@ -668,9 +564,6 @@ export function initRoomPage(socket, urlRoomId) {
   window.addEventListener('lang-changed', () => {
     quickActions.refresh();
     if (currentRoom) applyRoomState(currentRoom);
-    renderVersion();
-    renderConfettiToggle();
-    renderChaosToggle();
-    renderAustraliaToggle();
+    sharedOptions.refresh();
   });
 }

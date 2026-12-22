@@ -76,9 +76,17 @@ export function initIndexPage(socket, urlRoomId) {
 
   // ── Create room ───────────────────────────────────────────────────────────
   // Where the creator lands after `room-created`, decided at submit time.
-  let createMode = 'elsewhere';
+  let createMode      = 'elsewhere';
+  let pendingConnect  = null;
+  let createTimeoutId = null;
+
+  function clearPendingCreate() {
+    if (createTimeoutId) { clearTimeout(createTimeoutId); createTimeoutId = null; }
+    if (pendingConnect)  { socket.off('connect', pendingConnect); pendingConnect = null; }
+  }
 
   function doCreate() {
+    if (createBtn.disabled) return; // Enter bypasses the disabled button
     const deckType = deckTypeSelect.value;
     const roomName = roomNameInput.value.trim();
 
@@ -101,6 +109,7 @@ export function initIndexPage(socket, urlRoomId) {
       }
     }
 
+    clearPendingCreate();
     createBtn.disabled    = true;
     createBtn.textContent = t('btn-creating');
     // Remembered here so the room page can seat you without asking again.
@@ -118,12 +127,19 @@ export function initIndexPage(socket, urlRoomId) {
     if (socket.connected) {
       socket.emit('create-room', payload);
     } else {
-      socket.once('connect', () => socket.emit('create-room', payload));
+      pendingConnect = () => {
+        pendingConnect = null;
+        socket.emit('create-room', payload);
+      };
+      socket.once('connect', pendingConnect);
       socket.connect();
     }
 
-    setTimeout(() => {
+    createTimeoutId = setTimeout(() => {
+      createTimeoutId = null;
       if (createBtn.disabled) {
+        clearPendingCreate();
+        if (!socket.connected) socket.disconnect();
         createBtn.disabled    = false;
         createBtn.textContent = t('btn-create');
         toast(t('toast-server-offline'), 'error');
@@ -133,6 +149,8 @@ export function initIndexPage(socket, urlRoomId) {
 
   createBtn.addEventListener('click', doCreate);
   roomNameInput.addEventListener('keydown', e => { if (e.key === 'Enter') doCreate(); });
+  createName.addEventListener('keydown',    e => { if (e.key === 'Enter') doCreate(); });
+  customCards.addEventListener('keydown',   e => { if (e.key === 'Enter') doCreate(); });
 
   // ── Join room ─────────────────────────────────────────────────────────────
   function doJoin() {
@@ -185,6 +203,7 @@ export function initIndexPage(socket, urlRoomId) {
   // presenter display; voting here seats you straight away, so the room page
   // is told to skip the join modal — it already has your name.
   socket.on('room-created', ({ roomId }) => {
+    clearPendingCreate();
     // So the next page paints the room's theme straight away.
     try {
       sessionStorage.setItem(roomThemeKey(roomId), document.documentElement.getAttribute('data-theme') || 'dark');
@@ -195,6 +214,7 @@ export function initIndexPage(socket, urlRoomId) {
   });
 
   socket.on('error', ({ message }) => {
+    clearPendingCreate();
     toast(message, 'error');
     createBtn.disabled    = false;
     createBtn.textContent = t('btn-create');

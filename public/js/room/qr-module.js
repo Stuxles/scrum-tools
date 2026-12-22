@@ -10,6 +10,7 @@
 import { toast }           from '../utils/toast.js';
 import { copyToClipboard } from '../utils/helpers.js';
 import { t }               from '../utils/i18n.js';
+import { openModal, closeModal } from '../utils/modal.js';
 
 export function initQrModule(els, _socket, roomId) {
   const {
@@ -43,10 +44,10 @@ export function initQrModule(els, _socket, roomId) {
     if (!qrUrl) { toast(t('toast-qr-loading'), 'info'); return; }
     qrModalImg.src       = smQrImg.src;
     qrModalUrl.textContent = qrUrl;
-    qrModal.classList.remove('hidden');
+    openModal(qrModal, { initialFocus: qrCopyBtn });
   }
 
-  const closeQrModal = () => qrModal.classList.add('hidden');
+  const closeQrModal = () => closeModal(qrModal);
 
   function toggleQrModal() {
     if (qrModal.classList.contains('hidden')) {
