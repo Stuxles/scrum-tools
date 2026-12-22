@@ -13,6 +13,7 @@ import {
 } from '../config.js';
 import { createRateLimiter }    from '../utils/rateLimiter.js';
 import { normalizeRoomId }      from '../utils/roomId.js';
+import { error as logError }    from '../utils/logger.js';
 
 const router = Router();
 
@@ -141,7 +142,8 @@ router.get('/rooms/:id/qr', normalizeRoomParam, roomLimiter, async (req, res) =>
   try {
     const qr = await QRCode.toDataURL(url, { width: QR_CODE_SIZE_PX, margin: QR_CODE_MARGIN, color });
     res.json({ qr, url });
-  } catch {
+  } catch (err) {
+    logError('qr', `QR generation failed for room ${room.id}`, err);
     res.status(500).json({ error: 'QR generation failed' });
   }
 });

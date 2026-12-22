@@ -84,6 +84,9 @@ docker-compose up -d --build
 | `MAX_ROOMS_PER_IP` | `20` | Most rooms one client address may have open at once, so a single visitor cannot use up `MAX_ROOMS` and lock everyone else out. Behind a reverse proxy this needs `TRUST_PROXY`, otherwise every client counts as the proxy. Set to `0` to remove the cap. |
 | `MAX_PARTICIPANTS_PER_ROOM` | `50` | Most participants in one room. Beyond it, joining is refused — except for someone already seated reconnecting, who keeps their seat. Set to `0` to remove the cap. |
 | `MAX_DISPLAYS_PER_ROOM` | `5` | Most presenter screens attached to one room. Beyond it, opening another screen is refused until one closes. Set to `0` to remove the cap. |
+| `LOG_LEVEL` | `info` | Least severe level to log: `debug`, `info`, `warn`, `error` or `silent`. Bare socket connects and disconnects are logged at `debug`. |
+| `LOG_FORMAT` | `text` | Set to `json` for one JSON object per line, for log aggregators. The startup banner stays plain text. |
+| `NO_COLOR` | *(unset)* | Any non-empty value turns off colored log output on a terminal. |
 | `NODE_ENV` | *(unset)* | Standard Node/Express environment flag. Set to `production` in Docker (see `Dockerfile`/`docker-compose.yml`); not required for local development. |
 
 ### Behind nginx

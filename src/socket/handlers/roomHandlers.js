@@ -11,7 +11,7 @@ import {
 } from '../../utils/broadcast.js';
 import { applyAutoReveal }     from '../../utils/autoReveal.js';
 import { generateSessionToken, normalizeSessionToken } from '../../utils/sessionToken.js';
-import { info }                from '../../utils/logger.js';
+import { info, warn }          from '../../utils/logger.js';
 import { forwardedClientIp }   from '../../utils/clientIp.js';
 
 /**
@@ -61,6 +61,7 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
   // can open a socket, so without a ceiling a loop of create-room calls grows
   // the store until the process dies. See MAX_ROOMS in config.js.
   if (MAX_ROOMS && Object.keys(rooms).length >= MAX_ROOMS) {
+    warn('limit', `room limit reached (${MAX_ROOMS})`);
     socket.emit('error', { message: 'The server is at its room limit. Try again later.' });
     return;
   }
@@ -70,6 +71,7 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
   const creatorIp = clientIp(socket);
   if (MAX_ROOMS_PER_IP
       && Object.values(rooms).filter(r => r.creatorIp === creatorIp).length >= MAX_ROOMS_PER_IP) {
+    warn('limit', `${creatorIp} reached per-IP room limit (${MAX_ROOMS_PER_IP})`);
     socket.emit('error', { message: 'Your network is at its room limit. Try again later.' });
     return;
   }
@@ -165,6 +167,7 @@ export function handleWatchRoom(socket, { roomId } = {}) {
   // same connection) is not a new one.
   if (MAX_DISPLAYS_PER_ROOM && !room.displays.has(socket.id)
       && room.displays.size >= MAX_DISPLAYS_PER_ROOM) {
+    warn('limit', `room ${roomId} reached presenter screen limit (${MAX_DISPLAYS_PER_ROOM})`);
     socket.emit('error', { message: `Room "${roomId}" has too many presenter screens (max ${MAX_DISPLAYS_PER_ROOM}).` });
     return;
   }
@@ -240,6 +243,7 @@ export function handleJoinRoom(io, socket, { roomId, name, isSpectator, sessionT
   // out is clean.
   if (MAX_PARTICIPANTS_PER_ROOM && !staleEntry && !room.participants[socket.id]
       && Object.keys(room.participants).length >= MAX_PARTICIPANTS_PER_ROOM) {
+    warn('limit', `room ${roomId} reached participant limit (${MAX_PARTICIPANTS_PER_ROOM})`);
     socket.emit('error', { message: `Room "${roomId}" is full (max ${MAX_PARTICIPANTS_PER_ROOM} participants).` });
     return;
   }
@@ -419,10 +423,12 @@ export function handleTransferMaster(io, socket, { roomId, targetId } = {}) {
     room.masterGraceTimer = null;
   }
 
+  const fromName = room.participants[socket.id]?.name || socket.id;
+  const toName   = room.participants[targetId].name   || targetId;
   room.masterId    = targetId;
   room.masterName  = room.participants[targetId].name;
   room.masterToken = room.participants[targetId].sessionToken || null;
   io.to(targetId).emit('became-master', {});
   broadcastRoomState(roomId);
-  info('transfer-master', `SM transferred from ${socket.id} to ${targetId} in room ${roomId}`);
+  info('transfer-master', `SM transferred from ${fromName} to ${toName} in room ${roomId}`);
 }

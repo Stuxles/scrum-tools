@@ -29,6 +29,7 @@ import { originGuard } from './src/utils/requestOrigin.js';
 import { initBroadcast }                 from './src/utils/broadcast.js';
 import apiRouter                         from './src/routes/api.js';
 import { initSocketHandlers }            from './src/socket/index.js';
+import { info }                          from './src/utils/logger.js';
 
 // ─── Express ─────────────────────────────────────────────────────────────────
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -75,7 +76,12 @@ initSocketHandlers(io);
 // Node is PID 1 in the container, where an unhandled SIGTERM is ignored: every
 // `docker stop` waited out its 10s and then killed. State is in memory only,
 // so there is nothing to flush.
-for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => process.exit(0));
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.on(signal, () => {
+    info('server', `Shutting down (${signal})`);
+    process.exit(0);
+  });
+}
 
 // ─── Start ───────────────────────────────────────────────────────────────────
 server.listen(PORT, '0.0.0.0', () => {

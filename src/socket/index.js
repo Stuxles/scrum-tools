@@ -6,13 +6,13 @@
 import { handleCreateRoom, handleJoinRoom, handleWatchRoom, handleVote, handleToggleSpectator, handleClaimMaster, handleTransferMaster } from './handlers/roomHandlers.js';
 import { handleReveal, handleReset, handleChangeDeck, handleUpdateName, handleUpdateStoryTitle, handleToggleAutoReveal, handleSetRoomTheme } from './handlers/smHandlers.js';
 import { handleKickUser, handleDisconnect }              from './handlers/connectionHandlers.js';
-import { info, warn, error as logError }                 from '../utils/logger.js';
+import { debug, warn, error as logError }                from '../utils/logger.js';
 import { SOCKET_RATE_LIMIT_MAX, SOCKET_RATE_LIMIT_WINDOW_MS } from '../config.js';
 
 /** @param {import('socket.io').Server} io */
 export function initSocketHandlers(io) {
   io.on('connection', (socket) => {
-    info('connect', socket.id);
+    debug('connect', socket.id);
 
     // ── Per-socket rate limiter ───────────────────────────────────────────────
     let eventCount = 0;

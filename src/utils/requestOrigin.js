@@ -16,6 +16,8 @@
  *   - anything in CORS_ORIGIN, or everything when it is `*`.
  */
 
+import { warn } from './logger.js';
+
 /**
  * @param {string} url
  * @returns {string|null} scheme://host[:port], or null if it does not parse
@@ -61,6 +63,9 @@ export function originGuard(config) {
       host:          req.headers.host,
       forwardedHost: config.trustProxy ? req.headers['x-forwarded-host'] : undefined,
     }, config);
+    if (!ok) {
+      warn('origin', `refused socket handshake from ${req.headers.origin} (host: ${req.headers.host || 'unknown'})`);
+    }
     callback(ok ? null : 'Origin not allowed', ok);
   };
 }
