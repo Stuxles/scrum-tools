@@ -42,7 +42,7 @@ scrum-poker-collab/
 │       ├── 📄 roomId.js                  # 6-character room code generator (Crockford Base32, no I/L/O/U) & `normalizeRoomId`
 │       ├── 📄 rateLimiter.js             # Two-layer REST rate limiter (`createRateLimiter`): per-IP ceiling + per-(IP, room) budget
 │       ├── 📄 sessionToken.js            # Per-session reconnect tokens — how a returning client proves identity instead of matching display names
-│       └── 📄 logger.js                  # Leveled, column-aligned, TTY-colored console wrapper (`info`/`warn`/`error`) used by every server log line
+│       └── 📄 logger.js                  # Leveled, column-aligned, TTY-colored console wrapper (`debug`/`info`/`warn`/`error`) used by every server log line
 │
 └── 📁 public/                            # 🎨 Client-Side Frontend (Static HTML, CSS Variables, ES Modules)
     ├── 📄 index.html                     # Landing / Home page (`/` -> create, join or present a room)
@@ -62,10 +62,12 @@ scrum-poker-collab/
         │   ├── 📄 render-voting.js       # Card deck grid generation, vote selection/deselection, spectator banner
         │   ├── 📄 render-results.js      # Post-reveal grid, automated consensus analysis, average/median & bar chart
         │   ├── 📄 qr-module.js           # Full-screen interactive QR code generator & invite link sharing
+        │   ├── 📄 shared-controls.js     # Shared by room + presenter: options toggles, deck modal, celebrations, R/N shortcuts
         │   └── 📄 quick-actions.js       # Host-only "copy for the issue" line after a reveal (GitLab quick actions)
         └── 📁 utils/
             ├── 📄 helpers.js             # Shared utilities (`escHtml` XSS prevention, localStorage helpers)
             ├── 📄 i18n.js                # Bilingual dictionary (`EN` / `NL`), `t(key)` formatter, DOM auto-translator
+            ├── 📄 modal.js               # Modal focus trap, Escape, focus restore, themed `confirmDialog()`
             ├── 📄 quickActions.js        # Pure quick-action helpers: suggested card, `{value}` template fill
             ├── 📄 toast.js               # Non-blocking animated floating toast notification system (`toast(msg, type)`)
             └── 📄 stats.js               # Pure vote-statistics calculation (`computeVoteStats`), no DOM dependency

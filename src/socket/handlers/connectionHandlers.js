@@ -3,7 +3,7 @@ import { broadcastRoomState, emitToSocket, hasConnectedParticipant, isRoomUnatte
 import { normalizeRoomId }    from '../../utils/roomId.js';
 import { applyAutoReveal }    from '../../utils/autoReveal.js';
 import { PARTICIPANT_GRACE_MS, MASTER_GRACE_MS } from '../../config.js';
-import { info }                from '../../utils/logger.js';
+import { debug, info }         from '../../utils/logger.js';
 
 /**
  * @param {import('socket.io').Server}  io
@@ -28,7 +28,8 @@ export function handleKickUser(io, socket, { roomId, targetId }) {
     clearTimeout(room.participantGraceTimers[targetId]);
     delete room.participantGraceTimers[targetId];
   }
-  const wasMaster = room.masterId === targetId;
+  const targetName = room.participants[targetId].name || targetId;
+  const wasMaster  = room.masterId === targetId;
   delete room.participants[targetId];
 
   // Deleting the seat used to leave masterId pointing at it. The room then had
@@ -47,10 +48,12 @@ export function handleKickUser(io, socket, { roomId, targetId }) {
     room.masterToken = heir ? (heir.sessionToken || null) : null;
     if (heir) {
       io.to(heir.id).emit('became-master', {});
-      info('kick', `SM ${targetId} kicked from ${roomId}; role handed to ${heir.name}`);
+      info('kick', `SM ${targetName} kicked from ${roomId}; role handed to ${heir.name}`);
     } else {
-      info('kick', `SM ${targetId} kicked from ${roomId}; nobody left to hand the role to`);
+      info('kick', `SM ${targetName} kicked from ${roomId}; nobody left to hand the role to`);
     }
+  } else {
+    info('kick', `${targetName} kicked from ${roomId}`);
   }
 
   // A screen can kick the last connected participant. That starts the same
@@ -178,7 +181,7 @@ export function runMasterHandover(io, roomId, masterSocketId) {
   room.masterToken = newMaster.sessionToken || null;
   io.to(newMasterId).emit('became-master', {});
   broadcastRoomState(roomId);
-  info('master-grace', `Assigned new Scrum Master (${newMasterId}) after ${MASTER_GRACE_MS / 1000}s timeout in room ${roomId}`);
+  info('master-grace', `Assigned new Scrum Master (${newMaster.name || newMasterId}) after ${MASTER_GRACE_MS / 1000}s timeout in room ${roomId}`);
 }
 
 /**
@@ -248,5 +251,5 @@ export function handleDisconnect(io, socket) {
     broadcastRoomState(roomId);
   }
 
-  if (!wasInAnyRoom) info('disconnect', socket.id);
+  if (!wasInAnyRoom) debug('disconnect', socket.id);
 }

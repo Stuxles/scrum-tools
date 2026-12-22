@@ -1,5 +1,6 @@
 import { t } from '../utils/i18n.js';
 import { toast } from '../utils/toast.js';
+import { confirmDialog } from '../utils/modal.js';
 
 /**
  * Participants list renderer.
@@ -100,9 +101,9 @@ function createRow(participantsList, socket) {
   const transferBtn = document.createElement('button');
   transferBtn.className = 'btn btn-secondary btn-icon transfer-btn';
   transferBtn.textContent = '👑';
-  transferBtn.addEventListener('click', () => {
+  transferBtn.addEventListener('click', async () => {
     const { id, name, roomId } = li.dataset;
-    if (confirm(t('confirm-transfer-sm', { name }))) {
+    if (await confirmDialog(t('confirm-transfer-sm', { name }))) {
       socket.emit('sm-transfer-master', { roomId, targetId: id });
     }
   });
@@ -110,9 +111,9 @@ function createRow(participantsList, socket) {
   const kickBtn = document.createElement('button');
   kickBtn.className = 'btn btn-danger btn-icon kick-btn';
   kickBtn.textContent = '✕';
-  kickBtn.addEventListener('click', () => {
+  kickBtn.addEventListener('click', async () => {
     const { id, name, roomId } = li.dataset;
-    if (confirm(t('confirm-kick', { name }))) {
+    if (await confirmDialog(t('confirm-kick', { name }), { danger: true })) {
       socket.emit('kick-user', { roomId, targetId: id });
       toast(t('toast-kicked-success', { name }), 'info');
     }

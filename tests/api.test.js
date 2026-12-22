@@ -141,4 +141,32 @@ describe('REST API Routes (/api & /health)', () => {
     assert.strictEqual(res.status, 200, 'an array-valued query param must not blow up the handler');
     assert.strictEqual(res.body.url, 'http://poker.example.com/room.html?id=TEST06');
   });
+
+  test('GET /api/rooms/:id/qr ignores spoofed X-Forwarded-Host when trust proxy is off', async () => {
+    rooms['TEST07'] = { id: 'TEST07', name: 'QR Room', participants: {} };
+    const res = await request(app)
+      .get('/api/rooms/TEST07/qr?baseUrl=https://evil.example')
+      .set('Host', 'poker.example.com')
+      .set('X-Forwarded-Host', 'evil.example')
+      .set('X-Forwarded-Proto', 'https');
+
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.body.url, 'http://poker.example.com/room.html?id=TEST07');
+  });
+
+  test('GET /api/rooms/:id/qr honours X-Forwarded-Host when trust proxy is enabled', async () => {
+    const proxiedApp = express();
+    proxiedApp.set('trust proxy', 1);
+    proxiedApp.use('/api', apiRouter);
+
+    rooms['TEST08'] = { id: 'TEST08', name: 'QR Room', participants: {} };
+    const res = await request(proxiedApp)
+      .get('/api/rooms/TEST08/qr')
+      .set('Host', '127.0.0.1:3000')
+      .set('X-Forwarded-Host', 'poker.example.com')
+      .set('X-Forwarded-Proto', 'https');
+
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.body.url, 'https://poker.example.com/room.html?id=TEST08');
+  });
 });

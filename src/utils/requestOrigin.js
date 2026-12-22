@@ -11,9 +11,12 @@
  *     Anything that is not a browser can send whatever Origin it likes, so
  *     refusing it would protect nothing;
  *   - the app's own pages: the Origin's host is the host the request came in
- *     on (Host, or X-Forwarded-Host behind a proxy), or the origin of PUBLIC_URL;
+ *     on (Host, or X-Forwarded-Host when TRUST_PROXY is set), or the origin of
+ *     PUBLIC_URL;
  *   - anything in CORS_ORIGIN, or everything when it is `*`.
  */
+
+import { warn } from './logger.js';
 
 /**
  * @param {string} url
@@ -50,7 +53,7 @@ export function isOriginAllowed({ origin, host, forwardedHost }, { allowed, publ
 /**
  * `allowRequest` for the Socket.IO server.
  *
- * @param {{ allowed: string[]|'*', publicUrl?: string }} config
+ * @param {{ allowed: string[]|'*', publicUrl?: string, trustProxy?: boolean }} config
  * @returns {(req: import('http').IncomingMessage, cb: (err: string|null, ok: boolean) => void) => void}
  */
 export function originGuard(config) {
@@ -58,8 +61,11 @@ export function originGuard(config) {
     const ok = isOriginAllowed({
       origin:        req.headers.origin,
       host:          req.headers.host,
-      forwardedHost: req.headers['x-forwarded-host'],
+      forwardedHost: config.trustProxy ? req.headers['x-forwarded-host'] : undefined,
     }, config);
+    if (!ok) {
+      warn('origin', `refused socket handshake from ${req.headers.origin} (host: ${req.headers.host || 'unknown'})`);
+    }
     callback(ok ? null : 'Origin not allowed', ok);
   };
 }

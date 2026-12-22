@@ -12,6 +12,23 @@ import { t } from '../utils/i18n.js';
  * @param {Function}                         onVote  Called with the chosen value.
  */
 export function renderCardDeck(cardDeck, deck, myVote, revealed, socket, currentRoom, onVote) {
+  // Keep latest state on the container and handle clicks via delegation so
+  // reused buttons never close over a stale `revealed` or `currentRoom`.
+  cardDeck._voteState = { revealed, socket, currentRoom, onVote };
+  if (!cardDeck._voteClickBound) {
+    cardDeck._voteClickBound = true;
+    cardDeck.addEventListener('click', (e) => {
+      const btn = e.target.closest('.vote-card');
+      if (!btn || !cardDeck.contains(btn) || btn.disabled) return;
+      const state = cardDeck._voteState;
+      if (!state || state.revealed || !state.currentRoom) return;
+      const isAlreadySelected = btn.classList.contains('selected');
+      const nextVal = isAlreadySelected ? null : btn.dataset.val;
+      state.socket.emit('vote', { roomId: state.currentRoom.id, vote: nextVal });
+      state.onVote(nextVal);
+    });
+  }
+
   // Only rebuild when the deck itself changed. This runs on every
   // `room-state`, so it used to throw your cards away and build new ones each
   // time anyone else voted — a tap that landed in the same frame hit a node
@@ -47,14 +64,6 @@ export function renderCardDeck(cardDeck, deck, myVote, revealed, socket, current
     } else if (myVote === val) {
       btn.classList.add('selected');
     }
-
-    btn.addEventListener('click', () => {
-      if (revealed || !currentRoom) return;
-      const isAlreadySelected = btn.classList.contains('selected');
-      const nextVal = isAlreadySelected ? null : val;
-      socket.emit('vote', { roomId: currentRoom.id, vote: nextVal });
-      onVote(nextVal);
-    });
 
     cardDeck.appendChild(btn);
   }

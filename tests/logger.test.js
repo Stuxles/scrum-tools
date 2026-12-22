@@ -1,6 +1,6 @@
 import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { info, warn, error, formatTimestamp } from '../src/utils/logger.js';
+import { debug, info, warn, error, formatTimestamp, sanitizeLogText, parseLogLevel } from '../src/utils/logger.js';
 
 const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$/;
 // eslint-disable-next-line no-control-regex
@@ -140,5 +140,135 @@ describe('info/warn/error color output (TTY)', () => {
     info('room', 'ABC123 created by Alice');
     const [prefix] = logCalls[0];
     assert.match(prefix, ANSI_RE, 'TTY output should include ANSI color codes');
+  });
+
+  test('NO_COLOR disables ANSI color codes even on a TTY', () => {
+    const prev = process.env.NO_COLOR;
+    process.env.NO_COLOR = '1';
+    try {
+      info('room', 'ABC123 created by Alice');
+      const [prefix] = logCalls[0];
+      assert.ok(!ANSI_RE.test(prefix), 'NO_COLOR must suppress ANSI color codes');
+    } finally {
+      if (prev === undefined) delete process.env.NO_COLOR;
+      else process.env.NO_COLOR = prev;
+    }
+  });
+});
+
+describe('LOG_LEVEL filtering', () => {
+  let originalLog, originalError, originalLevel;
+  let logCalls, errorCalls;
+
+  beforeEach(() => {
+    originalLog = console.log;
+    originalError = console.error;
+    originalLevel = process.env.LOG_LEVEL;
+    delete process.env.LOG_LEVEL;
+    logCalls = [];
+    errorCalls = [];
+    console.log = (...args) => logCalls.push(args);
+    console.error = (...args) => errorCalls.push(args);
+  });
+
+  afterEach(() => {
+    console.log = originalLog;
+    console.error = originalError;
+    if (originalLevel === undefined) delete process.env.LOG_LEVEL;
+    else process.env.LOG_LEVEL = originalLevel;
+  });
+
+  test('debug() is suppressed at the default info level and emitted at LOG_LEVEL=debug', () => {
+    debug('connect', 'sock1');
+    assert.strictEqual(logCalls.length, 0);
+
+    process.env.LOG_LEVEL = 'debug';
+    debug('connect', 'sock1');
+    assert.strictEqual(logCalls.length, 1);
+    assert.ok(logCalls[0][0].includes('DEBUG'));
+  });
+
+  test('LOG_LEVEL=warn suppresses info and debug, keeps warn and error', () => {
+    process.env.LOG_LEVEL = 'warn';
+    debug('a', 'x');
+    info('b', 'x');
+    warn('c', 'x');
+    error('d', 'x');
+    assert.strictEqual(logCalls.length, 1);
+    assert.strictEqual(errorCalls.length, 1);
+  });
+
+  test('LOG_LEVEL=silent suppresses everything', () => {
+    process.env.LOG_LEVEL = 'silent';
+    debug('a', 'x');
+    info('b', 'x');
+    warn('c', 'x');
+    error('d', 'x');
+    assert.strictEqual(logCalls.length, 0);
+    assert.strictEqual(errorCalls.length, 0);
+  });
+
+  test('parseLogLevel falls back to info for unknown values', () => {
+    assert.strictEqual(parseLogLevel('bogus'), parseLogLevel('info'));
+    assert.strictEqual(parseLogLevel(undefined), parseLogLevel('info'));
+  });
+});
+
+describe('log injection sanitization & JSON format', () => {
+  let originalLog, originalError, originalFormat, originalStdoutIsTTY;
+  let logCalls, errorCalls;
+
+  beforeEach(() => {
+    originalLog = console.log;
+    originalError = console.error;
+    originalFormat = process.env.LOG_FORMAT;
+    originalStdoutIsTTY = process.stdout.isTTY;
+    process.stdout.isTTY = false;
+    delete process.env.LOG_FORMAT;
+    logCalls = [];
+    errorCalls = [];
+    console.log = (...args) => logCalls.push(args);
+    console.error = (...args) => errorCalls.push(args);
+  });
+
+  afterEach(() => {
+    console.log = originalLog;
+    console.error = originalError;
+    process.stdout.isTTY = originalStdoutIsTTY;
+    if (originalFormat === undefined) delete process.env.LOG_FORMAT;
+    else process.env.LOG_FORMAT = originalFormat;
+  });
+
+  test('sanitizeLogText strips ANSI escapes and flattens newlines/control chars', () => {
+    assert.strictEqual(sanitizeLogText('Alice\r\n2026-01-01 INFO  [fake] injected'), 'Alice 2026-01-01 INFO  [fake] injected');
+    assert.strictEqual(sanitizeLogText('\x1b[31mred\x1b[0m\tname'), 'red name');
+    assert.strictEqual(sanitizeLogText('a\x9b31mb'), 'a 31mb', '8-bit CSI is a terminal escape too');
+  });
+
+  test('info() sanitizes string arguments before writing', () => {
+    info('join', 'Bob\nFAKE LINE');
+    assert.strictEqual(logCalls.length, 1);
+    assert.strictEqual(logCalls[0][1], 'Bob FAKE LINE');
+  });
+
+  test('LOG_FORMAT=json writes valid single-line JSON with ts, level, tag, msg, and err', () => {
+    process.env.LOG_FORMAT = 'json';
+    info('room', 'ABC123 created');
+    const err = new Error('boom\nline2');
+    error('qr', 'failed', err);
+
+    assert.strictEqual(logCalls.length, 1);
+    const infoObj = JSON.parse(logCalls[0][0]);
+    assert.strictEqual(infoObj.level, 'INFO');
+    assert.strictEqual(infoObj.tag, 'room');
+    assert.strictEqual(infoObj.msg, 'ABC123 created');
+    assert.ok(infoObj.ts);
+
+    assert.strictEqual(errorCalls.length, 1);
+    const errObj = JSON.parse(errorCalls[0][0]);
+    assert.strictEqual(errObj.level, 'ERROR');
+    assert.strictEqual(errObj.tag, 'qr');
+    assert.strictEqual(errObj.msg, 'failed');
+    assert.strictEqual(errObj.err.message, 'boom line2');
   });
 });

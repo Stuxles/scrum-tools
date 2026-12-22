@@ -14,12 +14,12 @@
 import { toast }              from '../utils/toast.js';
 import { t }                  from '../utils/i18n.js';
 import { onThemeChange, wearRoomTheme } from '../theme.js';
-import { getConfettiEnabled, setConfettiEnabled, getChaosEnabled, setChaosEnabled, getAustraliaModeEnabled, setAustraliaModeEnabled, applyAustraliaMode } from '../utils/helpers.js';
 import { renderParticipants } from '../room/render-users.js';
 import { renderResults }      from '../room/render-results.js';
 import { initQuickActions }   from '../room/quick-actions.js';
-import { computeVoteStats, isUnanimousConsensus, isTotalDisagreement, eligibleVoters } from '../utils/stats.js';
-import { celebrateConsensus, celebrateChaos } from '../utils/confetti.js';
+import { eligibleVoters }     from '../utils/stats.js';
+import { openModal, closeModal } from '../utils/modal.js';
+import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts } from '../room/shared-controls.js';
 
 export function initPresenterPage(socket, urlRoomId) {
   if (!urlRoomId) {
@@ -46,12 +46,6 @@ export function initPresenterPage(socket, urlRoomId) {
   const autoRevealLabel = document.getElementById('auto-reveal-label');
   const currentDeck     = document.getElementById('presenter-current-deck');
   const deckBtn         = document.getElementById('presenter-deck-btn');
-  const deckModal       = document.getElementById('deck-modal');
-  const deckModalType   = document.getElementById('deck-modal-type');
-  const deckModalCustom = document.getElementById('deck-modal-custom');
-  const deckCustomField = document.getElementById('deck-modal-custom-field');
-  const deckModalSave   = document.getElementById('deck-modal-save');
-  const deckModalCancel = document.getElementById('deck-modal-cancel');
   const progressWrap    = document.getElementById('presenter-progress-wrap');
   const progressFill    = document.getElementById('presenter-progress-fill');
   const progressText    = document.getElementById('presenter-progress-text');
@@ -69,13 +63,6 @@ export function initPresenterPage(socket, urlRoomId) {
   const optionsBtn      = document.getElementById('presenter-options-btn');
   const optionsModal    = document.getElementById('options-modal');
   const optionsCloseBtn = document.getElementById('options-close-btn');
-  const optionsVersion  = document.getElementById('options-version');
-  const confettiToggle  = document.getElementById('confetti-toggle');
-  const confettiLabel   = document.getElementById('confetti-label');
-  const chaosToggle     = document.getElementById('chaos-toggle');
-  const chaosLabel      = document.getElementById('chaos-label');
-  const australiaToggle = document.getElementById('australia-toggle');
-  const australiaLabel  = document.getElementById('australia-label');
 
   let currentRoom = null;
   const quickActions = initQuickActions();
@@ -179,39 +166,21 @@ export function initPresenterPage(socket, urlRoomId) {
     toast(t('story-cleared'), 'info');
   });
 
-  const closeDeckModal = () => deckModal.classList.add('hidden');
+  const deckModalCtl = initDeckModal({
+    getRoom: () => currentRoom,
+    onSave:  (deckType, customCards) => emitRoom('change-deck', { deckType, customCards }),
+  });
   deckBtn.addEventListener('click', () => {
     if (!currentRoom) return;
-    optionsModal.classList.add('hidden');   // it launched from there; don't stack
-    deckModalType.value = currentRoom.deckType || 'standard';
-    deckCustomField.classList.toggle('hidden', deckModalType.value !== 'custom');
-    deckModal.classList.remove('hidden');
-  });
-  deckModalType.addEventListener('change', () => {
-    deckCustomField.classList.toggle('hidden', deckModalType.value !== 'custom');
-  });
-  deckModalCancel.addEventListener('click', closeDeckModal);
-  deckModal.addEventListener('click', e => { if (e.target === deckModal) closeDeckModal(); });
-  deckModalSave.addEventListener('click', () => {
-    const deckType = deckModalType.value;
-    let cards = [];
-    if (deckType === 'custom') {
-      cards = deckModalCustom.value.split(',').map(s => s.trim()).filter(Boolean);
-      if (cards.length < 2) { toast(t('toast-min-cards'), 'error'); return; }
-    }
-    emitRoom('change-deck', { deckType, customCards: cards });
-    closeDeckModal();
+    closeModal(optionsModal); // it launched from there; don't stack
+    deckModalCtl.open();
   });
 
-  function deckLabel(type) {
-    const labels = {
-      standard:  t('deck-standard').split(' — ')[0],
-      fibonacci: t('deck-fibonacci').split(' — ')[0],
-      tshirt:    t('deck-tshirt').split(' — ')[0],
-      custom:    t('deck-custom').replace('…', ''),
-    };
-    return labels[type] || type;
-  }
+  initFacilitatorShortcuts({
+    canAct:   () => Boolean(currentRoom),
+    onReveal: () => { if (!revealBtn.disabled) emitRoom('reveal'); },
+    onReset:  () => emitRoom('reset'),
+  });
 
   // ── Render ────────────────────────────────────────────────────────────────
   /**
@@ -267,7 +236,7 @@ export function initPresenterPage(socket, urlRoomId) {
     if (document.activeElement !== storyInput) storyInput.value = room.storyTitle || '';
     renderStoryVisibility();
 
-    currentDeck.textContent = deckLabel(room.deckType);
+    currentDeck.textContent = getDeckLabel(room.deckType);
     renderAutoReveal();
 
     const hasPeople = room.participants.length > 0;
@@ -314,15 +283,7 @@ export function initPresenterPage(socket, urlRoomId) {
       // which here means the screen's own — a phone opting out does not stop
       // the room from seeing it, and vice versa.
       if (!hasCelebratedThisReveal) {
-        const stats = computeVoteStats(round.participants);
-        // Two extremes, two preferences: the confetti is on by default, the
-        // alarm for the opposite extreme is something you switch on yourself.
-        if (isUnanimousConsensus(stats.votes, roundVoters.length)) {
-          if (getConfettiEnabled()) celebrateConsensus();
-        } else if (isTotalDisagreement(stats.votes, roundVoters.length) && getChaosEnabled()) {
-          celebrateChaos();
-          toast(t('toast-total-disagreement'), 'info', 5000);
-        }
+        maybeCelebrateReveal(round, { chaosToastDuration: 5000 });
         hasCelebratedThisReveal = true; // only ever attempt once per reveal
       }
     } else {
@@ -374,59 +335,16 @@ export function initPresenterPage(socket, urlRoomId) {
   loadQR();
 
   // ── Options ───────────────────────────────────────────────────────────────
-  optionsBtn.addEventListener('click', () => optionsModal.classList.remove('hidden'));
-  optionsCloseBtn.addEventListener('click', () => optionsModal.classList.add('hidden'));
-  optionsModal.addEventListener('click', e => { if (e.target === optionsModal) optionsModal.classList.add('hidden'); });
+  optionsBtn.addEventListener('click', () => openModal(optionsModal));
+  optionsCloseBtn.addEventListener('click', () => closeModal(optionsModal));
+  optionsModal.addEventListener('click', e => { if (e.target === optionsModal) closeModal(optionsModal); });
 
-  function renderConfettiToggle() {
-    confettiLabel.textContent = getConfettiEnabled() ? t('confetti-on') : t('confetti-off');
-    confettiToggle.setAttribute('aria-pressed', String(getConfettiEnabled()));
-  }
-  confettiToggle.addEventListener('click', () => {
-    setConfettiEnabled(!getConfettiEnabled());
-    renderConfettiToggle();
-  });
-
-  function renderChaosToggle() {
-    chaosLabel.textContent = getChaosEnabled() ? t('confetti-on') : t('confetti-off');
-    chaosToggle.setAttribute('aria-pressed', String(getChaosEnabled()));
-  }
-  chaosToggle.addEventListener('click', () => {
-    setChaosEnabled(!getChaosEnabled());
-    renderChaosToggle();
-  });
-
-  function renderAustraliaToggle() {
-    australiaLabel.textContent = getAustraliaModeEnabled() ? t('confetti-on') : t('confetti-off');
-    australiaToggle.setAttribute('aria-pressed', String(getAustraliaModeEnabled()));
-  }
-  australiaToggle.addEventListener('click', () => {
-    const enabled = !getAustraliaModeEnabled();
-    setAustraliaModeEnabled(enabled);
-    applyAustraliaMode(enabled);
-    renderAustraliaToggle();
-  });
-
-  renderConfettiToggle();
-  renderChaosToggle();
-  renderAustraliaToggle();
-
-  let appVersion = null;
-  const renderVersion = () => {
-    if (appVersion) optionsVersion.textContent = `${t('options-version-label')} ${appVersion}`;
-  };
-  fetch('/api/config')
-    .then(r => r.json())
-    .then(data => { if (data.version) { appVersion = data.version; renderVersion(); } })
-    .catch(() => {});
+  const sharedOptions = initSharedOptions();
 
   window.addEventListener('lang-changed', () => {
     quickActions.refresh();
     if (currentRoom) applyRoomState(currentRoom);
     renderSide();
-    renderConfettiToggle();
-    renderChaosToggle();
-    renderAustraliaToggle();
-    renderVersion();
+    sharedOptions.refresh();
   });
 }
