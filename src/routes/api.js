@@ -6,7 +6,7 @@ import { Router } from 'express';
 import QRCode     from 'qrcode';
 import { rooms }  from '../store/rooms.js';
 import {
-  PUBLIC_URL, APP_NAME, APP_VERSION,
+  PUBLIC_URL, APP_NAME, APP_VERSION, TRUST_PROXY,
   REST_RATE_LIMIT_GLOBAL_MAX, REST_RATE_LIMIT_GLOBAL_WINDOW_MS,
   REST_RATE_LIMIT_ROOM_MAX, REST_RATE_LIMIT_ROOM_WINDOW_MS,
   QR_CODE_SIZE_PX, QR_CODE_MARGIN,
@@ -88,8 +88,12 @@ function toHttpOrigin(value) {
  * @returns {string}
  */
 function resolveQrOrigin(req) {
-  const forwardedHost  = req.headers['x-forwarded-host'];
-  const forwardedProto = req.headers['x-forwarded-proto'] || req.protocol;
+  // Forwarded headers are attacker-controllable unless a trusted reverse proxy
+  // strips/overwrites them. Mirror Express `trust proxy` / TRUST_PROXY so an
+  // untrusted client cannot spoof X-Forwarded-Host to mint a phishing QR code.
+  const trustProxy     = Boolean(req.app?.get('trust proxy')) || Boolean(TRUST_PROXY);
+  const forwardedHost  = trustProxy ? req.headers['x-forwarded-host'] : undefined;
+  const forwardedProto = (trustProxy && req.headers['x-forwarded-proto']) || req.protocol;
 
   const requestOrigin =
     toHttpOrigin(`${forwardedProto}://${forwardedHost || req.headers.host || ''}`)

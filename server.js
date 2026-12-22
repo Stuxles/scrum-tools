@@ -35,8 +35,17 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app       = express();
 const server    = http.createServer(app);
 
+app.disable('x-powered-by');
+
 // Off by default; see TRUST_PROXY in src/config.js before enabling.
 if (TRUST_PROXY) app.set('trust proxy', TRUST_PROXY);
+
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/api', apiRouter);
@@ -57,7 +66,7 @@ app.use((req, res) => {
 // the real check is `allowRequest` and not the `cors` option.
 const io = new Server(server, {
   cors: { origin: CORS_ORIGIN, methods: ['GET', 'POST'] },
-  allowRequest: originGuard({ allowed: CORS_ORIGIN, publicUrl: PUBLIC_URL }),
+  allowRequest: originGuard({ allowed: CORS_ORIGIN, publicUrl: PUBLIC_URL, trustProxy: Boolean(TRUST_PROXY) }),
 });
 
 initBroadcast(io);

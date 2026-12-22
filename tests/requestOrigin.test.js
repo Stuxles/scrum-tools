@@ -115,4 +115,17 @@ describe('originGuard on a real Socket.IO server', () => {
   test('a client without an Origin header connects', async () => {
     assert.strictEqual(await connect(null, ['websocket']), 'connected');
   });
+
+  test('a spoofed X-Forwarded-Host is ignored when trustProxy is off', async () => {
+    const client = ioc(`http://127.0.0.1:${port}`, {
+      forceNew: true, reconnection: false, transports: ['websocket'],
+      extraHeaders: { Origin: 'https://evil.example', 'X-Forwarded-Host': 'evil.example' },
+    });
+    clients.push(client);
+    const result = await new Promise((resolve) => {
+      client.once('connect', () => resolve('connected'));
+      client.once('connect_error', () => resolve('refused'));
+    });
+    assert.strictEqual(result, 'refused');
+  });
 });
