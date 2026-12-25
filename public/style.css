@@ -61,6 +61,10 @@
   --fs-title:   1.5rem;   /* a dialog or a phase */
   --caps-spacing: 0.08em;
 
+  /* When the last card has turned. render-results.js sets the count, and a theme
+     with a reveal of its own sets its own time. */
+  --reveal-time: calc(min(var(--card-count, 0) * 50ms, 600ms) + 350ms);
+
   /* Geometry */
   --r-sm: 8px;
   --r-md: 14px;
@@ -136,7 +140,10 @@ body {
    itself. */
 @media (prefers-reduced-motion: reduce) {
   .reveal-btn,
-  .results-cards-grid.is-flipping-in .result-card { animation: none !important; }
+  .results-cards-grid.is-flipping-in .result-card,
+  .results-cards-grid.is-flipping-in ~ .results-stats :is(*, .dist-bar-fill),
+  .participant-status.revealed-vote,
+  .quick-actions { animation: none !important; }
 }
 
 /* Glass Panel */
@@ -1062,6 +1069,20 @@ html.australia-mode body {
   animation-delay: min(calc((var(--card-index, 0) + 1) * 50ms), 600ms);
 }
 
+/* The cards give the answer, so whatever sums them up waits for the last one:
+   the statistics, the votes in the participants list and the suggested card. */
+.results-cards-grid.is-flipping-in ~ .results-stats > * {
+  animation: settleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-time) backwards;
+}
+.results-cards-grid.is-flipping-in ~ .results-stats .dist-bar-fill {
+  transform-origin: left;
+  animation: barGrow 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--reveal-time) + 100ms) backwards;
+}
+.participant-status.revealed-vote,
+.quick-actions { animation: fadeIn 0.25s ease var(--reveal-time) backwards; }
+@keyframes settleIn { from { opacity: 0; transform: translateY(8px); } }
+@keyframes barGrow  { from { transform: scaleX(0); } }
+
 @keyframes flipIn {
   from { opacity:0; transform: rotateY(90deg) scale(0.8); }
   to   { opacity:1; transform: rotateY(0) scale(1); }
@@ -1213,7 +1234,6 @@ html.australia-mode body {
   height: 100%;
   border-radius: 4px;
   background: var(--purple-500);
-  transition: width 0.6s ease;
 }
 .dist-count {
   width: 28px;
@@ -2202,6 +2222,22 @@ html.australia-mode body {
 .presenter-empty-text { color: var(--text-300); font-size: var(--fs-body); }
 
 .presenter-page .participants-list { gap: 8px; }
+/* Someone who just scanned looks up to see whether it worked. */
+.presenter-page .participant-item.is-new {
+  animation: rowIn 0.4s cubic-bezier(0.16, 1, 0.3, 1), rowGlow 1.6s ease-out;
+}
+@keyframes rowIn   { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes rowGlow { from, 30% { background: rgba(var(--accent-rgb), 0.3); } }
+
+/* The end of the lobby: the QR code travels to the sidebar, so a latecomer can
+   follow where it went. Started in presenter-page.js. */
+.presenter-qr { view-transition-name: qr; }
+::view-transition { pointer-events: none; }
+::view-transition-group(qr) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .presenter-page .participant-item.is-new { animation: rowGlow 1.6s ease-out; }
+  .presenter-qr { view-transition-name: none; }
+}
 .presenter-page .participant-item { padding: 12px 14px; }
 .presenter-page .participant-name { font-size: var(--fs-body); }
 

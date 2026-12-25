@@ -224,6 +224,7 @@
   --r-lg: 10px;
   --r-xl: 14px;
 
+  --reveal-time: calc(min(var(--card-count, 0) * 80ms, 900ms) + 550ms);
   --font-ui:      'DM Sans', system-ui, sans-serif;
   --font-display: 'Fraunces', Georgia, serif;
   --font-heading: 'Fraunces', Georgia, serif;
@@ -624,6 +625,7 @@
   --shadow-glow: none;
 
   --caps-spacing: 0.16em;
+  --reveal-time: calc(min(var(--card-count, 0) * 90ms, 900ms) + 500ms);
   --font-ui:      'Barlow', system-ui, sans-serif;
   --font-display: 'Architects Daughter', 'Segoe Print', cursive;
   --font-heading: 'Architects Daughter', 'Segoe Print', cursive;
@@ -847,6 +849,7 @@
   --shadow-glow: none;
 
   --caps-spacing: 0.14em;
+  --reveal-time: 1.85s; /* the trunk reaching the results */
   --font-ui:      'Montserrat', system-ui, sans-serif;
   --font-display: 'Montserrat', system-ui, sans-serif;
   --font-heading: 'Montserrat', system-ui, sans-serif;

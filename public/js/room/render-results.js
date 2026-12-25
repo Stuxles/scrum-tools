@@ -29,6 +29,7 @@ export function renderResults(ctx, room) {
 
   resultsSubtitle.textContent = t('progress-text', { voted: voters.length, total: eligible.length });
 
+  document.documentElement.style.setProperty('--card-count', String(eligible.length)); // for --reveal-time
   renderCards(resultsCardsGrid, eligible, isNewReveal);
   renderStats(resultsStats, room);
 }
@@ -168,8 +169,7 @@ function renderStats(container, room) {
     `;
   }
 
-  // Rewriting identical markup would drop the `width` transition on the
-  // distribution bars every time an unrelated room-state came in, so the
-  // bars restarted from their current width on each one.
+  // Rewriting identical markup would replay the arrival of the statistics on
+  // every unrelated room-state.
   if (container.innerHTML !== html) container.innerHTML = html;
 }
