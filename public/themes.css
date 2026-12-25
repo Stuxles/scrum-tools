@@ -217,7 +217,7 @@
   --text-700: #7fa591;
 
   --green: #8ee0b0;
-  --red:   #ff8f85;
+  --red:   #ff9d94;
   --amber: #f2c14e;
 
   --r-sm: 4px;
@@ -439,7 +439,7 @@
 
   --text-100: #1b2a4e;
   --text-300: #3b4766;
-  --text-500: #5f6575;
+  --text-500: #5a6070;
   --text-700: #8d8778;
 
   --green: #23704a;
@@ -614,7 +614,7 @@
 
   --text-100: #f4f8ff;
   --text-300: #d6e5f8;
-  --text-500: #a9c6ea;
+  --text-500: #bfd8f5;
   --text-700: #7fa4d2;
 
   --green: #8ff0c0;
@@ -836,7 +836,7 @@
 
   --text-100: #333840;
   --text-300: #595e66;
-  --text-500: #6b7079;
+  --text-500: #62676f;
   --text-700: #9a9ea5;
 
   --green: #1f8a5b;
@@ -900,6 +900,7 @@
   --text-100: #ffffff;
   --text-300: #eaebed;
   --text-500: #c9ccd1;
+  --red:      #ff9aa0;
   --purple-300: #ffffff;
   --purple-400: #ffffff;
   --glass: transparent;
@@ -1034,7 +1035,7 @@
 [data-theme|="flow"] .vote-card.is-jackpot { border-color: #ea515c; }
 [data-theme|="flow"] .result-card-face.no-vote {
   background: transparent;
-  color: var(--text-700);
+  color: var(--text-500);
   border: 1.5px dashed #c9ccd1;
 }
 [data-theme|="flow"] .result-card-name { color: var(--text-300); font-weight: 600; }
@@ -1181,9 +1182,9 @@
 [data-theme|="flow"] .participant-status.voted { background: var(--flow-teal); color: #333840; }
 [data-theme|="flow"] .vote-status-bar.voted-state { background: var(--flow-mint); border-color: var(--flow-teal); color: #333840; }
 [data-theme|="flow"] :is(.vote-progress-fill, .presenter-progress .progress-fill) { background: var(--flow-teal); }
-[data-theme|="flow"] .participant-item:nth-child(3n+1) .participant-avatar { background: var(--flow-mint); }
-[data-theme|="flow"] .participant-item:nth-child(3n+2) .participant-avatar { background: var(--flow-sun); }
-[data-theme|="flow"] .participant-item:nth-child(3n)   .participant-avatar { background: var(--flow-lilac); }
+[data-theme|="flow"] .participant-item:not(.is-away):nth-child(3n+1) .participant-avatar { background: var(--flow-mint); }
+[data-theme|="flow"] .participant-item:not(.is-away):nth-child(3n+2) .participant-avatar { background: var(--flow-sun); }
+[data-theme|="flow"] .participant-item:not(.is-away):nth-child(3n)   .participant-avatar { background: var(--flow-lilac); }
 
 
 /* FLOW DARK, data-theme="flow-dark"
@@ -1215,7 +1216,7 @@
 
   --text-100: #ffffff;
   --text-300: #d5d8dc;
-  --text-500: #b4b8bf;
+  --text-500: #bdc1c7;
   --text-700: #9ca1a8;
 
   --green: #3ecf8e;
