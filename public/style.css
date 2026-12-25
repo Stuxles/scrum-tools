@@ -1910,13 +1910,12 @@ html.australia-mode body {
    over to a projector to scroll it. */
 @media (min-width: 1251px) {
   .presenter-page { height: 100vh; height: 100dvh; overflow: hidden; padding-bottom: 24px; }
-  .presenter-main { min-height: 0; align-items: stretch; }
   /* `overflow-y: auto` alone turns overflow-x into `auto` too, so a single
      pixel of overshoot hangs a horizontal scrollbar under a column. These
      columns only ever scroll vertically. */
   .presenter-side,
   .presenter-stage,
-  .presenter-people { min-height: 0; overflow-x: hidden; overflow-y: auto; }
+  .presenter-people { min-height: 0; max-height: 100%; overflow-x: hidden; overflow-y: auto; }
 }
 
 .presenter-header {
@@ -2003,6 +2002,12 @@ html.australia-mode body {
   grid-template-columns: minmax(210px, 260px) minmax(0, 1fr) minmax(240px, 280px);
   gap: 20px;
   align-items: start;
+}
+
+/* Without a set row the columns grow past the pinned page, which cuts them off
+   instead of letting them scroll. */
+@media (min-width: 1251px) {
+  .presenter-main { grid-template-rows: minmax(0, 1fr); }
 }
 
 /* Placed by hand: the stage and the invite come and go, and auto-placement would
@@ -2316,6 +2321,34 @@ html.australia-mode body {
   .theme-accents { gap: 14px; }
   .theme-accent { position: relative; width: 26px; height: 26px; }
   .theme-accent::after { content: ''; position: absolute; inset: -11px -9px; }
+}
+
+/* A laptop as the presenter screen: wide but low. The cards take one row up to
+   eight people and two above that, the progress takes one line, and the
+   distribution sits next to the average, so all of it shows without scrolling. */
+@media (min-width: 1251px) and (max-height: 1000px) {
+  .presenter-page { gap: 14px; padding-block: 16px; }
+  .presenter-stage { gap: 12px; }
+  .presenter-table { container-type: inline-size; }
+  .presenter-page :is(.results-cards-grid, .waiting-grid) {
+    --gap: 12px;
+    --row: 10px;
+    --card-w: clamp(44px, min(11vh, (100cqw / var(--card-count, 8) - var(--gap)) / 1.16), 200px);
+  }
+  .presenter-page :is(.results-cards-grid, .waiting-grid):is([data-size="md"], [data-size="sm"]) {
+    --gap: 8px;
+    --card-w: clamp(40px, min(7vh, (100cqw / round(up, var(--card-count, 16) / 2, 1) - var(--gap)) / 1.16), 200px);
+  }
+  .presenter-progress { display: flex; align-items: center; gap: 16px; padding-block: 10px; }
+  .presenter-progress-head { display: contents; }
+  .presenter-progress .progress-track { flex: 1; margin-top: 0; }
+  .presenter-progress-text { order: 1; font-size: 1.2rem; }
+  .presenter-table, .presenter-page .results-section { padding-block: 14px; }
+  .presenter-page .results-section { gap: 12px; }
+  .presenter-page .results-stats { padding: 14px 20px; gap: 20px; }
+  .presenter-page .vote-distribution { flex-basis: 0; }
+  .presenter-page .stat-divider { display: block; }
+  .presenter-page .dist-bars { gap: 3px; }
 }
 
 /* The lobby on a phone or a narrow window: the code under the QR. */
