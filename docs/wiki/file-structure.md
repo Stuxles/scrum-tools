@@ -44,6 +44,7 @@ scrum-poker-collab/
 │       ├── 📄 broadcast.js               # `broadcastRoomState` (participants + presenter screens) & `emitToSocket`
 │       ├── 📄 cleanText.js               # Trims and caps user-supplied text
 │       ├── 📄 clientIp.js                # Client address behind reverse proxies (`TRUST_PROXY`)
+│       ├── 📄 gzipStatic.js              # Serves the HTML, CSS and JS in public/ gzipped
 │       ├── 📄 requestOrigin.js           # Which web pages may open a socket
 │       ├── 📄 roomLifecycle.js           # `closeRoom`, 24h cleanup & empty-room countdown
 │       ├── 📄 roomId.js                  # 6-character room code generator (Crockford Base32, no I/L/O/U) & `normalizeRoomId`
@@ -55,6 +56,8 @@ scrum-poker-collab/
     ├── 📄 index.html                     # Landing / Home page (`/` -> create, join or present a room)
     ├── 📄 room.html                      # Active planning room page (`/room.html?id=...`)
     ├── 📄 presenter.html                 # Presenter screen (`/presenter.html?id=...`) — a display, not a participant
+    ├── 📄 fonts.css                      # Font faces, all served from `fonts/`
+    ├── 📁 fonts/                         # Font files and their licences
     ├── 📄 style.css                      # Global stylesheet (Dark/Light themes, glassmorphism, animations)
     └── 📁 js/                            # Client-Side ES Modules (`type="module"`)
         ├── 📄 config.js                  # Central frontend configuration (`export const APP_NAME = 'Scrum Poker'`)

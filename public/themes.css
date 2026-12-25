@@ -10,11 +10,7 @@
    hard-coded bits of style.css at a small set of --t-* tokens, and each theme
    then fills those tokens in and adds its own card styling.
 
-   The fonts come from Google Fonts like Inter does. A browser only
-   downloads a font file once a rendered glyph needs it, so someone on
-   dark or light pays for this stylesheet's @import and nothing more. */
-
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Caveat:wght@600;700&family=Architects+Daughter&family=Barlow:wght@400;500;600;700&display=swap');
+   The fonts come from fonts.css. */
 
 /* THEME LAYER, shared by the themes below */
 :is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) body {
