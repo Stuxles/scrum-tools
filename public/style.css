@@ -53,6 +53,14 @@
   --red:    #f87171;
   --blue:   #60a5fa;
 
+  /* Type, by role. The card faces, the hero and the presenter screen scale with
+     their own space and set their own size. */
+  --fs-caption: 0.75rem;  /* labels in capitals, names under cards, small print */
+  --fs-ui:      0.875rem; /* buttons, lists, helper text */
+  --fs-body:    1rem;     /* fields, titles of a row */
+  --fs-title:   1.5rem;   /* a dialog or a phase */
+  --caps-spacing: 0.08em;
+
   /* Geometry */
   --r-sm: 8px;
   --r-md: 14px;
@@ -97,7 +105,8 @@
 /* Reset & Base */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { height: 100%; font-size: 16px; }
+/* No font-size here: rem follows the text size the visitor set in the browser. */
+html { height: 100%; }
 
 body {
   min-height: 100%;
@@ -136,6 +145,9 @@ body {
   border: 1px solid var(--glass-border);
 }
 
+.phase-title, .modal-title { line-height: 1.2; text-wrap: balance; }
+:is(.phase-subtitle, .modal-subtitle, .field-hint, .quick-actions-hint, .toast) { text-wrap: pretty; }
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -146,7 +158,7 @@ body {
   border: none;
   cursor: pointer;
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-ui);
   font-weight: 600;
   transition: all 0.2s ease;
   white-space: nowrap;
@@ -190,7 +202,7 @@ body {
   width: 36px;
   height: 36px;
   justify-content: center;
-  font-size: 1rem;
+  font-size: var(--fs-body);
 }
 
 /* Line icons (Lucide shapes, inlined): they take the button's text colour. */
@@ -198,13 +210,13 @@ body {
 
 .btn-sm {
   padding: 5px 12px;
-  font-size: 0.82rem;
+  font-size: var(--fs-ui);
   border-radius: var(--r-sm);
 }
 
 .btn-lg {
   padding: 14px 28px;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   border-radius: var(--r-lg);
 }
 
@@ -218,7 +230,7 @@ body {
   border-radius: var(--r-md);
   padding: 12px 16px;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: var(--fs-body);
   color: var(--text-100);
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -228,7 +240,7 @@ body {
   border-color: var(--purple-400);
   box-shadow: 0 0 0 3px var(--accent-glow2);
 }
-.input-lg { padding: 14px 18px; font-size: 1.05rem; border-radius: var(--r-lg); }
+.input-lg { padding: 14px 18px; border-radius: var(--r-lg); }
 
 select.input { cursor: pointer; }
 select.input option { background: var(--bg-raised); color: var(--text-100); }
@@ -239,16 +251,16 @@ select.input optgroup { background: var(--bg-raised); color: var(--text-500); fo
 /* Labels */
 .field-label {
   display: block;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--fs-caption);
+  font-weight: 700;
   color: var(--text-500);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--caps-spacing);
   text-transform: uppercase;
   margin-bottom: 8px;
 }
 
 .field-hint {
-  font-size: 0.875rem;
+  font-size: var(--fs-ui);
   line-height: 1.5;
   color: var(--text-500);
   margin-bottom: 20px;
@@ -272,7 +284,7 @@ select.input optgroup { background: var(--bg-raised); color: var(--text-500); fo
 .toast {
   padding: 12px 20px;
   border-radius: var(--r-lg);
-  font-size: 0.875rem;
+  font-size: var(--fs-ui);
   font-weight: 500;
   animation: toastIn 0.3s ease, toastOut 0.3s ease calc(var(--toast-life) - 0.3s) forwards;
 }
@@ -327,12 +339,12 @@ html, button, .vote-card { touch-action: manipulation; }
 @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
 
 .modal-title {
-  font-size: 1.4rem;
+  font-size: var(--fs-title);
   font-weight: 700;
   margin-bottom: 6px;
 }
 .modal-subtitle {
-  font-size: 0.875rem;
+  font-size: var(--fs-ui);
   color: var(--text-500);
   margin-bottom: 24px;
 }
@@ -340,6 +352,7 @@ html, button, .vote-card { touch-action: manipulation; }
 .modal-title:not(:has(+ .modal-subtitle)) { margin-bottom: 24px; }
 .modal-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 20px;
 }
@@ -357,18 +370,18 @@ html, button, .vote-card { touch-action: manipulation; }
 .option-row:not(:first-child) { border-top: 1px solid var(--glass-border); }
 .option-row-title {
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: var(--fs-body);
   color: var(--text-100);
 }
 .option-row-sub {
-  font-size: 0.82rem;
+  font-size: var(--fs-ui);
   color: var(--text-500);
   margin-top: 2px;
 }
 
 .options-version {
   text-align: center;
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   color: var(--text-500);
   margin-top: 14px;
 }
@@ -436,8 +449,8 @@ html, button, .vote-card { touch-action: manipulation; }
   background: rgba(var(--accent-rgb),0.12);
 }
 .create-mode-option input { margin-top: 3px; width: 16px; height: 16px; cursor: pointer; flex: 0 0 auto; }
-.create-mode-title { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-100); }
-.create-mode-sub   { display: block; font-size: 0.78rem; color: var(--text-500); margin-top: 2px; }
+.create-mode-title { display: block; font-size: var(--fs-body); font-weight: 600; color: var(--text-100); }
+.create-mode-sub   { display: block; font-size: var(--fs-caption); color: var(--text-500); margin-top: 2px; }
 
 /* Australia mode (personal, purely cosmetic "down under" toggle) */
 /* Transform `body`, never the root `<html>` element. A transform on the root
@@ -502,7 +515,7 @@ html.australia-mode body {
 }
 
 .hero-subtitle {
-  font-size: 1rem;
+  font-size: var(--fs-body);
   color: var(--text-500);
   max-width: 420px;
   margin: 0 auto;
@@ -530,7 +543,7 @@ html.australia-mode body {
   border: none;
   color: var(--text-500);
   font-family: inherit;
-  font-size: clamp(0.78rem, 2.2vw, 0.9rem);
+  font-size: clamp(min(var(--fs-caption), 4vw), 2.2vw, var(--fs-ui));
   font-weight: 600;
   cursor: pointer;
   transition: color 0.2s;
@@ -602,7 +615,7 @@ html.australia-mode body {
 .room-name-display {
   min-width: 0;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: var(--fs-body);
   color: var(--text-300);
   max-width: 200px;
   overflow: hidden;
@@ -620,13 +633,13 @@ html.australia-mode body {
   border: 1px solid rgba(var(--accent-rgb),0.3);
   border-radius: var(--r-full);
   padding: 3px 10px;
-  font-size: 0.8rem;
+  font-size: var(--fs-ui);
   font-weight: 700;
   color: var(--purple-300);
   letter-spacing: 0.08em;
   cursor: pointer;
   transition: background 0.2s;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono, ui-monospace, monospace);
 }
 .room-code-pill:hover { background: rgba(var(--accent-rgb),0.25); }
 
@@ -642,7 +655,7 @@ html.australia-mode body {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.8rem;
+  font-size: var(--fs-ui);
   color: var(--text-500);
 }
 /* Connected is the normal state and gets no marker. A lost connection shows as
@@ -680,11 +693,11 @@ html.australia-mode body {
   flex-shrink: 0;
 }
 .panel-title {
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   font-weight: 700;
   color: var(--text-500);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--caps-spacing);
 }
 
 .participants-list {
@@ -719,7 +732,7 @@ html.australia-mode body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85rem;
+  font-size: var(--fs-ui);
   font-weight: 700;
   color: var(--purple-200);
   flex-shrink: 0;
@@ -727,7 +740,7 @@ html.australia-mode body {
 
 .participant-info { flex: 1; overflow: hidden; }
 .participant-name {
-  font-size: 0.875rem;
+  font-size: var(--fs-ui);
   font-weight: 500;
   color: var(--text-100);
   white-space: nowrap;
@@ -735,7 +748,7 @@ html.australia-mode body {
   text-overflow: ellipsis;
 }
 .participant-role {
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   color: var(--text-500);
 }
 
@@ -746,7 +759,7 @@ html.australia-mode body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8rem;
+  font-size: var(--fs-ui);
 }
 .participant-status.voted {
   background: rgba(52,211,153,0.15);
@@ -760,14 +773,14 @@ html.australia-mode body {
   background: rgba(var(--accent-rgb),0.2);
   color: var(--purple-300);
   font-weight: 700;
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   border: 1px solid rgba(var(--accent-rgb),0.3);
 }
 
 .participant-item .kick-btn,
 .participant-item .transfer-btn {
   padding: 4px 6px;
-  font-size: 0.7rem;
+  font-size: var(--fs-caption);
   margin-left: 4px;
 }
 /* On hover-capable (mouse/trackpad) devices, hide the action buttons until
@@ -815,13 +828,13 @@ html.australia-mode body {
 
 /* Phase titles */
 .phase-title {
-  font-size: 1.5rem;
+  font-size: var(--fs-title);
   font-weight: 700;
   color: var(--text-100);
   text-align: center;
 }
 .phase-subtitle {
-  font-size: 0.9rem;
+  font-size: var(--fs-ui);
   color: var(--text-500);
   text-align: center;
   margin-top: 4px;
@@ -923,7 +936,7 @@ html.australia-mode body {
   border-radius: var(--r-xl);
   background: var(--glass);
   border: 1px solid var(--glass-border);
-  font-size: 0.875rem;
+  font-size: var(--fs-ui);
   color: var(--text-300);
   margin-bottom: 4px;
 }
@@ -950,11 +963,11 @@ html.australia-mode body {
   background: rgba(var(--accent-rgb),0.18);
 }
 .story-banner-label {
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   font-weight: 700;
   color: var(--purple-300);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--caps-spacing);
   white-space: nowrap;
 }
 .story-banner-editor {
@@ -968,7 +981,7 @@ html.australia-mode body {
   border-radius: var(--r-md);
   padding: 3px 10px;
   color: var(--text-100);
-  font-size: 0.82rem;
+  font-size: var(--fs-ui);
   outline: none;
   width: 200px;
   height: 26px;
@@ -983,7 +996,7 @@ html.australia-mode body {
 }
 #story-btn-save {
   padding: 3px 10px !important;
-  font-size: 0.78rem !important;
+  font-size: var(--fs-caption) !important;
   border-radius: var(--r-sm) !important;
   height: 26px !important;
   line-height: 1 !important;
@@ -993,7 +1006,7 @@ html.australia-mode body {
 }
 .story-btn-clear {
   padding: 3px 7px !important;
-  font-size: 0.75rem !important;
+  font-size: var(--fs-caption) !important;
   border-radius: var(--r-sm) !important;
   height: 26px !important;
   line-height: 1 !important;
@@ -1002,7 +1015,7 @@ html.australia-mode body {
   justify-content: center !important;
 }
 .story-title-display {
-  font-size: 0.82rem;
+  font-size: var(--fs-ui);
   font-weight: 600;
   color: var(--text-300);
   white-space: nowrap;
@@ -1077,7 +1090,7 @@ html.australia-mode body {
 }
 
 .result-card-name {
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
   color: var(--text-500);
   text-align: center;
   max-width: 100%;
@@ -1101,10 +1114,10 @@ html.australia-mode body {
 /* Tracker quick actions (host only): a section of the SM sidebar after a
    reveal. The template is edited in the options modal. */
 .quick-actions-row { display: flex; align-items: center; gap: 8px; }
-.quick-actions .input { padding: 6px 10px; font-size: 0.85rem; }
+.quick-actions .input { padding: 6px 10px; font-size: var(--fs-ui); }
 .quick-actions-joined { display: flex; align-items: stretch; }
 .quick-actions-joined .quick-actions-select { width: 4.5em; flex: none; font-weight: 700; }
-.quick-actions-joined .btn { flex: 1; justify-content: center; }
+.quick-actions-joined .btn { flex: 1; min-width: 0; justify-content: center; white-space: normal; }
 .quick-actions-joined .quick-actions-select,
 .presenter-quick-actions .quick-actions-select {
   border-top-right-radius: 0;
@@ -1120,18 +1133,18 @@ html.australia-mode body {
   display: block;
   white-space: pre-line;
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   overflow-wrap: anywhere;
 }
 .quick-actions-editor { display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; }
 .quick-actions-editor .input {
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.8rem;
+  font-size: var(--fs-ui);
   line-height: 1.45;
   padding: 8px 10px;
   resize: vertical;
 }
-.quick-actions-hint { margin: 0; font-size: 0.72rem; color: var(--text-500); }
+.quick-actions-hint { margin: 0; font-size: var(--fs-caption); color: var(--text-500); }
 
 .stat-item { text-align: center; }
 .stat-value {
@@ -1141,11 +1154,11 @@ html.australia-mode body {
   line-height: 1.1;
 }
 .stat-label {
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: var(--fs-caption);
+  font-weight: 700;
   color: var(--text-500);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--caps-spacing);
   margin-top: 4px;
 }
 
@@ -1160,12 +1173,12 @@ html.australia-mode body {
   min-width: 200px;
 }
 .vote-distribution-label {
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   color: var(--text-500);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--caps-spacing);
   margin-bottom: 8px;
-  font-weight: 600;
+  font-weight: 700;
 }
 /* Too narrow for one line: the distribution goes below the numbers, and the
    divider in front of it goes away. */
@@ -1179,14 +1192,15 @@ html.australia-mode body {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.8rem;
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
 }
 .dist-val {
   width: 32px;
   text-align: right;
   font-weight: 700;
   color: var(--purple-300);
-  font-size: 0.78rem;
+  font-size: var(--fs-ui);
 }
 .dist-bar-track {
   flex: 1;
@@ -1202,8 +1216,8 @@ html.australia-mode body {
   transition: width 0.6s ease;
 }
 .dist-count {
-  width: 20px;
-  font-size: 0.75rem;
+  width: 28px;
+  font-size: var(--fs-ui);
   color: var(--text-500);
 }
 
@@ -1219,11 +1233,11 @@ html.australia-mode body {
 }
 
 .sm-section-title {
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   font-weight: 700;
   color: var(--text-500);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--caps-spacing);
   margin-bottom: 8px;
 }
 
@@ -1234,7 +1248,7 @@ html.australia-mode body {
   align-items: center;
   gap: 8px;
   padding: 6px 2px;
-  font-size: 0.8rem;
+  font-size: var(--fs-ui);
   color: var(--text-300);
   cursor: pointer;
   user-select: none;
@@ -1244,7 +1258,7 @@ html.australia-mode body {
 
 .reveal-btn {
   padding: 14px;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   border-radius: var(--r-lg);
   background: var(--purple-500);
   border: none;
@@ -1296,7 +1310,7 @@ html.australia-mode body {
   transform: scale(1.04);
 }
 .qr-room-url {
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   color: var(--text-500);
   text-align: center;
   word-break: break-all;
@@ -1312,7 +1326,7 @@ html.australia-mode body {
   align-items: center;
   justify-content: center;
   color: var(--text-500);
-  font-size: 0.8rem;
+  font-size: var(--fs-ui);
   text-align: center;
 }
 
@@ -1335,9 +1349,10 @@ html.australia-mode body {
   transition: width 0.5s ease;
 }
 .vote-progress-text {
-  font-size: 0.78rem;
+  font-size: var(--fs-ui);
   color: var(--text-500);
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Hidden on desktop (>1024px) by default because the sm-panel sidebar already has all buttons */
@@ -1369,7 +1384,8 @@ html.australia-mode body {
   body:has(.mobile-sm-bar:not(.hidden)) #toast-container { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   /* The bar has its own invite button. */
   body:has(.mobile-sm-bar:not(.hidden)) #header-qr-btn { display: none; }
-  .mobile-sm-bar .btn { padding: 10px 12px; font-size: 0.85rem; white-space: nowrap; }
+  /* Four buttons on one row, also when the visitor uses large text. */
+  .mobile-sm-bar .btn { padding: 10px 12px; font-size: min(var(--fs-ui), 4.4vw); white-space: nowrap; }
   .mobile-sm-bar .btn-icon { flex: 0 0 auto; width: 42px; padding: 10px 0; }
 }
 
@@ -1450,13 +1466,12 @@ html.australia-mode body {
   }
   .participant-item:is(.is-expanded, :focus-within) .participant-status { position: static; border: none; }
 
-  .participant-name { font-size: 0.85rem; white-space: nowrap; }
   .participant-role { display: none; }
 
   .room-header { padding: 0 8px; gap: 6px; }
   .header-right { gap: 4px; }
   .header-brand span:last-child { display: none; }
-  .room-name-display { max-width: 80px; font-size: 0.85rem; }
+  .room-name-display { max-width: 80px; font-size: var(--fs-ui); }
 
   .voting-area { padding: 16px 12px; gap: 20px; }
   .card-deck { --gap: 8px; }
@@ -1637,14 +1652,14 @@ html.australia-mode body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.05rem;
+  font-size: var(--fs-body);
   transition: all 0.2s;
   flex-shrink: 0;
 }
 .lang-toggle:hover { background: var(--glass-hover); color: var(--text-100); }
 .lang-toggle {
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: var(--fs-ui);
   letter-spacing: 0.03em;
 }
 
@@ -1661,7 +1676,7 @@ html.australia-mode body {
   min-width: 0;
   height: 36px;
   padding: 0 10px;
-  font-size: 0.85rem;
+  font-size: var(--fs-ui);
   font-weight: 600;
   border-radius: var(--r-sm);
 }
@@ -1685,7 +1700,7 @@ html.australia-mode body {
   z-index: 2;
   display: flex;
   gap: 16px;
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
 }
 .site-links a {
   display: inline-flex;
@@ -1725,13 +1740,13 @@ html.australia-mode body {
   padding: 0 4px;
 }
 .theme-gallery-title {
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--caps-spacing);
   text-transform: uppercase;
   color: var(--text-500);
 }
-.theme-gallery-sub { font-size: 0.78rem; color: var(--text-500); text-align: right; }
+.theme-gallery-sub { font-size: var(--fs-caption); color: var(--text-500); text-align: right; }
 .theme-gallery { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .theme-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .theme-tile-btn {
@@ -1746,7 +1761,7 @@ html.australia-mode body {
   border-radius: var(--r-md);
   color: var(--text-300);
   font-family: inherit;
-  font-size: 0.7rem;
+  font-size: var(--fs-caption);
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s, transform 0.2s;
@@ -1816,7 +1831,7 @@ html.australia-mode body {
 
 @media (max-width: 440px) {
   .theme-gallery { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .theme-tile-btn { font-size: 0.68rem; padding: 4px 3px 6px; }
+  .theme-tile-btn { font-size: var(--fs-caption); padding: 4px 3px 6px; }
   .theme-swatch { height: 40px; }
 }
 
@@ -1827,7 +1842,7 @@ html.australia-mode body {
   height: 36px !important;
   min-height: 36px !important;
   padding: 0 14px !important;
-  font-size: 0.85rem !important;
+  font-size: var(--fs-ui) !important;
   font-weight: 600 !important;
   border-radius: var(--r-sm) !important;
   display: inline-flex !important;
@@ -1858,7 +1873,7 @@ html.australia-mode body {
 .presenter-page :is(.result-card, .waiting-seat) { width: calc(var(--card-w) * 1.15); }
 .presenter-page .results-stats    { padding: 24px 32px; gap: 40px; }
 .presenter-page .stat-value       { font-size: 2.4rem; }
-.presenter-page .stat-label       { font-size: 0.85rem; }
+.presenter-page .stat-label       { font-size: var(--fs-ui); }
 
 .presenter-page {
   position: relative;
@@ -1902,7 +1917,7 @@ html.australia-mode body {
   text-overflow: ellipsis;
 }
 .presenter-header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.presenter-header-right .online-indicator { font-size: 1.05rem; }
+.presenter-header-right .online-indicator { font-size: var(--fs-body); }
 
 /* Quick actions after a reveal: a narrow card picker joined to "Copy for
    issue", so the two read as one control next to the round actions. */
@@ -1912,12 +1927,12 @@ html.australia-mode body {
   width: 4.5em;
   flex: none;
   padding: 0 6px 0 12px;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   font-weight: 700;
 }
 
 /* The per-round actions, sized to read from across the room. */
-.presenter-header-action { font-size: 1rem; padding: 10px 22px; }
+.presenter-header-action { font-size: var(--fs-body); padding: 10px 22px; }
 .presenter-header-action .btn-glyph { font-size: 1.15rem; }
 @media (max-width: 700px) {
   .presenter-header-action .btn-text { display: none; }
@@ -1934,7 +1949,7 @@ html.australia-mode body {
   border-radius: var(--r-sm);
   color: var(--text-500);
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-ui);
   padding: 6px 12px;
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s;
@@ -1977,9 +1992,9 @@ html.australia-mode body {
 .presenter-side   { grid-column: 3; grid-row: 1; }
 
 .presenter-section-title {
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  letter-spacing: var(--caps-spacing);
   text-transform: uppercase;
   color: var(--text-500);
   margin-bottom: 12px;
@@ -2015,11 +2030,11 @@ html.australia-mode body {
 .presenter-qr-placeholder {
   padding: 40px 0;
   color: var(--text-500);
-  font-size: 0.9rem;
+  font-size: var(--fs-ui);
 }
 .presenter-url {
   margin-top: 12px;
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   color: var(--text-500);
   word-break: break-all;
 }
@@ -2155,11 +2170,11 @@ html.australia-mode body {
 @media (prefers-reduced-motion: reduce) {
   .waiting-seat.is-voted .waiting-card { animation: none !important; }
 }
-.presenter-empty-text { color: var(--text-300); font-size: 1.05rem; }
+.presenter-empty-text { color: var(--text-300); font-size: var(--fs-body); }
 
 .presenter-page .participants-list { gap: 8px; }
 .presenter-page .participant-item { padding: 12px 14px; }
-.presenter-page .participant-name { font-size: 1.05rem; }
+.presenter-page .participant-name { font-size: var(--fs-body); }
 
 .presenter-closed {
   position: absolute;
@@ -2225,7 +2240,7 @@ html.australia-mode body {
   .site-links a { min-height: 44px; }
   .participant-item { min-height: 44px; min-width: 44px; justify-content: center; }
   /* iOS zooms the page in when a field with smaller text gets focus. */
-  .input, .story-title-input { font-size: 16px; }
+  .input, .story-title-input { font-size: max(16px, var(--fs-body)); }
 
   /* The look stays small, the area around it takes the tap. */
   .room-code-pill::after { content: ''; position: absolute; inset: -12px 0; }
