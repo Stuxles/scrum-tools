@@ -56,11 +56,21 @@ export function initIndexPage(socket, urlRoomId) {
       const active = key === name;
       tab.classList.toggle('active', active);
       tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1; // Tab enters the bar once, the arrows move inside it
       panel.classList.toggle('hidden', !active);
     }
   }
   for (const [name, { tab }] of Object.entries(TABS)) {
     tab.addEventListener('click', () => switchTab(name));
+    tab.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const names = Object.keys(TABS);
+      const next  = names[(names.indexOf(name) + step + names.length) % names.length];
+      switchTab(next);
+      TABS[next].tab.focus();
+    });
   }
 
   // Pre-fill join tab when room code is in URL

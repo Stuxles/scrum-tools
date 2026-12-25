@@ -51,8 +51,8 @@ export function renderCardDeck(cardDeck, deck, myVote, revealed, socket, current
     btn.className = 'vote-card';
     btn.dataset.val = val;
     btn.setAttribute('aria-label',   t('aria-vote-card', { val }));
-    btn.setAttribute('role',         'radio');
-    btn.setAttribute('aria-checked', String(myVote === val));
+    // A toggle, not a radio: picking the same card again takes the vote back.
+    btn.setAttribute('aria-pressed', String(myVote === val));
     const span = document.createElement('span');
     span.textContent = val;
     btn.appendChild(span);
@@ -78,7 +78,7 @@ export function selectVoteCard(cardDeck, val) {
   cardDeck.querySelectorAll('.vote-card').forEach(c => {
     const isChosen = val !== null && val !== undefined && c.dataset.val === String(val);
     c.classList.toggle('selected', isChosen);
-    c.setAttribute('aria-checked', String(isChosen));
+    c.setAttribute('aria-pressed', String(isChosen));
   });
 }
 
