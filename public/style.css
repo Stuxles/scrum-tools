@@ -247,6 +247,13 @@ select.input optgroup { background: var(--bg-raised); color: var(--text-500); fo
   margin-bottom: 8px;
 }
 
+.field-hint {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-500);
+  margin-bottom: 20px;
+}
+
 /* Toast Notifications */
 #toast-container {
   position: fixed;
@@ -256,7 +263,10 @@ select.input optgroup { background: var(--bg-raised); color: var(--text-500); fo
   z-index: 9999;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
   pointer-events: none;
 }
 .toast {
@@ -264,9 +274,7 @@ select.input optgroup { background: var(--bg-raised); color: var(--text-500); fo
   border-radius: var(--r-lg);
   font-size: 0.875rem;
   font-weight: 500;
-  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
-  pointer-events: auto;
-  white-space: nowrap;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease calc(var(--toast-life) - 0.3s) forwards;
 }
 /* Opaque, because a toast can land on top of anything. */
 .toast-error, .toast-success, .toast-info {
@@ -774,6 +782,12 @@ html.australia-mode body {
     pointer-events: none;
   }
 }
+/* In the sidebar the two buttons take the place of the vote status. Next to it
+   they left no room for the name of the person about to be removed. */
+@media (hover: hover) and (min-width: 701px) {
+  .participant-item:is(:hover, :focus-within):has(.kick-btn, .transfer-btn) .participant-status { display: none; }
+  .participant-item :is(.kick-btn, .transfer-btn) { width: 28px; height: 28px; margin-left: 0; }
+}
 /* A finger-sized pair of buttons takes the whole row and leaves no room for the
    name, so on touch they open below it when the row is tapped. */
 @media (hover: none) {
@@ -966,6 +980,7 @@ html.australia-mode body {
 }
 .story-title-input:focus {
   border-color: var(--purple-400);
+  box-shadow: 0 0 0 3px var(--accent-glow2);
   width: 250px;
 }
 #story-btn-save {
@@ -1006,35 +1021,7 @@ html.australia-mode body {
   }
 }
 
-/* Presenter Banner (SM shared-screen mode) */
-.presenter-banner {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 28px 32px;
-  border-radius: var(--r-xl);
-  background: rgba(var(--accent-rgb),0.08);
-  border: 1px solid rgba(var(--accent-rgb),0.25);
-  max-width: 520px;
-  width: 100%;
-}
-.presenter-banner-icon {
-  font-size: 2.5rem;
-  flex-shrink: 0;
-  opacity: 0.9;
-}
-.presenter-banner strong {
-  display: block;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--purple-300);
-  margin-bottom: 6px;
-}
-.presenter-banner p {
-  font-size: 0.875rem;
-  color: var(--text-500);
-  line-height: 1.5;
-}
+#btn-switch-to-voter { margin-top: 20px; }
 
 /* Results */
 .results-section {
@@ -1381,6 +1368,7 @@ html.australia-mode body {
   /* The bar is fixed to the bottom, so it would cover the last row of cards and
      the last participant. Only pad when it is there. */
   body:has(.mobile-sm-bar:not(.hidden)) :is(.voting-area, .participants-list) { padding-bottom: 88px; scroll-padding-bottom: 88px; }
+  body:has(.mobile-sm-bar:not(.hidden)) #toast-container { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   /* The bar has its own invite button. */
   body:has(.mobile-sm-bar:not(.hidden)) #header-qr-btn { display: none; }
   .mobile-sm-bar .btn { padding: 10px 12px; font-size: 0.85rem; white-space: nowrap; }
@@ -1606,10 +1594,6 @@ html.australia-mode body {
   background: rgba(255,255,255,0.8);
 }
 [data-theme="light"] .dist-bar-track { background: rgba(0,0,0,0.06); }
-[data-theme="light"] .presenter-banner {
-  background: rgba(var(--accent-rgb),0.06);
-  border-color: rgba(var(--accent-rgb),0.18);
-}
 [data-theme="light"] .modal-overlay { background: rgba(244,245,251,0.75); }
 [data-theme="light"] .modal-box {
   background: #ffffff;
@@ -1940,6 +1924,7 @@ html.australia-mode body {
 @media (max-width: 700px) {
   .presenter-header-action .btn-text { display: none; }
   .presenter-header-action { padding: 10px; }
+  .presenter-story .story-banner-label { flex-basis: 100%; }
   .presenter-header-right { gap: 6px; }
   .presenter-quick-actions .quick-actions-select { width: 3.6em; padding-left: 8px; }
 }

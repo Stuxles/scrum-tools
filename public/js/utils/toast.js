@@ -14,6 +14,7 @@ export function toast(msg, type = 'info', duration = 3000) {
   const el = document.createElement('div');
   el.className   = `toast toast-${type}`;
   el.textContent = translateServerMsg(msg);
+  el.style.setProperty('--toast-life', `${duration}ms`);
   container.appendChild(el);
   setTimeout(() => el.remove(), duration);
 }

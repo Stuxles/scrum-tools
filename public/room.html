@@ -352,16 +352,8 @@
             <h2 class="phase-title" id="voting-phase-title" data-i18n="voting-phase-title">Kies je schatting</h2>
             <p class="phase-subtitle" id="voting-phase-subtitle" data-i18n="voting-phase-subtitle">Selecteer een kaart.
               Je stem is pas zichtbaar na de reveal.</p>
-          </div>
-
-          <!-- Spectator banner: shown when user is watching as spectator -->
-          <div id="spectator-banner" class="presenter-banner hidden" role="status" aria-live="polite" style="background:rgba(59,130,246,0.08);border-color:rgba(59,130,246,0.25);">
-            <div class="presenter-banner-icon" aria-hidden="true">👁️</div>
-            <div>
-              <strong data-i18n="spectator-banner-title">Je kijkt mee als Toeschouwer</strong>
-              <p data-i18n="spectator-banner-sub">Je stemt niet mee.</p>
-              <button class="btn btn-primary btn-sm" id="btn-switch-to-voter" style="margin-top:12px;" data-i18n="btn-switch-to-voter">Word Stemmer</button>
-            </div>
+            <!-- For a spectator, in place of the deck -->
+            <button class="btn btn-primary hidden" id="btn-switch-to-voter" data-i18n="btn-switch-to-voter">Word Stemmer</button>
           </div>
 
           <!-- Deck and status bar -->

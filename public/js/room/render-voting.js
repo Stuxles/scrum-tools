@@ -112,18 +112,18 @@ export function renderVoting(ctx, room, myVote, isSpectator = false) {
     socket, currentRoom, onVote,
   } = ctx;
 
-  const spectatorBanner = document.getElementById('spectator-banner');
+  const switchToVoterBtn = document.getElementById('btn-switch-to-voter');
   votingPhase.classList.remove('hidden');
   resultsPhase.classList.add('hidden');
 
   if (isSpectator) {
-    spectatorBanner?.classList.remove('hidden');
+    switchToVoterBtn?.classList.remove('hidden');
     deckWrapper?.classList.add('hidden');
     voteStatusBar.classList.add('hidden');
     votingPhaseTitle.textContent = t('spectator-banner-title');
     votingPhaseSub.textContent   = t('spectator-banner-sub');
   } else {
-    spectatorBanner?.classList.add('hidden');
+    switchToVoterBtn?.classList.add('hidden');
     deckWrapper?.classList.remove('hidden');
     voteStatusBar.classList.remove('hidden');
 
