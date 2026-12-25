@@ -191,6 +191,7 @@ For deep-dive documentation on system design, state management, security (`sanit
 │   ├── index.html           # Home / Landing page
 │   ├── room.html            # Active poker room
 │   ├── presenter.html       # Presenter screen (display, not a participant)
+│   ├── fonts.css, fonts/    # Self-hosted fonts and their licences
 │   ├── style.css            # Styling, themes & animations
 │   └── js/                  # Client-side ES Modules (room, i18n, utils)
 ├── src/

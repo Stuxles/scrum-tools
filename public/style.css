@@ -2,8 +2,6 @@
    Classic (dark and light): flat surfaces and one petrol
    accent. The character themes in themes.css bring their own palettes. */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
 /* Tokens */
 :root {
   /* Background layers */

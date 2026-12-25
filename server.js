@@ -17,6 +17,7 @@ import { fileURLToPath } from 'url';
 
 import { PORT, PUBLIC_URL, CORS_ORIGIN, APP_NAME, TRUST_PROXY } from './src/config.js';
 import { originGuard } from './src/utils/requestOrigin.js';
+import { gzipStatic }                    from './src/utils/gzipStatic.js';
 import { initBroadcast }                 from './src/utils/broadcast.js';
 import apiRouter                         from './src/routes/api.js';
 import { initSocketHandlers }            from './src/socket/index.js';
@@ -39,7 +40,11 @@ app.use((_req, res, next) => {
   next();
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+const publicDir = path.join(__dirname, 'public');
+app.use(gzipStatic(publicDir));
+// Fonts never change, so a browser may keep them without asking again.
+app.use('/fonts', express.static(path.join(publicDir, 'fonts'), { maxAge: '30d' }));
+app.use(express.static(publicDir));
 app.use('/api', apiRouter);
 
 // Health check (delegates to apiRouter)
