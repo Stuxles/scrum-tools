@@ -656,8 +656,6 @@ html.australia-mode body {
 .online-indicator.is-offline .online-dot { display: block; }
 .online-indicator.is-offline { color: var(--red); }
 
-.my-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
 /* Room Body */
 .room-body {
   display: grid;

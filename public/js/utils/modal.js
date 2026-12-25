@@ -173,10 +173,10 @@ function ensureConfirmModal() {
  * Replaces blocking native `window.confirm()` dialogs.
  *
  * @param {string} message
- * @param {{ title?: string, confirmText?: string, cancelText?: string, danger?: boolean }} [opts]
+ * @param {{ title: string, confirmText: string, danger?: boolean }} opts
  * @returns {Promise<boolean>}
  */
-export function confirmDialog(message, opts = {}) {
+export function confirmDialog(message, opts) {
   const overlay = ensureConfirmModal();
 
   // If another confirm was somehow open, cancel it cleanly first.
@@ -191,10 +191,10 @@ export function confirmDialog(message, opts = {}) {
   const okBtn     = overlay.querySelector('#confirm-modal-ok');
   const cancelBtn = overlay.querySelector('#confirm-modal-cancel');
 
-  titleEl.textContent   = opts.title       || t('confirm-modal-title');
+  titleEl.textContent   = opts.title;
   messageEl.textContent = message;
-  okBtn.textContent     = opts.confirmText || t('confirm-modal-ok');
-  cancelBtn.textContent = opts.cancelText  || t('confirm-modal-cancel');
+  okBtn.textContent     = opts.confirmText;
+  cancelBtn.textContent = t('confirm-modal-cancel');
   okBtn.className       = opts.danger ? 'btn btn-danger' : 'btn btn-primary';
 
   return new Promise((resolve) => {

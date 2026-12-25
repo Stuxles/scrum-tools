@@ -93,7 +93,7 @@ function createRow(participantsList, socket) {
   transferBtn.textContent = '👑';
   transferBtn.addEventListener('click', async () => {
     const { id, name, roomId } = li.dataset;
-    if (await confirmDialog(t('confirm-transfer-sm', { name }))) {
+    if (await confirmDialog(t('confirm-transfer-sm', { name }), { title: t('confirm-transfer-title'), confirmText: t('confirm-transfer-ok') })) {
       socket.emit('sm-transfer-master', { roomId, targetId: id });
     }
   });
@@ -103,7 +103,7 @@ function createRow(participantsList, socket) {
   kickBtn.textContent = '✕';
   kickBtn.addEventListener('click', async () => {
     const { id, name, roomId } = li.dataset;
-    if (await confirmDialog(t('confirm-kick', { name }), { danger: true })) {
+    if (await confirmDialog(t('confirm-kick', { name }), { title: t('confirm-kick-title'), confirmText: t('confirm-kick-ok'), danger: true })) {
       socket.emit('kick-user', { roomId, targetId: id });
       toast(t('toast-kicked-success', { name }), 'info');
     }
