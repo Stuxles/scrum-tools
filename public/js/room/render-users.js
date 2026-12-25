@@ -112,15 +112,17 @@ function createRow(participantsList, socket) {
   li._transferBtn = transferBtn;
   li._kickBtn     = kickBtn;
 
-  // Phone-only affordance: the chip collapses to initials there, so tapping
+  // For touch. On a phone the chip collapses to initials, so tapping
   // it expands that one row to show the full name and, for the host, the
-  // transfer and kick buttons. Does nothing visible on desktop, where the
-  // name and buttons are on screen anyway.
+  // transfer and kick buttons. Does nothing visible with a mouse, where the
+  // name is on screen and the buttons show on hover.
   li.addEventListener('click', (e) => {
     if (e.target.closest('button')) return; // let the action buttons act
     const wasOpen = li.classList.contains('is-expanded');
     participantsList.querySelectorAll('.is-expanded').forEach(el => el.classList.remove('is-expanded'));
-    if (!wasOpen) li.classList.add('is-expanded');
+    if (wasOpen) return;
+    li.classList.add('is-expanded');
+    li.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // the buttons may open off screen
   });
 
   return li;
