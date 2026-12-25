@@ -1912,6 +1912,7 @@ html.australia-mode body {
   font-size: clamp(1.6rem, 3.2vw, 2.6rem);
   font-weight: 700;
   letter-spacing: -0.02em;
+  padding-right: 0.2em; /* a slanted last letter leans out of its box */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1984,9 +1985,8 @@ html.australia-mode body {
   align-items: start;
 }
 
-/* Placed by hand, because the participants panel is hidden while the room is
-   still empty, and auto-placement would then slide the stage into its track and
-   hand the cards' width to the controls. */
+/* Placed by hand: the stage and the invite come and go, and auto-placement would
+   slide the rest into their tracks. */
 .presenter-people { grid-column: 1; grid-row: 1; }
 .presenter-stage  { grid-column: 2; grid-row: 1; }
 .presenter-side   { grid-column: 3; grid-row: 1; }
@@ -2061,6 +2061,40 @@ html.australia-mode body {
   min-height: 0;
   padding: 0;
 }
+/* The lobby: until the first vote the invitation takes the stage, large enough
+   to scan from the back of the room. People keep their column, so the code
+   stays put while the team comes in. */
+.presenter-lobby-text { display: none; }
+.is-lobby .presenter-lobby-text { display: block; color: var(--text-300); font-size: clamp(1rem, 1.5vw, 1.35rem); text-wrap: pretty; }
+.is-lobby .presenter-stage { display: none; }
+.is-lobby .presenter-side { grid-column: 2 / -1; }
+.is-lobby .presenter-invite {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 24em);
+  /* The spare height goes above (::before) and below the text, not between its
+     lines. */
+  grid-template-rows: 1fr repeat(5, auto) 1fr;
+  gap: 0 clamp(24px, 4vw, 64px);
+  justify-content: center;
+  padding: clamp(20px, 3vw, 40px);
+  text-align: left;
+}
+.is-lobby .presenter-invite::before { content: ''; }
+.is-lobby .presenter-invite::before, .is-lobby .presenter-invite > * { grid-column: 2; }
+.is-lobby .presenter-invite > :is(.presenter-qr, .presenter-qr-placeholder) { grid-column: 1; grid-row: 1 / -1; align-self: center; }
+.is-lobby .presenter-qr, .is-lobby .presenter-qr-placeholder { width: min(58vh, 38vw); max-width: none; text-align: center; }
+.is-lobby .presenter-invite .presenter-section-title {
+  font-size: clamp(1.5rem, 2.8vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: normal;
+  text-transform: none;
+  text-wrap: balance;
+  color: var(--text-100);
+}
+.is-lobby .presenter-code { font-size: clamp(2.4rem, 5vw, 4.8rem); line-height: 1.2; margin: 12px 0 0; }
+.is-lobby .presenter-url { margin: 4px 0 24px; }
+
 .presenter-progress-head {
   display: flex;
   align-items: baseline;
@@ -2086,11 +2120,6 @@ html.australia-mode body {
   transition: width 0.3s ease;
 }
 
-.presenter-empty {
-  border-radius: var(--r-lg);
-  padding: 48px 24px;
-  text-align: center;
-}
 .presenter-empty-icon { font-size: 2.6rem; margin-bottom: 12px; }
 
 /* The rows have padding of their own. Pull them out so the avatars line up with
@@ -2202,6 +2231,8 @@ html.australia-mode body {
   .presenter-stage  { grid-column: 1; grid-row: 1; }
   .presenter-side   { grid-column: 2; grid-row: 1; }
   .presenter-people { grid-column: 1 / -1; grid-row: 2; max-height: 320px; }
+  .presenter-main.is-lobby { grid-template-columns: 220px minmax(0, 1fr); }
+  .is-lobby .presenter-people { grid-column: 1; grid-row: 1; align-self: stretch; max-height: none; }
 }
 
 @media (max-width: 900px) {
@@ -2214,6 +2245,8 @@ html.australia-mode body {
   .presenter-stage  { order: -1; }
   .presenter-people { order: 1; max-height: 260px; }
   .presenter-side   { position: static; }
+  .presenter-main.is-lobby { grid-template-columns: minmax(0, 1fr); }
+  .is-lobby :is(.presenter-side, .presenter-people) { grid-column: 1; grid-row: auto; }
 }
 
 /* Collapsed sidebar.
@@ -2247,4 +2280,10 @@ html.australia-mode body {
   .theme-accents { gap: 14px; }
   .theme-accent { position: relative; width: 26px; height: 26px; }
   .theme-accent::after { content: ''; position: absolute; inset: -11px -9px; }
+}
+
+/* The lobby on a phone or a narrow window: the code under the QR. */
+@media (max-width: 700px) {
+  .is-lobby .presenter-invite { display: block; text-align: center; }
+  .is-lobby .presenter-qr, .is-lobby .presenter-qr-placeholder { width: min(100%, 300px); margin: 16px auto; }
 }

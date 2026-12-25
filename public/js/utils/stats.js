@@ -19,6 +19,20 @@ export function eligibleVoters(participants) {
 }
 
 /**
+ * Whether the presenter screen still shows the lobby. The first vote ends it,
+ * not the first person: the rest are still aiming at the QR code then. It stays
+ * ended between rounds, and comes back only when everyone has left.
+ *
+ * @param {{ revealed: boolean, participants: Array<{ hasVoted: boolean }> }} room
+ * @param {boolean} wasLobby
+ * @returns {boolean}
+ */
+export function isLobby({ revealed, participants }, wasLobby) {
+  if (participants.length === 0) return true;
+  return wasLobby && !revealed && !participants.some(p => p.hasVoted);
+}
+
+/**
  * @param {Array<{ hasVoted: boolean, vote: string|null }>} participants
  * @returns {{
  *   votes: string[],

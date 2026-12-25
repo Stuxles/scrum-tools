@@ -16,7 +16,7 @@ import { renderParticipants } from '../room/render-users.js';
 import { renderResults, cardSizeFor } from '../room/render-results.js';
 import { fetchQr }            from '../room/qr-module.js';
 import { initQuickActions }   from '../room/quick-actions.js';
-import { eligibleVoters }     from '../utils/stats.js';
+import { eligibleVoters, isLobby } from '../utils/stats.js';
 import { openModal, closeModal } from '../utils/modal.js';
 import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts } from '../room/shared-controls.js';
 
@@ -49,7 +49,9 @@ export function initPresenterPage(socket, urlRoomId) {
   const progressFill    = document.getElementById('presenter-progress-fill');
   const progressText    = document.getElementById('presenter-progress-text');
   const emptyState      = document.getElementById('presenter-empty');
-  const participantsWrap = document.getElementById('presenter-participants-wrap');
+  const mainArea        = document.getElementById('presenter-main');
+  const inviteTitle     = document.getElementById('presenter-invite-title');
+  const lobbyHint       = document.getElementById('presenter-lobby-hint');
   const participantsList = document.getElementById('participants-list');
   const resultsPhase    = document.getElementById('results-phase');
   const votingPhase     = document.getElementById('voting-phase');
@@ -63,7 +65,10 @@ export function initPresenterPage(socket, urlRoomId) {
   const optionsModal    = document.getElementById('options-modal');
   const optionsCloseBtn = document.getElementById('options-close-btn');
 
+  lobbyHint.textContent = t('presenter-lobby-hint', { host: window.location.host });
+
   let currentRoom = null;
+  let inLobby     = true;
   const quickActions = initQuickActions();
 
   // Plenty of teams never name the ticket, so the field stays collapsed until
@@ -94,12 +99,14 @@ export function initPresenterPage(socket, urlRoomId) {
 
   onThemeChange(() => loadQR());
 
-  // The sidebar only folds away by hand, because the next person to walk in
-  // still needs the QR code. Reveal and new round stay in the header, and the
-  // rest is in the options modal.
+  // In the lobby the invitation is the whole screen, so there is nothing to fold.
+  // After that the sidebar only folds away by hand, because the next person to
+  // walk in still needs the QR code. Reveal and new round stay in the header,
+  // and the rest is in the options modal.
   let sideCollapsed = false;
   function renderSide() {
-    side.classList.toggle('hidden', sideCollapsed);
+    side.classList.toggle('hidden', sideCollapsed && !inLobby);
+    sideToggle.classList.toggle('hidden', inLobby);
     sideToggle.setAttribute('aria-expanded', String(!sideCollapsed));
     sideToggleGlyph.textContent = sideCollapsed ? '«' : '»';
     const label = t(sideCollapsed ? 'presenter-expand-side' : 'presenter-collapse-side');
@@ -213,8 +220,17 @@ export function initPresenterPage(socket, urlRoomId) {
     for (const gone of existing.values()) gone.remove();
   }
 
+  function renderLobby() {
+    mainArea.classList.toggle('is-lobby', inLobby);
+    inviteTitle.dataset.i18n = inLobby ? 'presenter-lobby-title' : 'presenter-join-title';
+    inviteTitle.textContent  = t(inviteTitle.dataset.i18n);
+    renderSide();
+  }
+
   function applyRoomState(room) {
     currentRoom = room;
+    inLobby     = isLobby(room, inLobby);
+    renderLobby();
 
     roomName.textContent = room.name;
     roomCode.textContent = room.id;
@@ -229,7 +245,6 @@ export function initPresenterPage(socket, urlRoomId) {
 
     const hasPeople = room.participants.length > 0;
     emptyState.classList.toggle('hidden', hasPeople);
-    participantsWrap.classList.toggle('hidden', !hasPeople);
 
     // A screen may kick (`canControlRoom()`), but it cannot hand over the host
     // role because it does not hold it. The server applies the same rule.
@@ -327,7 +342,8 @@ export function initPresenterPage(socket, urlRoomId) {
   window.addEventListener('lang-changed', () => {
     quickActions.refresh();
     if (currentRoom) applyRoomState(currentRoom);
-    renderSide();
+    renderLobby();
+    lobbyHint.textContent = t('presenter-lobby-hint', { host: window.location.host });
     sharedOptions.refresh();
   });
 }

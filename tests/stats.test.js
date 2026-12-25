@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeVoteStats, isUnanimousConsensus, isTotalDisagreement } from '../public/js/utils/stats.js';
+import { computeVoteStats, isUnanimousConsensus, isTotalDisagreement, isLobby } from '../public/js/utils/stats.js';
 
 describe('computeVoteStats (pure vote-statistics calculation)', () => {
   test('no participants: everything is empty/null', () => {
@@ -168,5 +168,21 @@ describe('isTotalDisagreement', () => {
     const votes = ['5', '5', '5'];
     assert.strictEqual(isUnanimousConsensus(votes, 3), true);
     assert.strictEqual(isTotalDisagreement(votes, 3), false);
+  });
+});
+
+describe('isLobby', () => {
+  const room = (votes, revealed = false) => ({ revealed, participants: votes.map(hasVoted => ({ hasVoted })) });
+
+  test('lasts while people come in, until the first vote', () => {
+    assert.strictEqual(isLobby(room([]), true), true);
+    assert.strictEqual(isLobby(room([false, false]), true), true);
+    assert.strictEqual(isLobby(room([false, true]), true), false);
+    assert.strictEqual(isLobby(room([false], true), true), false);
+  });
+
+  test('does not return for a new round, only once everyone has left', () => {
+    assert.strictEqual(isLobby(room([false, false]), false), false);
+    assert.strictEqual(isLobby(room([]), false), true);
   });
 });

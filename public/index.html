@@ -97,14 +97,13 @@
       <div id="create-panel" class="tab-panel" role="tabpanel" aria-labelledby="create-tab">
 
         <div class="field">
-          <label class="field-label" for="room-name" data-i18n="label-room-name">Roomnaam</label>
+          <label class="field-label" for="room-name" data-i18n="label-room-name">Roomnaam (niet verplicht)</label>
           <input class="input input-lg"
                  id="room-name"
                  type="text"
                  placeholder="Bijv. Sprint 42 Planning"
                  data-i18n-placeholder="placeholder-room-name"
                  maxlength="60"
-                 required
                  autofocus />
         </div>
 
@@ -136,7 +135,7 @@
               <input type="radio" name="create-mode" value="elsewhere" id="mode-elsewhere" checked />
               <span>
                 <span class="create-mode-title" data-i18n="mode-elsewhere">📱 Op mijn telefoon of ander apparaat</span>
-                <span class="create-mode-sub" data-i18n="mode-elsewhere-sub">Dit scherm wordt het presenterscherm.</span>
+                <span class="create-mode-sub" data-i18n="mode-elsewhere-sub">Dit scherm toont de QR-code en straks de kaarten.</span>
               </span>
             </label>
             <label class="create-mode-option">
@@ -222,6 +221,7 @@
           <button class="btn btn-primary btn-lg btn-full" id="present-room-btn" data-i18n="btn-present">
             Presenterscherm openen
           </button>
+          <button class="btn btn-secondary btn-full" id="present-create-btn" style="margin-top:10px;" data-i18n="present-create">Nog geen code? Maak een room</button>
         </div>
       </div>
     </div>

@@ -16,6 +16,7 @@ export function initJoinFlow(socket, roomId) {
   const roomLabel    = document.getElementById('join-modal-room');
   const nameInput    = document.getElementById('modal-name');
   const spectatorChk = document.getElementById('modal-spectator-chk');
+  const joinBtn      = document.getElementById('modal-join-btn');
 
   function emitJoin(name, isSpectator) {
     socket.emit('join-room', { roomId, name, isSpectator, sessionToken: getSessionToken(roomId) });
@@ -36,9 +37,9 @@ export function initJoinFlow(socket, roomId) {
     emitJoin(getSavedName() || t('name-anonymous'), getSpectatorPref(roomId));
   }
 
-  // `?autojoin=1` comes from creating a room to play on this device: the name
-  // was asked there. It is in the URL and not stored, so it cannot skip the
-  // modal on a later visit.
+  // `?autojoin=1` comes from the start page, by creating a room to play on this
+  // device or by joining with a code: the name was asked there. It is in the URL
+  // and not stored, so it cannot skip the modal on a later visit.
   const wantsAutoJoin = new URLSearchParams(window.location.search).get('autojoin') === '1';
 
   fetch(`/api/rooms/${roomId}`)
@@ -55,16 +56,18 @@ export function initJoinFlow(socket, roomId) {
       nameInput.value       = getSavedName();
 
       if (wantsAutoJoin && getSavedName()) {
-        join(getSavedName(), false);
+        join(getSavedName(), spectatorChk.checked);
         return;
       }
-      nameInput.focus();
+      // With a known name one tap is enough. Focusing the field would open the
+      // keyboard over the button on a phone.
+      (nameInput.value ? joinBtn : nameInput).focus();
     })
     .catch(() => {
       nameInput.value = getSavedName();
     });
 
-  document.getElementById('modal-join-btn').addEventListener('click', submit);
+  joinBtn.addEventListener('click', submit);
   nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
 
   return { rejoin };
