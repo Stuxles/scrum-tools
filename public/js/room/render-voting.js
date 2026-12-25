@@ -84,6 +84,21 @@ export function selectVoteCard(cardDeck, val) {
 }
 
 /**
+ * The line under the deck that says what you picked.
+ * @param {{ voteStatusBar: HTMLElement, voteStatusText: HTMLElement }} els
+ * @param {string|null} myVote
+ */
+export function renderVoteStatus({ voteStatusBar, voteStatusText }, myVote) {
+  if (myVote) {
+    voteStatusBar.className    = 'vote-status-bar voted-state';
+    voteStatusText.textContent = t('vote-status-picked', { card: `"${myVote}"` });
+  } else {
+    voteStatusBar.className    = 'vote-status-bar';
+    voteStatusText.textContent = t('vote-status-text-init');
+  }
+}
+
+/**
  * Renders the voting phase view.
  *
  * Takes no `isMaster`: holding the host role no longer changes what you see
@@ -98,7 +113,7 @@ export function selectVoteCard(cardDeck, val) {
 export function renderVoting(ctx, room, myVote, isSpectator = false) {
   const {
     votingPhase, resultsPhase, votingPhaseTitle, votingPhaseSub,
-    voteStatusBar, voteStatusText, cardDeck, deckWrapper,
+    voteStatusBar, cardDeck, deckWrapper,
     socket, currentRoom, onVote,
   } = ctx;
 
@@ -117,13 +132,7 @@ export function renderVoting(ctx, room, myVote, isSpectator = false) {
     deckWrapper?.classList.remove('hidden');
     voteStatusBar.classList.remove('hidden');
 
-    if (myVote) {
-      voteStatusBar.className    = 'vote-status-bar voted-state';
-      voteStatusText.textContent = t('vote-status-picked', { card: `"${myVote}"` });
-    } else {
-      voteStatusBar.className    = 'vote-status-bar';
-      voteStatusText.textContent = t('vote-status-text-init');
-    }
+    renderVoteStatus(ctx, myVote);
     votingPhaseTitle.textContent = t('voting-phase-title');
     votingPhaseSub.textContent   = t('voting-phase-subtitle');
 

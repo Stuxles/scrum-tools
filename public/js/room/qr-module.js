@@ -1,10 +1,4 @@
-/**
- * QR code sidebar widget and share modal.
- *
- * @param {object}                            els      DOM element references
- * @param {string}                            roomId
- * @returns {{ loadQR: () => Promise<void> }}
- */
+/** The room's QR code: in the host's sidebar and in the share modal. */
 
 import { toast }           from '../utils/toast.js';
 import { copyToClipboard } from '../utils/clipboard.js';
@@ -23,12 +17,23 @@ export async function fetchQr(roomId) {
   return res.json();
 }
 
-export function initQrModule(els, roomId) {
-  const {
-    smQrImg, smQrPlaceholder, smQrUrl, smCopyLinkBtn,
-    qrModal, qrModalImg, qrModalUrl, qrCopyBtn, qrCloseBtn,
-    headerQrBtn, mobileQrBtn,
-  } = els;
+/**
+ * Wire the QR code in the host's sidebar and the share modal.
+ * @param {string} roomId
+ * @returns {{ loadQR: () => Promise<void> }}
+ */
+export function initQrModule(roomId) {
+  const smQrImg         = document.getElementById('sm-qr-img');
+  const smQrPlaceholder = document.getElementById('qr-placeholder');
+  const smQrUrl         = document.getElementById('sm-qr-url');
+  const smCopyLinkBtn   = document.getElementById('sm-copy-link-btn');
+  const qrModal         = document.getElementById('qr-modal');
+  const qrModalImg      = document.getElementById('qr-modal-img');
+  const qrModalUrl      = document.getElementById('qr-modal-url');
+  const qrCopyBtn       = document.getElementById('qr-copy-btn');
+  const qrCloseBtn      = document.getElementById('qr-close-btn');
+  const headerQrBtn     = document.getElementById('header-qr-btn');
+  const mobileQrBtn     = document.getElementById('mobile-qr-btn');
 
   let qrUrl = null;
 

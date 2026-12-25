@@ -1,296 +1,82 @@
 /**
- * Room page coordinator.
- * Boots up all sub-modules, wires socket events, and owns the shared state.
- *
+ * Room page coordinator: owns the room state, passes every update to the
+ * parts of the page, and handles the socket events.
+ */
+
+import { applyRoomTheme }     from '../theme.js';
+import { copyToClipboard }    from '../utils/clipboard.js';
+import { t }                  from '../utils/i18n.js';
+import { onKonami }           from '../utils/konami.js';
+import { setSessionToken }    from '../utils/preferences.js';
+import { toast }              from '../utils/toast.js';
+import { requestWakeLock, releaseWakeLock } from '../utils/wakeLock.js';
+import { initHostControls }   from './host-controls.js';
+import { initJoinFlow }       from './join-flow.js';
+import { initQuickActions }   from './quick-actions.js';
+import { renderResults }      from './render-results.js';
+import { renderParticipants } from './render-users.js';
+import { renderVoting, renderVoteStatus, selectVoteCard } from './render-voting.js';
+import { initRoomOptions }    from './room-options.js';
+import { initSharedOptions, maybeCelebrateReveal } from './shared-controls.js';
+import { spinDeck }           from './slot-machine.js';
+import { initStoryTitle }     from './story-title.js';
+
+/**
  * @param {import('socket.io-client').Socket} socket
  * @param {string} urlRoomId
  */
-
-import { toast }                    from '../utils/toast.js';
-import { getSavedName, saveName, getSessionToken, setSessionToken, getSpectatorPref, setSpectatorPref } from '../utils/preferences.js';
-import { copyToClipboard }          from '../utils/clipboard.js';
-import { requestWakeLock }          from '../utils/wakeLock.js';
-import { onThemeChange, applyRoomTheme } from '../theme.js';
-import { t }                        from '../utils/i18n.js';
-import { renderVoting, selectVoteCard } from './render-voting.js';
-import { renderResults }            from './render-results.js';
-import { renderParticipants }       from './render-users.js';
-import { initQrModule }             from './qr-module.js';
-import { eligibleVoters }           from '../utils/stats.js';
-import { onKonami }                 from '../utils/konami.js';
-import { spinDeck }                 from './slot-machine.js';
-import { initQuickActions }         from './quick-actions.js';
-import { openModal, closeModal, confirmDialog } from '../utils/modal.js';
-import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts } from './shared-controls.js';
-
 export function initRoomPage(socket, urlRoomId) {
   if (!urlRoomId) {
     window.location.replace('/');
     return;
   }
 
-  // ── Shared state ──────────────────────────────────────────────────────────
-  let isMaster    = false;
-  let myVote      = null;
-  let currentRoom = null;
-  let isRevealing = false;
-  let hasCelebratedThisReveal = false; // guards the confetti burst to fire once per reveal
-
-  // ── DOM refs ──────────────────────────────────────────────────────────────
-  const joinModal        = document.getElementById('join-modal');
-  const joinModalRoom    = document.getElementById('join-modal-room');
-  const modalNameInput   = document.getElementById('modal-name');
-  const modalJoinBtn     = document.getElementById('modal-join-btn');
-  const modalSpectatorChk= document.getElementById('modal-spectator-chk');
-  const roomUi           = document.getElementById('room-ui');
+  let currentRoom   = null;
+  let isMaster      = false;
+  let myVote        = null;
+  let isJoined      = false;
+  let hasCelebrated = false; // one attempt per reveal
 
   const headerRoomName   = document.getElementById('header-room-name');
-  const headerRoomCode   = document.getElementById('header-room-code');
   const roomCodeText     = document.getElementById('room-code-text');
   const headerOnline     = document.getElementById('header-online-count');
-  const headerQrBtn      = document.getElementById('header-qr-btn');
-  const headerDeckBtn    = document.getElementById('header-deck-btn');
-  const headerLeaveBtn   = document.getElementById('header-leave-btn');
-  const headerOptionsBtn = document.getElementById('header-options-btn');
-  const optionsModal     = document.getElementById('options-modal');
-  const optionsCloseBtn  = document.getElementById('options-close-btn');
-  const optionsCurrentName = document.getElementById('options-current-name');
-  const optionsCurrentRole = document.getElementById('options-current-role');
-  const optionsRowClaimSm  = document.getElementById('options-row-claim-sm');
-  const optionsRowSpectator = document.getElementById('options-row-spectator');
-
-  const btnClaimSm       = document.getElementById('btn-claim-sm');
-  const optionsRoleBtn   = document.getElementById('options-role-btn');
-  const optionsRoleText  = document.getElementById('options-role-text');
-  const optionsRoleIcon  = document.getElementById('options-role-icon');
-  const headerNameBtn    = document.getElementById('header-name-btn');
-  const headerMyName     = document.getElementById('header-my-name');
-  const btnSwitchToVoter = document.getElementById('btn-switch-to-voter');
-
+  const onlineIndicator  = headerOnline.closest('.online-indicator');
   const participantsList = document.getElementById('participants-list');
   const cardDeck         = document.getElementById('card-deck');
-  const deckWrapper      = document.getElementById('deck-wrapper');
 
-  const storyBanner        = document.getElementById('story-banner');
-  const storyBannerEditor  = document.getElementById('story-banner-editor');
-  const storyTitleDisplay  = document.getElementById('story-title-display');
-  const storyTitleInput    = document.getElementById('story-title-input');
-  const storyBtnSave       = document.getElementById('story-btn-save');
-  const storyBtnClear      = document.getElementById('story-btn-clear');
+  const votingEls = {
+    cardDeck,
+    votingPhase:      document.getElementById('voting-phase'),
+    resultsPhase:     document.getElementById('results-phase'),
+    votingPhaseTitle: document.getElementById('voting-phase-title'),
+    votingPhaseSub:   document.getElementById('voting-phase-subtitle'),
+    voteStatusBar:    document.getElementById('vote-status-bar'),
+    voteStatusText:   document.getElementById('vote-status-text'),
+    deckWrapper:      document.getElementById('deck-wrapper'),
+  };
+  const resultsEls = {
+    votingPhase:      votingEls.votingPhase,
+    resultsPhase:     votingEls.resultsPhase,
+    resultsSubtitle:  document.getElementById('results-subtitle'),
+    resultsCardsGrid: document.getElementById('results-cards-grid'),
+    resultsStats:     document.getElementById('results-stats'),
+  };
 
-  const votingPhase      = document.getElementById('voting-phase');
-  const votingPhaseTitle = document.getElementById('voting-phase-title');
-  const votingPhaseSub   = document.getElementById('voting-phase-subtitle');
-  const voteStatusBar    = document.getElementById('vote-status-bar');
-  const voteStatusText   = document.getElementById('vote-status-text');
-
-  const resultsPhase     = document.getElementById('results-phase');
-  const resultsSubtitle  = document.getElementById('results-subtitle');
-  const resultsCardsGrid = document.getElementById('results-cards-grid');
-  const resultsStats     = document.getElementById('results-stats');
-
-  const smPanel          = document.getElementById('sm-panel');
-  const smRevealBtn      = document.getElementById('sm-reveal-btn');
-  const smResetBtn       = document.getElementById('sm-reset-btn');
-  const smProgressFill   = document.getElementById('sm-progress-fill');
-  const smProgressText   = document.getElementById('sm-progress-text');
-  const smAutoRevealChk  = document.getElementById('sm-auto-reveal-chk');
-  const smCurrentDeck    = document.getElementById('sm-current-deck');
-  const smChangeDeckBtn  = document.getElementById('sm-change-deck-btn');
-  const smQrImg          = document.getElementById('sm-qr-img');
-  const smQrPlaceholder  = document.getElementById('qr-placeholder');
-  const smQrUrl          = document.getElementById('sm-qr-url');
-  const smCopyLinkBtn    = document.getElementById('sm-copy-link-btn');
-
-  const mobileSMBar      = document.getElementById('mobile-sm-bar');
-  const mobileRevealBtn  = document.getElementById('mobile-reveal-btn');
-  const mobileResetBtn   = document.getElementById('mobile-reset-btn');
-  const mobileQrBtn      = document.getElementById('mobile-qr-btn');
-  const mobileDeckBtn    = document.getElementById('mobile-deck-btn');
-
-  const nameModal        = document.getElementById('name-modal');
-  const nameModalInput   = document.getElementById('name-modal-input');
-  const nameModalSave    = document.getElementById('name-modal-save');
-  const nameModalCancel  = document.getElementById('name-modal-cancel');
-
-  const qrModal          = document.getElementById('qr-modal');
-  const qrModalImg       = document.getElementById('qr-modal-img');
-  const qrModalUrl       = document.getElementById('qr-modal-url');
-  const qrCopyBtn        = document.getElementById('qr-copy-btn');
-  const qrCloseBtn       = document.getElementById('qr-close-btn');
-
-  // ── QR module ─────────────────────────────────────────────────────────────
-  const qr = initQrModule({
-    smQrImg, smQrPlaceholder, smQrUrl, smCopyLinkBtn,
-    qrModal, qrModalImg, qrModalUrl, qrCopyBtn, qrCloseBtn,
-    headerQrBtn, mobileQrBtn,
-  }, urlRoomId);
-
-  const quickActions = initQuickActions();
-
-  // Reload QR when theme changes (only if SM)
-  onThemeChange(() => { if (isMaster) qr.loadQR(); });
-
-  // Without a presenter screen the host's look is the room's. The server
-  // ignores this while a screen is attached; see handleSetRoomTheme.
-  window.addEventListener('theme-picked', ({ detail: theme }) => {
-    if (isMaster && currentRoom) socket.emit('set-room-theme', { roomId: currentRoom.id, theme });
+  const getRoom       = () => currentRoom;
+  const quickActions  = initQuickActions();
+  const sharedOptions = initSharedOptions();
+  const roomOptions   = initRoomOptions({ socket, roomId: urlRoomId, getRoom });
+  const storyTitle    = initStoryTitle({ socket, getRoom });
+  const hostControls  = initHostControls({
+    socket,
+    roomId:         urlRoomId,
+    getRoom,
+    isHost:         () => isMaster,
+    onVotesCleared: () => { myVote = null; },
   });
+  const joinFlow      = initJoinFlow(socket, urlRoomId);
 
-  // ── SM controls ───────────────────────────────────────────────────────────
-  // Tracks whether we were already rendering as SM, so the (relatively
-  // expensive, server-generated) QR code is only re-fetched on the actual
-  // transition into the master role — not on every room-state broadcast
-  // (which fires on every vote, join, kick, etc. from anyone in the room).
-  let smControlsVisible = false;
-
-  // Host controls only. Presenting is a separate page now (presenter.html),
-  // so holding the role no longer changes how the round itself is displayed —
-  // the host sees the same deck and the same cards as anyone else.
-  function showSMControls() {
-    smPanel.classList.remove('hidden');
-    mobileSMBar.classList.remove('hidden');
-    if (headerQrBtn) headerQrBtn.classList.remove('hidden');
-    if (btnClaimSm) btnClaimSm.classList.add('hidden');
-    if (optionsRowClaimSm) optionsRowClaimSm.classList.add('hidden');
-    headerDeckBtn.classList.add('hidden');
-    if (storyBanner) storyBanner.classList.remove('hidden');
-    if (storyBannerEditor) storyBannerEditor.classList.remove('hidden');
-    if (storyTitleDisplay) storyTitleDisplay.classList.add('hidden');
-    if (!smControlsVisible) {
-      qr.loadQR();
-      smControlsVisible = true;
-    }
-  }
-  function hideSMControls() {
-    smPanel.classList.add('hidden');
-    mobileSMBar.classList.add('hidden');
-    if (headerQrBtn) headerQrBtn.classList.add('hidden');
-    if (btnClaimSm) btnClaimSm.classList.remove('hidden');
-    if (optionsRowClaimSm) optionsRowClaimSm.classList.remove('hidden');
-    headerDeckBtn.classList.add('hidden');
-    if (storyBanner) storyBanner.classList.remove('hidden');
-    if (storyBannerEditor) storyBannerEditor.classList.add('hidden');
-    if (storyTitleDisplay) storyTitleDisplay.classList.remove('hidden');
-    smControlsVisible = false;
-  }
-
-  function saveStoryTitle() {
-    if (!currentRoom) return;
-    const storyTitle = storyTitleInput?.value.trim() || '';
-    socket.emit('update-story-title', { roomId: currentRoom.id, storyTitle });
-    toast(storyTitle ? t('story-saved') : t('story-cleared'), 'success');
-  }
-
-  if (storyBtnSave) storyBtnSave.addEventListener('click', saveStoryTitle);
-  if (storyTitleInput) {
-    storyTitleInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        saveStoryTitle();
-        storyTitleInput.blur();
-      }
-    });
-  }
-  if (storyBtnClear) {
-    storyBtnClear.addEventListener('click', () => {
-      if (!currentRoom) return;
-      if (storyTitleInput) storyTitleInput.value = '';
-      socket.emit('update-story-title', { roomId: currentRoom.id, storyTitle: '' });
-      toast(t('story-cleared'), 'info');
-    });
-  }
-
-  function doReveal() {
-    if (!currentRoom || currentRoom.revealed || smRevealBtn.disabled || mobileRevealBtn.disabled || isRevealing) return;
-    isRevealing = true;
-    currentRoom.revealed = true;
-    smRevealBtn.disabled     = true;
-    mobileRevealBtn.disabled = true;
-    socket.emit('reveal', { roomId: currentRoom.id });
-  }
-
-  smRevealBtn.addEventListener('click', doReveal);
-  mobileRevealBtn.addEventListener('click', doReveal);
-
-  function doReset() {
-    if (!currentRoom) return;
-    isRevealing = false;
-    myVote = null;
-    socket.emit('reset', { roomId: currentRoom.id });
-    toast(t('toast-new-round'), 'success');
-  }
-
-  smResetBtn.addEventListener('click', doReset);
-  mobileResetBtn.addEventListener('click', doReset);
-
-  if (smAutoRevealChk) {
-    smAutoRevealChk.addEventListener('change', () => {
-      if (!currentRoom) return;
-      const enabled = smAutoRevealChk.checked;
-      socket.emit('toggle-auto-reveal', { roomId: currentRoom.id, autoReveal: enabled });
-      toast(enabled ? t('toast-auto-reveal-on') : t('toast-auto-reveal-off'), 'info');
-    });
-  }
-
-  // ── Room code copy ────────────────────────────────────────────────────────
-  headerRoomCode.addEventListener('click', () => {
-    copyToClipboard(
-      urlRoomId,
-      () => toast(t('toast-code-copied', { id: urlRoomId }), 'success'),
-    );
-  });
-
-  // ── Deck modal ────────────────────────────────────────────────────────────
-  const deckModalCtl = initDeckModal({
-    getRoom: () => currentRoom,
-    onSave:  (deckType, customCards) => {
-      socket.emit('change-deck', { roomId: currentRoom.id, deckType, customCards });
-      myVote = null;
-    },
-  });
-
-  smChangeDeckBtn.addEventListener('click', deckModalCtl.open);
-  headerDeckBtn.addEventListener('click',   deckModalCtl.open);
-  mobileDeckBtn.addEventListener('click',   deckModalCtl.open);
-
-  initFacilitatorShortcuts({
-    canAct:   () => Boolean(isMaster && currentRoom),
-    onReveal: doReveal,
-    onReset:  doReset,
-  });
-
-  // ── Options modal ─────────────────────────────────────────────────────────
-  if (headerOptionsBtn && optionsModal) {
-    headerOptionsBtn.addEventListener('click', () => openModal(optionsModal));
-    if (optionsCloseBtn) optionsCloseBtn.addEventListener('click', () => closeModal(optionsModal));
-    optionsModal.addEventListener('click', e => { if (e.target === optionsModal) closeModal(optionsModal); });
-  }
-
-  // ── Name modal ────────────────────────────────────────────────────────────
-  headerNameBtn.addEventListener('click', () => {
-    if (optionsModal) closeModal(optionsModal);
-    nameModalInput.value = getSavedName();
-    openModal(nameModal, { initialFocus: nameModalInput });
-    nameModalInput.select();
-  });
-
-  function saveNameChange() {
-    const name = nameModalInput.value.trim();
-    if (!name) { toast(t('toast-name-empty'), 'error'); return; }
-    saveName(name);
-    if (currentRoom) socket.emit('update-name', { roomId: currentRoom.id, name });
-    closeModal(nameModal);
-    toast(t('toast-name-updated'), 'success');
-  }
-
-  nameModalSave.addEventListener('click',   saveNameChange);
-  nameModalCancel.addEventListener('click', () => closeModal(nameModal));
-  nameModalInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveNameChange(); });
-  nameModal.addEventListener('click', e => { if (e.target === nameModal) closeModal(nameModal); });
-
-  // ── Apply room state ──────────────────────────────────────────────────────
-
+  // ── Rendering ─────────────────────────────────────────────────────────────
   function applyRoomState(room) {
     currentRoom = room;
     applyRoomTheme(room.theme, urlRoomId); // no-op if you picked your own
@@ -301,119 +87,58 @@ export function initRoomPage(socket, urlRoomId) {
     headerOnline.textContent   = `${room.participants.length}`;
 
     const me = room.participants.find(p => p.id === socket.id);
-    const isSpec = me ? Boolean(me.isSpectator) : false;
-    if (me) {
-      headerMyName.textContent = me.name;
-      if (optionsCurrentName) optionsCurrentName.textContent = me.name;
-      isMaster = me.isMaster;
-    }
+    if (me) isMaster = me.isMaster;
 
-    // Available to everyone, host included: sitting a round out is now the
-    // only way to not vote, so the host needs the toggle as much as anyone.
-    if (optionsRoleBtn) {
-      optionsRoleBtn.classList.remove('hidden');
-      if (optionsRowSpectator) optionsRowSpectator.classList.remove('hidden');
-      if (optionsRoleText) optionsRoleText.textContent = isSpec ? t('role-spectator') : t('role-voter');
-      if (optionsRoleIcon) optionsRoleIcon.textContent = isSpec ? '👁️' : '🃏';
-      if (optionsCurrentRole) optionsCurrentRole.textContent = isSpec ? t('role-spectator') : t('role-voter');
-      const roleLabel = isSpec ? t('role-spectator') : t('role-voter');
-      if (roleLabel) {
-        optionsRoleBtn.title = roleLabel;
-        optionsRoleBtn.setAttribute('aria-label', roleLabel);
-      }
-    }
-
+    roomOptions.render(me, isMaster);
     quickActions.setHost(isMaster);
-    if (isMaster) {
-      showSMControls();
-      smCurrentDeck.textContent = getDeckLabel(room.deckType);
-      if (smAutoRevealChk) smAutoRevealChk.checked = Boolean(room.autoReveal);
-    } else {
-      hideSMControls();
-    }
-
-    const storyText = (room.storyTitle || '').trim();
-    if (storyTitleDisplay) {
-      if (storyText) {
-        storyTitleDisplay.textContent = storyText;
-        storyTitleDisplay.classList.add('has-title');
-      } else {
-        storyTitleDisplay.textContent = t('story-empty');
-        storyTitleDisplay.classList.remove('has-title');
-      }
-    }
-    if (storyTitleInput && document.activeElement !== storyTitleInput) {
-      storyTitleInput.value = storyText;
-    }
-
+    hostControls.render(room, isMaster);
+    storyTitle.render(room, isMaster);
     renderParticipants(participantsList, room, socket, { canKick: isMaster, canTransfer: isMaster });
 
-    const votingCtx = {
-      votingPhase, resultsPhase, votingPhaseTitle, votingPhaseSub,
-      voteStatusBar, voteStatusText, cardDeck, deckWrapper,
-      socket, currentRoom,
-      onVote: (val) => {
-        myVote = val;
-        selectVoteCard(cardDeck, val);
-        if (val != null) {
-          voteStatusBar.className    = 'vote-status-bar voted-state';
-          voteStatusText.textContent = t('vote-status-picked', { card: `"${val}"` });
-        } else {
-          voteStatusBar.className    = 'vote-status-bar';
-          voteStatusText.textContent = t('vote-status-text-init');
-        }
-      },
-    };
+    if (room.revealed) renderReveal(room);
+    else renderRound(room, me);
+  }
 
-    if (room.revealed) {
-      // The round as it stood at the reveal, not the live seats.
-      const round = room.results ? { ...room, participants: room.results } : room;
-      renderResults({ votingPhase, resultsPhase, resultsSubtitle, resultsCardsGrid, resultsStats }, round);
-      quickActions.render(round, isMaster);
+  function renderReveal(room) {
+    // The round as it stood at the reveal, not the live seats.
+    const round = room.results ? { ...room, participants: room.results } : room;
+    renderResults(resultsEls, round);
+    quickActions.render(round, isMaster);
 
-      if (!hasCelebratedThisReveal) {
-        maybeCelebrateReveal(round);
-        hasCelebratedThisReveal = true; // only ever attempt once per reveal, win or lose
-      }
-    } else {
-      hasCelebratedThisReveal = false;
-      quickActions.reset();
-
-      // Sync myVote from server state
-      if (me?.vote != null) myVote = me.vote;
-      else if (!me?.hasVoted) myVote = null;
-
-      renderVoting(votingCtx, room, myVote, isSpec);
-    }
-
-    // SM progress bar
-    if (isMaster) {
-      const voters = eligibleVoters(room.participants);
-      const voted  = voters.filter(p => p.hasVoted).length;
-      const total  = voters.length;
-      const pct    = total > 0 ? Math.round((voted / total) * 100) : 0;
-      smProgressFill.style.width = `${pct}%`;
-      smProgressText.textContent = t('progress-text', { voted, total });
-      if (room.revealed || voted === 0) isRevealing = false;
-      smRevealBtn.disabled       = room.revealed || isRevealing || voted === 0;
-      mobileRevealBtn.disabled   = smRevealBtn.disabled;
-      smRevealBtn.classList.toggle('is-ready', !room.revealed && total > 0 && voted === total);
+    if (!hasCelebrated) {
+      maybeCelebrateReveal(round);
+      hasCelebrated = true;
     }
   }
 
+  function renderRound(room, me) {
+    hasCelebrated = false;
+    quickActions.reset();
+
+    if (me?.vote != null) myVote = me.vote;
+    else if (!me?.hasVoted) myVote = null;
+
+    renderVoting({ ...votingEls, socket, currentRoom: room, onVote }, room, myVote, Boolean(me?.isSpectator));
+  }
+
+  function onVote(card) {
+    myVote = card;
+    selectVoteCard(cardDeck, card);
+    renderVoteStatus(votingEls, card);
+  }
+
   // ── Socket events ─────────────────────────────────────────────────────────
-  socket.on('room-joined', ({ room, isMaster: isM, sessionToken }) => {
-    isMaster = isM;
+  socket.on('room-joined', ({ room, isMaster: joinedAsMaster, sessionToken }) => {
+    isMaster = joinedAsMaster;
     setSessionToken(urlRoomId, sessionToken);
-    joinModal.classList.add('hidden');
-    roomUi.classList.remove('hidden');
-    applyRoomState(room); // loads the QR once, via showSMControls, if isM
-    window._isInScrumRoom = true;
-    window._scrumSocket   = socket;
+    document.getElementById('join-modal').classList.add('hidden');
+    document.getElementById('room-ui').classList.remove('hidden');
+    applyRoomState(room);
+    isJoined = true;
     requestWakeLock();
   });
 
-  socket.on('room-state',   ({ room }) => applyRoomState(room));
+  socket.on('room-state', ({ room }) => applyRoomState(room));
 
   socket.on('became-master', () => {
     isMaster = true;
@@ -421,143 +146,55 @@ export function initRoomPage(socket, urlRoomId) {
     if (currentRoom) {
       currentRoom.masterId = socket.id;
       currentRoom.participants.forEach(p => { p.isMaster = (p.id === socket.id); });
-      applyRoomState(currentRoom); // loads the QR once, via showSMControls
+      applyRoomState(currentRoom);
     }
   });
 
-  // `superseded` means this tab's seat moved to another tab of the same
-  // browser — they share the reconnect token — not that the host removed us.
+  // `superseded`: this tab's seat moved to another tab of the same browser,
+  // which shares the reconnect token. The host did not remove anyone.
   socket.on('kicked', ({ reason } = {}) => {
-    window._isInScrumRoom = false;
+    isJoined    = false;
     currentRoom = null;
     const moved = reason === 'superseded';
     toast(t(moved ? 'toast-superseded' : 'toast-kicked'), moved ? 'info' : 'error');
     setTimeout(() => { window.location.href = '/'; }, 2000);
   });
 
-  socket.on('error',      ({ message }) => toast(message, 'error'));
-  const onlineIndicator = headerOnline.closest('.online-indicator');
+  socket.on('error', ({ message }) => toast(message, 'error'));
   socket.on('disconnect', () => {
     onlineIndicator?.classList.add('is-offline');
     toast(t('toast-disconnect'), 'error');
   });
   socket.io.on('reconnect', () => toast(t('toast-reconnected'), 'success'));
 
-  // Single re-join point. `connect` fires for every established connection —
-  // socket.io's own reconnect as well as a manual `.connect()` from the
-  // visibilitychange handler — where the manager-level `reconnect` event
-  // covers only the former. Gated on `_isInScrumRoom`, which is set once the
-  // first join succeeded, so the initial connection still goes through the
-  // normal join flow instead of auto-joining behind the modal.
+  // The only place that rejoins. `connect` also covers a manual connect()
+  // (see the visibility handler below), which `reconnect` does not.
   socket.on('connect', () => {
     onlineIndicator?.classList.remove('is-offline');
-    if (!urlRoomId || !window._isInScrumRoom) return;
-    const savedSpec = getSpectatorPref(urlRoomId);
-    socket.emit('join-room', {
-      roomId:       urlRoomId,
-      name:         getSavedName() || 'Anoniem',
-      isSpectator:  savedSpec,
-      sessionToken: getSessionToken(urlRoomId),
-    });
+    if (isJoined) joinFlow.rejoin();
   });
 
-  // ── Shared per-device options & app version ──────────────────────────────
-  const sharedOptions = initSharedOptions();
+  // ── Page events ───────────────────────────────────────────────────────────
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && isJoined) {
+      requestWakeLock();
+      // Do not rejoin here: a live connection still has its seat, and every
+      // join broadcasts to the whole room.
+      if (socket.disconnected) socket.connect();
+    } else if (document.visibilityState === 'hidden') {
+      releaseWakeLock();
+    }
+  });
 
-  // ── Konami code → slot machine ────────────────────────────
-  // Not gated on the confetti preference: that one covers surprises the app
-  // springs on you, and this one you typed ten keys to get.
+  document.getElementById('header-room-code').addEventListener('click', () => {
+    copyToClipboard(urlRoomId, () => toast(t('toast-code-copied', { id: urlRoomId }), 'success'));
+  });
+
+  // Ignores the confetti preference: that covers surprises, and this one you typed ten keys for.
   onKonami(() => {
     if (!currentRoom || currentRoom.revealed) return;
     spinDeck(cardDeck, currentRoom.deck, (card) => toast(t('toast-jackpot', { card })));
   });
-
-  // ── Join flow ─────────────────────────────────────────────────────────────
-  // `?autojoin=1` comes from creating a room while choosing to play on this
-  // device: the name was captured on that form, so asking for it again in the
-  // modal would be a pointless extra click. A URL parameter rather than a
-  // stored flag, so it cannot go stale and get replayed on an unrelated visit.
-  const wantsAutoJoin = new URLSearchParams(window.location.search).get('autojoin') === '1';
-
-  fetch(`/api/rooms/${urlRoomId}`)
-    .then(r => r.json())
-    .then(data => {
-      if (!data.exists) {
-        toast(t('toast-room-not-found', { id: urlRoomId }), 'error');
-        setTimeout(() => { window.location.href = '/'; }, 2500);
-        return;
-      }
-      applyRoomTheme(data.theme, urlRoomId);
-      joinModalRoom.textContent = `📍 ${data.name || urlRoomId}`;
-      if (modalSpectatorChk) modalSpectatorChk.checked = getSpectatorPref(urlRoomId);
-      modalNameInput.value = getSavedName();
-
-      if (wantsAutoJoin && getSavedName()) {
-        doJoinRoom(getSavedName(), false);
-        return;
-      }
-      modalNameInput.focus();
-    })
-    .catch(() => {
-      modalNameInput.value = getSavedName();
-    });
-
-  function doJoinRoom(name, isSpectator) {
-    name = (name || modalNameInput.value).trim();
-    if (!name) { toast(t('toast-enter-name'), 'error'); modalNameInput.focus(); return; }
-    saveName(name);
-    if (isSpectator === undefined && modalSpectatorChk) {
-      isSpectator = modalSpectatorChk.checked;
-    }
-    setSpectatorPref(urlRoomId, Boolean(isSpectator));
-    window._scrumSocket = socket;
-    socket.emit('join-room', {
-      roomId:       urlRoomId,
-      name,
-      isSpectator:  Boolean(isSpectator),
-      sessionToken: getSessionToken(urlRoomId),
-    });
-  }
-
-  function toggleSpectator(targetSpec) {
-    if (!currentRoom) return;
-    const me = currentRoom.participants.find(p => p.id === socket.id);
-    const newSpec = targetSpec !== undefined ? targetSpec : !(me && me.isSpectator);
-    setSpectatorPref(urlRoomId, newSpec);
-    socket.emit('toggle-spectator', { roomId: currentRoom.id, isSpectator: newSpec });
-    toast(newSpec ? t('toast-spectator-on') : t('toast-spectator-off'), 'info');
-  }
-
-  if (optionsRoleBtn) {
-    optionsRoleBtn.addEventListener('click', () => toggleSpectator());
-  }
-  if (btnSwitchToVoter) {
-    btnSwitchToVoter.addEventListener('click', () => toggleSpectator(false));
-  }
-  if (headerLeaveBtn) {
-    headerLeaveBtn.addEventListener('click', async () => {
-      if (await confirmDialog(t('confirm-leave-room'), { danger: true })) {
-        socket.disconnect();
-        window.location.href = '/';
-      }
-    });
-  }
-  if (btnClaimSm) {
-    btnClaimSm.addEventListener('click', async () => {
-      if (!currentRoom) return;
-      if (await confirmDialog(t('confirm-claim-sm'))) {
-        if (optionsModal) closeModal(optionsModal);
-        socket.emit('claim-master', { roomId: currentRoom.id });
-      }
-    });
-  }
-
-  modalJoinBtn.addEventListener('click', () => doJoinRoom());
-  if (modalNameInput) {
-    modalNameInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') doJoinRoom();
-    });
-  }
 
   window.addEventListener('lang-changed', () => {
     quickActions.refresh();
