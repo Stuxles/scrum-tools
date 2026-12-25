@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Scrum Poker presenter-scherm — toon de sessie op een groot scherm." />
+  <meta name="description" content="Scrum Poker presenterscherm: toon de sessie op een groot scherm." />
   <title>Scrum Poker — Presenter</title>
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>" />
@@ -93,7 +93,7 @@
           aria-controls="presenter-side" title="Inklappen">
           <span id="presenter-side-toggle-glyph" aria-hidden="true">»</span>
         </button>
-        <button class="btn btn-secondary btn-icon" id="presenter-options-btn" title="Opties & instellingen"
+        <button class="btn btn-secondary btn-icon" id="presenter-options-btn" title="Instellingen"
           data-i18n-title="options-btn-title"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
     </header>
@@ -103,7 +103,7 @@
     <button class="presenter-story-add" id="presenter-story-add" data-i18n="story-add">+ Actueel issue</button>
 
     <div class="presenter-story hidden" id="presenter-story">
-      <span class="story-banner-label" id="story-label" data-i18n="story-label">Actueel Issue:</span>
+      <span class="story-banner-label" id="story-label" data-i18n="story-label">Actueel issue:</span>
       <input type="text" id="presenter-story-input" aria-labelledby="story-label" class="input presenter-story-input"
         placeholder="Bijv. Login refactor (#104)" maxlength="200" data-i18n-placeholder="story-placeholder" />
       <button class="btn btn-secondary btn-sm" id="presenter-story-clear" title="Issue wissen" data-i18n-title="story-clear-title" aria-label="Issue wissen" data-i18n-aria-label="story-clear-title">✕</button>
@@ -183,7 +183,7 @@
     <div id="options-modal" class="modal-overlay hidden" role="dialog" aria-modal="true"
       aria-labelledby="options-modal-title">
       <div class="modal-box" style="max-width: 440px;">
-        <h2 class="modal-title" id="options-modal-title" data-i18n="options-modal-title">Opties &amp; Instellingen</h2>
+        <h2 class="modal-title" id="options-modal-title" data-i18n="options-modal-title">Instellingen</h2>
         <p class="modal-subtitle" data-i18n="presenter-options-sub">Instellingen van dit scherm.</p>
 
         <div class="options-list">
@@ -264,7 +264,7 @@
             <p class="quick-actions-hint" id="qa-template-hint" data-i18n="qa-template-hint">{value} wordt de gekozen kaart. Eén commando per regel. Bewaard op dit apparaat.</p>
             <div class="quick-actions-row">
               <button class="btn btn-primary btn-sm" id="qa-template-save" data-i18n="story-btn-save">Opslaan</button>
-              <button class="btn btn-secondary btn-sm" id="qa-template-reset" data-i18n="qa-template-reset">Standaard</button>
+              <button class="btn btn-secondary btn-sm" id="qa-template-reset" data-i18n="qa-template-reset">Herstellen</button>
             </div>
           </div>
 
@@ -292,11 +292,10 @@
     <div id="deck-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="deck-modal-title">
       <div class="modal-box">
         <h2 class="modal-title" id="deck-modal-title" data-i18n="deck-modal-title">Kaartdek wijzigen</h2>
-        <p class="modal-subtitle" data-i18n="deck-modal-subtitle">Het huidige deck wordt vervangen en alle stemmen worden
-          gereset.</p>
+        <p class="modal-subtitle" data-i18n="deck-modal-subtitle">Alle stemmen van deze ronde vervallen.</p>
 
         <div class="field">
-          <label class="field-label" for="deck-modal-type" data-i18n="deck-modal-label">Dek type</label>
+          <label class="field-label" for="deck-modal-type" data-i18n="deck-modal-label">Kaartdek</label>
           <select class="input" id="deck-modal-type">
             <option value="standard" data-i18n="deck-standard">Standaard — 0 1 2 3 4 5 6 8 12 16 24 32 40 ♾️ ❓ ☕</option>
             <option value="fibonacci" data-i18n="deck-fibonacci">Fibonacci — 0 1 2 3 5 8 13 21 34 55 89 ❓ ☕</option>
@@ -306,15 +305,14 @@
         </div>
 
         <div class="field hidden" id="deck-modal-custom-field">
-          <label class="field-label" for="deck-modal-custom" data-i18n="deck-modal-custom-label">Kaarten
-            (komma-gescheiden)</label>
-          <input class="input" id="deck-modal-custom" type="text" placeholder="1, 2, 4, 8, 16, ?"
+          <label class="field-label" for="deck-modal-custom" data-i18n="deck-modal-custom-label">Kaarten, gescheiden door komma's</label>
+          <input class="input" id="deck-modal-custom" type="text" placeholder="1, 2, 4, 8, 16, ❓"
             data-i18n-placeholder="placeholder-custom-cards" />
         </div>
 
         <div class="modal-actions">
-          <button class="btn btn-primary" id="deck-modal-save" style="flex:1;" data-i18n="deck-modal-save">Toepassen</button>
-          <button class="btn btn-secondary" id="deck-modal-cancel" data-i18n="deck-modal-cancel">Annuleer</button>
+          <button class="btn btn-primary" id="deck-modal-save" style="flex:1;" data-i18n="deck-modal-save">Wijzigen</button>
+          <button class="btn btn-secondary" id="deck-modal-cancel" data-i18n="deck-modal-cancel">Annuleren</button>
         </div>
       </div>
     </div>
@@ -323,7 +321,7 @@
       <div class="presenter-closed-box glass">
         <div class="presenter-empty-icon" aria-hidden="true">🚪</div>
         <p data-i18n="presenter-closed">Deze room bestaat niet meer.</p>
-        <a href="/" class="btn btn-primary" data-i18n="modal-back-btn">← Terug naar home</a>
+        <a href="/" class="btn btn-primary" data-i18n="modal-back-btn">← Terug naar start</a>
       </div>
     </div>
 

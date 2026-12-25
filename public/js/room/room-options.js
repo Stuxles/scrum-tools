@@ -14,7 +14,6 @@ import { toast } from '../utils/toast.js';
  */
 export function initRoomOptions({ socket, roomId, getRoom }) {
   const optionsModal = document.getElementById('options-modal');
-  const headerMyName = document.getElementById('header-my-name');
   const currentName  = document.getElementById('options-current-name');
   const currentRole  = document.getElementById('options-current-role');
   const spectatorRow = document.getElementById('options-row-spectator');
@@ -45,34 +44,29 @@ export function initRoomOptions({ socket, roomId, getRoom }) {
   document.getElementById('btn-switch-to-voter').addEventListener('click', () => toggleSpectator(false));
 
   document.getElementById('header-leave-btn').addEventListener('click', async () => {
-    if (!await confirmDialog(t('confirm-leave-room'), { danger: true })) return;
+    if (!await confirmDialog(t('confirm-leave-room'), { title: t('confirm-leave-title'), confirmText: t('confirm-leave-ok'), danger: true })) return;
     socket.disconnect();
     window.location.href = '/';
   });
 
   claimBtn.addEventListener('click', async () => {
     if (!getRoom()) return;
-    if (!await confirmDialog(t('confirm-claim-sm'))) return;
+    if (!await confirmDialog(t('confirm-claim-sm'), { title: t('confirm-claim-title'), confirmText: t('claim-sm-btn-text') })) return;
     closeModal(optionsModal);
     socket.emit('claim-master', { roomId: getRoom().id });
   });
 
   function render(me, isMaster) {
-    if (me) {
-      headerMyName.textContent = me.name;
-      currentName.textContent  = me.name;
-    }
+    if (me) currentName.textContent = me.name;
 
     // Everyone gets the role switch, the host included: sitting out is the only way not to vote.
     const isSpectator = Boolean(me?.isSpectator);
-    const roleLabel   = isSpectator ? t('role-spectator') : t('role-voter');
     roleBtn.classList.remove('hidden');
     spectatorRow.classList.remove('hidden');
-    roleText.textContent    = roleLabel;
-    roleIcon.textContent    = isSpectator ? '👁️' : '🃏';
-    currentRole.textContent = roleLabel;
-    roleBtn.title           = roleLabel;
-    roleBtn.setAttribute('aria-label', roleLabel);
+    currentRole.textContent = t(isSpectator ? 'role-spectator' : 'role-voter');
+    // The button says what it does, the line next to it what you are now.
+    roleText.textContent    = t(isSpectator ? 'btn-switch-to-voter' : 'btn-switch-to-spectator');
+    roleIcon.textContent    = isSpectator ? '🃏' : '👁️';
 
     claimBtn.classList.toggle('hidden', isMaster);
     claimRow.classList.toggle('hidden', isMaster);

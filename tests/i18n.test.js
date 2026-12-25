@@ -1,7 +1,7 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { t, translations } from '../public/js/utils/i18n.js';
+import { t, translateServerMsg, translations } from '../public/js/utils/i18n.js';
 
 // t() reads the language from localStorage and the theme from <html
 // data-theme>. Node has neither, so both are stubbed here.
@@ -88,5 +88,31 @@ describe('translated attributes in the HTML', () => {
         for (const l of ['nl', 'en']) assert.ok(translations[l][key], `${l}: ${key} missing`);
       }
     });
+
+    // The HTML text shows until the script runs, so a reworded string would
+    // flash its old version on every load.
+    test(`${page}.html: the text in the page is the Dutch translation`, () => {
+      for (const [, key, text] of html.matchAll(/ data-i18n="([^"]+)"[^>]*>([^<]*)</g)) {
+        assert.strictEqual(text.trim().replace(/\s+/g, ' '), translations.nl[key], key);
+      }
+    });
   }
+});
+
+// Every toast passes through translateServerMsg(), our own texts included. One
+// that contains a phrase from a server error would be swapped for another text.
+describe('our own messages survive the server message filter', () => {
+  test('no toast text is mistaken for a server error', () => {
+    const saved = globalThis.localStorage;
+    try {
+      for (const l of ['nl', 'en']) {
+        globalThis.localStorage = { getItem: () => l };
+        for (const [key, text] of Object.entries(translations[l])) {
+          if (key.startsWith('toast-')) assert.strictEqual(translateServerMsg(text), text, `${l}: ${key}`);
+        }
+      }
+    } finally {
+      globalThis.localStorage = saved;
+    }
+  });
 });
