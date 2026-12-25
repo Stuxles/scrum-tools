@@ -1,5 +1,6 @@
 import { rooms, canControlRoom } from '../../store/rooms.js';
-import { broadcastRoomState, emitToSocket, hasConnectedParticipant, isRoomUnattended, scheduleEmptyRoomCleanup } from '../../utils/broadcast.js';
+import { broadcastRoomState, emitToSocket } from '../../utils/broadcast.js';
+import { hasConnectedParticipant, isRoomUnattended, scheduleEmptyRoomCleanup } from '../../utils/roomLifecycle.js';
 import { normalizeRoomId }    from '../../utils/roomId.js';
 import { applyAutoReveal }    from '../../utils/autoReveal.js';
 import { scheduleMasterHandover } from './masterHandlers.js';

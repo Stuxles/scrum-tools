@@ -4,11 +4,8 @@ import {
   MAX_ROOMS, MAX_ROOMS_PER_IP, MAX_PARTICIPANTS_PER_ROOM, MAX_DISPLAYS_PER_ROOM, TRUST_PROXY,
 } from '../../config.js';
 import { generateRoomId, normalizeRoomId } from '../../utils/roomId.js';
-import {
-  broadcastRoomState,
-  scheduleRoomCleanup,
-  scheduleEmptyRoomCleanup,
-} from '../../utils/broadcast.js';
+import { broadcastRoomState } from '../../utils/broadcast.js';
+import { scheduleRoomCleanup, scheduleEmptyRoomCleanup } from '../../utils/roomLifecycle.js';
 import { cleanText }           from '../../utils/cleanText.js';
 import { generateSessionToken, normalizeSessionToken } from '../../utils/sessionToken.js';
 import { info, warn }          from '../../utils/logger.js';
