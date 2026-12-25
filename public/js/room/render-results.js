@@ -29,9 +29,17 @@ export function renderResults(ctx, room) {
 
   resultsSubtitle.textContent = t('progress-text', { voted: voters.length, total: eligible.length });
 
-  document.documentElement.style.setProperty('--card-count', String(eligible.length)); // for --reveal-time
+  setCardCount(eligible.length);
   renderCards(resultsCardsGrid, eligible, isNewReveal);
   renderStats(resultsStats, room);
+}
+
+/**
+ * The CSS times the reveal by this, and fits the cards on a low presenter screen.
+ * @param {number} count
+ */
+export function setCardCount(count) {
+  document.documentElement.style.setProperty('--card-count', String(Math.max(count, 1)));
 }
 
 /**

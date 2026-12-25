@@ -13,7 +13,7 @@ import { toast }              from '../utils/toast.js';
 import { t }                  from '../utils/i18n.js';
 import { onThemeChange, wearRoomTheme } from '../theme.js';
 import { renderParticipants } from '../room/render-users.js';
-import { renderResults, cardSizeFor } from '../room/render-results.js';
+import { renderResults, cardSizeFor, setCardCount } from '../room/render-results.js';
 import { fetchQr }            from '../room/qr-module.js';
 import { initQuickActions }   from '../room/quick-actions.js';
 import { eligibleVoters, isLobby } from '../utils/stats.js';
@@ -278,6 +278,7 @@ export function initPresenterPage(socket, urlRoomId) {
     tableWrap.classList.toggle('hidden', !hasPeople || room.revealed);
     if (!room.revealed) {
       waitingGrid.dataset.size = cardSizeFor(voters.length);
+      setCardCount(voters.length);
       renderWaitingSeats(waitingGrid, voters);
     }
 
