@@ -14,7 +14,7 @@ import { test, describe, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { initBroadcast } from '../src/utils/broadcast.js';
 import { rooms, deleteRoom } from '../src/store/rooms.js';
-import { handleVote, handleToggleSpectator } from '../src/socket/handlers/roomHandlers.js';
+import { handleVote, handleToggleSpectator } from '../src/socket/handlers/voteHandlers.js';
 
 /** Sockets the stub `io` knows, each recording the room states it was sent. */
 const sockets = new Map();

@@ -3,7 +3,7 @@ import { DECKS, DECK_MIN_CARDS, parseCustomDeck, parseRoomTheme } from '../../co
 import { broadcastRoomState } from '../../utils/broadcast.js';
 import { normalizeRoomId }  from '../../utils/roomId.js';
 import { applyAutoReveal, countVoters, revealRoom } from '../../utils/autoReveal.js';
-import { cleanText }      from './roomHandlers.js';
+import { cleanText }        from '../../utils/cleanText.js';
 import { info }             from '../../utils/logger.js';
 
 /** @param {import('socket.io').Socket} socket */
@@ -61,22 +61,6 @@ export function handleChangeDeck(socket, { roomId, deckType, customCards }) {
     p.vote     = null;
     p.hasVoted = false;
   }
-  broadcastRoomState(roomId);
-}
-
-/** @param {import('socket.io').Socket} socket */
-export function handleUpdateName(socket, { roomId, name }) {
-  roomId = normalizeRoomId(roomId);
-  const room = rooms[roomId];
-  if (!room || !room.participants[socket.id]) return;
-
-  name = cleanText(name, 40, '');
-  if (!name) return;
-
-  // Keep masterName in sync when the SM renames themselves
-  if (room.masterId === socket.id) room.masterName = name;
-
-  room.participants[socket.id].name = name;
   broadcastRoomState(roomId);
 }
 

@@ -9,30 +9,10 @@ import {
   scheduleRoomCleanup,
   scheduleEmptyRoomCleanup,
 } from '../../utils/broadcast.js';
-import { applyAutoReveal }     from '../../utils/autoReveal.js';
+import { cleanText }           from '../../utils/cleanText.js';
 import { generateSessionToken, normalizeSessionToken } from '../../utils/sessionToken.js';
 import { info, warn }          from '../../utils/logger.js';
 import { forwardedClientIp }   from '../../utils/clientIp.js';
-
-/**
- * Trim first, then fall back to the default — `('   ' || 'Anoniem').trim()`
- * picks the whitespace string *before* trimming it and yields '', leaving a
- * participant with a blank display name.
- *
- * `String(raw ?? '')` before anything else is what makes this safe on a
- * payload field that is not text. `update-name` hand-rolled its own version
- * without it and threw a TypeError on `{ name: 42 }` — caught by the safe
- * dispatch, so the client just got "something went wrong". Exported so every
- * handler that cleans a user-supplied string shares one rule.
- *
- * @param {unknown} raw
- * @param {number}  maxLength
- * @param {string}  fallback
- * @returns {string}
- */
-export function cleanText(raw, maxLength, fallback) {
-  return String(raw ?? '').trim().slice(0, maxLength) || fallback;
-}
 
 /**
  * The address a socket connected from, for the per-IP room cap.
@@ -343,42 +323,17 @@ export function handleJoinRoom(io, socket, { roomId, name, isSpectator, sessionT
 }
 
 /** @param {import('socket.io').Socket} socket */
-export function handleVote(socket, { roomId, vote }) {
-  roomId = normalizeRoomId(roomId);
-  const room = rooms[roomId];
-  if (!room || !room.participants[socket.id]) return;
-  if (room.revealed) return;
-
-  if (vote === null || vote === '' || vote === undefined) {
-    room.participants[socket.id].vote     = null;
-    room.participants[socket.id].hasVoted = false;
-    broadcastRoomState(roomId);
-    return;
-  }
-
-  const voteStr = String(vote).trim().slice(0, 20);
-  if (!room.deck.includes(voteStr)) return;
-
-  room.participants[socket.id].isSpectator = false;
-  room.participants[socket.id].vote     = voteStr;
-  room.participants[socket.id].hasVoted = true;
-  applyAutoReveal(room);
-  broadcastRoomState(roomId);
-}
-
-/** @param {import('socket.io').Socket} socket */
-export function handleToggleSpectator(socket, { roomId, isSpectator }) {
+export function handleUpdateName(socket, { roomId, name }) {
   roomId = normalizeRoomId(roomId);
   const room = rooms[roomId];
   if (!room || !room.participants[socket.id]) return;
 
-  const p = room.participants[socket.id];
-  p.isSpectator = Boolean(isSpectator);
-  if (p.isSpectator) {
-    p.vote     = null;
-    p.hasVoted = false;
-    // The remaining voters may now all have voted
-    applyAutoReveal(room);
-  }
+  name = cleanText(name, 40, '');
+  if (!name) return;
+
+  // Keep masterName in sync when the SM renames themselves
+  if (room.masterId === socket.id) room.masterName = name;
+
+  room.participants[socket.id].name = name;
   broadcastRoomState(roomId);
 }

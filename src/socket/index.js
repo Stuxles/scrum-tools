@@ -3,9 +3,10 @@
  * Wires all event handlers and attaches the per-socket rate limiter.
  */
 
-import { handleCreateRoom, handleJoinRoom, handleWatchRoom, handleVote, handleToggleSpectator } from './handlers/roomHandlers.js';
+import { handleCreateRoom, handleJoinRoom, handleWatchRoom, handleUpdateName } from './handlers/roomHandlers.js';
+import { handleVote, handleToggleSpectator } from './handlers/voteHandlers.js';
 import { handleClaimMaster, handleTransferMaster } from './handlers/masterHandlers.js';
-import { handleReveal, handleReset, handleChangeDeck, handleUpdateName, handleUpdateStoryTitle, handleToggleAutoReveal, handleSetRoomTheme } from './handlers/smHandlers.js';
+import { handleReveal, handleReset, handleChangeDeck, handleUpdateStoryTitle, handleToggleAutoReveal, handleSetRoomTheme } from './handlers/smHandlers.js';
 import { handleKickUser, handleDisconnect }              from './handlers/connectionHandlers.js';
 import { debug, warn, error as logError }                from '../utils/logger.js';
 import { SOCKET_RATE_LIMIT_MAX, SOCKET_RATE_LIMIT_WINDOW_MS } from '../config.js';
