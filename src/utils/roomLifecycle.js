@@ -1,6 +1,6 @@
 /** When a room is deleted: the 24h cleanup and the empty-room countdown. */
 
-import { rooms, deleteRoom } from '../store/rooms.js';
+import { rooms, deleteRoom, isConnected } from '../store/rooms.js';
 import { emitToSocket }      from './broadcast.js';
 import { info }              from './logger.js';
 import { ROOM_CLEANUP_INTERVAL_MS, RECONNECT_GRACE_PERIOD_MS, SCREEN_ONLY_ROOM_MS } from '../config.js';
@@ -54,7 +54,7 @@ export function scheduleRoomCleanup(roomId) {
  * @returns {boolean}
  */
 export function hasConnectedParticipant(room) {
-  return Object.values(room.participants).some(p => p.connected !== false);
+  return Object.values(room.participants).some(isConnected);
 }
 
 /**

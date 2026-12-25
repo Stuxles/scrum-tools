@@ -1,4 +1,4 @@
-import { rooms, canControlRoom, assignMaster, findHeir } from '../../store/rooms.js';
+import { rooms, canControlRoom, assignMaster, findHeir, isConnected } from '../../store/rooms.js';
 import { broadcastRoomState, emitToSocket } from '../../utils/broadcast.js';
 import { hasConnectedParticipant, isRoomUnattended, scheduleEmptyRoomCleanup } from '../../utils/roomLifecycle.js';
 import { normalizeRoomId }    from '../../utils/roomId.js';
@@ -75,7 +75,7 @@ export function expireParticipantGrace(roomId, socketId) {
   const room = rooms[roomId];
   if (!room) return;
   const p = room.participants[socketId];
-  if (!p || p.connected !== false) return; // already reconnected or already gone
+  if (!p || isConnected(p)) return; // already reconnected or already gone
 
   const name      = p.name || socketId;
   const wasMaster = room.masterId === socketId;
@@ -155,9 +155,7 @@ export function handleDisconnect(io, socket) {
       PARTICIPANT_GRACE_MS,
     );
 
-    const activeRemaining = Object.values(room.participants).filter(p => p.connected !== false);
-
-    if (activeRemaining.length === 0) {
+    if (!hasConnectedParticipant(room)) {
       broadcastRoomState(roomId);
       // The countdown starts now even with a presenter screen still watching.
       // The screen keeps the room alive for SCREEN_ONLY_ROOM_MS from here; the

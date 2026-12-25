@@ -49,6 +49,31 @@ export function deleteRoom(roomId) {
 }
 
 /**
+ * A dropped participant keeps their seat for a while; this tells the two apart.
+ * @param {Participant} participant
+ * @returns {boolean}
+ */
+export function isConnected(participant) {
+  return participant.connected !== false;
+}
+
+/** @param {Participant} participant */
+export function clearVote(participant) {
+  participant.vote     = null;
+  participant.hasVoted = false;
+}
+
+/**
+ * Hide the results and wipe every vote.
+ * @param {Room} room
+ */
+export function startNewRound(room) {
+  room.revealed = false;
+  room.results  = null;
+  Object.values(room.participants).forEach(clearVote);
+}
+
+/**
  * Drop the absent host's claim on the role.
  * @param {Room} room
  */
@@ -78,7 +103,7 @@ export function assignMaster(room, participant) {
  * @returns {Participant|null}
  */
 export function findHeir(room) {
-  return Object.values(room.participants).find(p => p.connected !== false) ?? null;
+  return Object.values(room.participants).find(isConnected) ?? null;
 }
 
 /**
@@ -133,7 +158,7 @@ export function sanitizeRoom(room, viewerSocketId = null) {
       vote:        (room.revealed || (viewerSocketId && p.id === viewerSocketId)) ? p.vote : null,
       isMaster:    p.id === room.masterId,
       isSpectator: Boolean(p.isSpectator),
-      connected:   p.connected !== false,
+      connected:   isConnected(p),
     })),
   };
 }

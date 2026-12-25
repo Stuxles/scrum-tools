@@ -1,6 +1,6 @@
 /** Voting, and sitting a round out. */
 
-import { rooms }              from '../../store/rooms.js';
+import { rooms, clearVote }   from '../../store/rooms.js';
 import { broadcastRoomState } from '../../utils/broadcast.js';
 import { normalizeRoomId }    from '../../utils/roomId.js';
 import { applyAutoReveal }    from '../../utils/autoReveal.js';
@@ -9,12 +9,11 @@ import { applyAutoReveal }    from '../../utils/autoReveal.js';
 export function handleVote(socket, { roomId, vote }) {
   roomId = normalizeRoomId(roomId);
   const room = rooms[roomId];
-  if (!room || !room.participants[socket.id]) return;
-  if (room.revealed) return;
+  const voter = room?.participants[socket.id];
+  if (!voter || room.revealed) return;
 
   if (vote === null || vote === '' || vote === undefined) {
-    room.participants[socket.id].vote     = null;
-    room.participants[socket.id].hasVoted = false;
+    clearVote(voter);
     broadcastRoomState(roomId);
     return;
   }
@@ -22,9 +21,9 @@ export function handleVote(socket, { roomId, vote }) {
   const voteStr = String(vote).trim().slice(0, 20);
   if (!room.deck.includes(voteStr)) return;
 
-  room.participants[socket.id].isSpectator = false;
-  room.participants[socket.id].vote     = voteStr;
-  room.participants[socket.id].hasVoted = true;
+  voter.isSpectator = false;
+  voter.vote        = voteStr;
+  voter.hasVoted    = true;
   applyAutoReveal(room);
   broadcastRoomState(roomId);
 }
@@ -33,13 +32,12 @@ export function handleVote(socket, { roomId, vote }) {
 export function handleToggleSpectator(socket, { roomId, isSpectator }) {
   roomId = normalizeRoomId(roomId);
   const room = rooms[roomId];
-  if (!room || !room.participants[socket.id]) return;
+  const participant = room?.participants[socket.id];
+  if (!participant) return;
 
-  const p = room.participants[socket.id];
-  p.isSpectator = Boolean(isSpectator);
-  if (p.isSpectator) {
-    p.vote     = null;
-    p.hasVoted = false;
+  participant.isSpectator = Boolean(isSpectator);
+  if (participant.isSpectator) {
+    clearVote(participant);
     // The remaining voters may now all have voted
     applyAutoReveal(room);
   }

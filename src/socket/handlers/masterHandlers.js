@@ -1,6 +1,6 @@
 /** Who holds the Scrum Master role: claiming it, handing it over, and losing it by leaving. */
 
-import { rooms, assignMaster, clearMasterClaim, findHeir } from '../../store/rooms.js';
+import { rooms, assignMaster, clearMasterClaim, findHeir, isConnected } from '../../store/rooms.js';
 import { broadcastRoomState } from '../../utils/broadcast.js';
 import { normalizeRoomId }    from '../../utils/roomId.js';
 import { MASTER_GRACE_MS }    from '../../config.js';
@@ -32,11 +32,12 @@ export function handleTransferMaster(io, socket, { roomId, targetId } = {}) {
   roomId = normalizeRoomId(roomId);
   const room = rooms[roomId];
   if (!room || room.masterId !== socket.id || !targetId || targetId === socket.id) return;
-  if (!room.participants[targetId] || room.participants[targetId].connected === false) return;
+  const target = room.participants[targetId];
+  if (!target || !isConnected(target)) return;
 
   const fromName = room.participants[socket.id]?.name || socket.id;
-  const toName   = room.participants[targetId].name   || targetId;
-  assignMaster(room, room.participants[targetId]);
+  const toName   = target.name || targetId;
+  assignMaster(room, target);
   io.to(targetId).emit('became-master', {});
   broadcastRoomState(roomId);
   info('transfer-master', `SM transferred from ${fromName} to ${toName} in room ${roomId}`);

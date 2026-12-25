@@ -1,4 +1,4 @@
-import { rooms, canControlRoom } from '../../store/rooms.js';
+import { rooms, canControlRoom, startNewRound } from '../../store/rooms.js';
 import { DECKS, DECK_MIN_CARDS, parseCustomDeck, parseRoomTheme } from '../../config.js';
 import { broadcastRoomState } from '../../utils/broadcast.js';
 import { normalizeRoomId }  from '../../utils/roomId.js';
@@ -25,12 +25,7 @@ export function handleReset(socket, { roomId }) {
   if (!room || !canControlRoom(room, socket.id)) return;
 
   info('reset', `${roomId}: new round`);
-  room.revealed = false;
-  room.results  = null;
-  for (const p of Object.values(room.participants)) {
-    p.vote     = null;
-    p.hasVoted = false;
-  }
+  startNewRound(room);
   broadcastRoomState(roomId);
 }
 
@@ -55,12 +50,7 @@ export function handleChangeDeck(socket, { roomId, deckType, customCards }) {
 
   info('change-deck', `${roomId}: ${deckType} (${room.deck.length} cards)`);
   room.deckType = deckType;
-  room.revealed = false;
-  room.results  = null;
-  for (const p of Object.values(room.participants)) {
-    p.vote     = null;
-    p.hasVoted = false;
-  }
+  startNewRound(room);
   broadcastRoomState(roomId);
 }
 
