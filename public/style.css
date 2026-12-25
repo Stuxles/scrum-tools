@@ -2069,7 +2069,6 @@ html.australia-mode body {
   aspect-ratio: 5 / 7;
   border-radius: var(--t-card-radius, var(--r-lg));
   border: 2px dashed var(--text-700);
-  animation: seatWait 2.4s ease-in-out infinite;
 }
 /* Still thinking: three dots in the empty slot. */
 .waiting-seat:not(.is-voted) .waiting-card::before {
@@ -2109,7 +2108,6 @@ html.australia-mode body {
   color: var(--text-300);
 }
 .waiting-seat.is-voted .waiting-name { color: var(--text-100); }
-@keyframes seatWait { 50% { opacity: 0.45; } }
 @keyframes seatDrop {
   from { opacity: 0; transform: translateY(-28px) rotate(-6deg) scale(0.9); }
   to   { opacity: 1; transform: none; }
@@ -2117,7 +2115,7 @@ html.australia-mode body {
 /* !important because each theme brings its own arrival (themes.css),
    and those selectors outrank this one. */
 @media (prefers-reduced-motion: reduce) {
-  .waiting-card, .waiting-seat.is-voted .waiting-card { animation: none !important; }
+  .waiting-seat.is-voted .waiting-card { animation: none !important; }
 }
 .presenter-empty-text { color: var(--text-300); font-size: 1.05rem; }
 
