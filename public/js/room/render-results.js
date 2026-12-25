@@ -148,7 +148,7 @@ function renderStats(container, room) {
       .sort(([a], [b]) => {
         const na = parseFloat(a), nb = parseFloat(b);
         if (!isNaN(na) && !isNaN(nb)) return na - nb;
-        return isNaN(na) ? 1 : -1;
+        return isNaN(na) - isNaN(nb); // labels go after numbers
       })
       .map(([v, c]) => {
         const pct = Math.round((c / maxCount) * 100);
