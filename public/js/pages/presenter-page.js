@@ -15,7 +15,8 @@ import { toast }              from '../utils/toast.js';
 import { t }                  from '../utils/i18n.js';
 import { onThemeChange, wearRoomTheme } from '../theme.js';
 import { renderParticipants } from '../room/render-users.js';
-import { renderResults }      from '../room/render-results.js';
+import { renderResults, cardSizeFor } from '../room/render-results.js';
+import { fetchQr }            from '../room/qr-module.js';
 import { initQuickActions }   from '../room/quick-actions.js';
 import { eligibleVoters }     from '../utils/stats.js';
 import { openModal, closeModal } from '../utils/modal.js';
@@ -86,10 +87,7 @@ export function initPresenterPage(socket, urlRoomId) {
   // share modal and expects a handful of elements this page has no use for.
   async function loadQR() {
     try {
-      const baseUrl = encodeURIComponent(window.location.origin);
-      const theme   = document.documentElement.getAttribute('data-theme') || 'dark';
-      const res     = await fetch(`/api/rooms/${urlRoomId}/qr?baseUrl=${baseUrl}&theme=${theme}`);
-      const data    = await res.json();
+      const data = await fetchQr(urlRoomId);
       if (!data.qr) throw new Error('no qr');
 
       qrImg.src = data.qr;
@@ -263,7 +261,7 @@ export function initPresenterPage(socket, urlRoomId) {
 
     tableWrap.classList.toggle('hidden', !hasPeople || room.revealed);
     if (!room.revealed) {
-      waitingGrid.dataset.size = voters.length <= 8 ? 'lg' : voters.length <= 16 ? 'md' : 'sm';
+      waitingGrid.dataset.size = cardSizeFor(voters.length);
       renderWaitingSeats(waitingGrid, voters);
     }
 
@@ -273,7 +271,7 @@ export function initPresenterPage(socket, urlRoomId) {
       // The round as it stood at the reveal, not the live seats.
       const round       = room.results ? { ...room, participants: room.results } : room;
       const roundVoters = eligibleVoters(round.participants);
-      resultsCardsGrid.dataset.size = roundVoters.length <= 8 ? 'lg' : roundVoters.length <= 16 ? 'md' : 'sm';
+      resultsCardsGrid.dataset.size = cardSizeFor(roundVoters.length);
       renderResults({ votingPhase, resultsPhase, resultsSubtitle, resultsCardsGrid, resultsStats }, round);
       // A screen drives the room (canControlRoom), so it gets the copy too.
       quickActions.render(round, true);

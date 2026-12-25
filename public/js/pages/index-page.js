@@ -9,6 +9,7 @@ import { toast }                    from '../utils/toast.js';
 import { getSavedName, saveName }   from '../utils/preferences.js';
 import { t }                        from '../utils/i18n.js';
 import { roomThemeKey }             from '../theme.js';
+import { parseCardList, MIN_CUSTOM_CARDS } from '../utils/customDeck.js';
 
 export function initIndexPage(socket, urlRoomId) {
   const joinName       = document.getElementById('join-name');
@@ -101,8 +102,8 @@ export function initIndexPage(socket, urlRoomId) {
 
     let custom = [];
     if (deckType === 'custom') {
-      custom = customCards.value.split(',').map(s => s.trim()).filter(Boolean);
-      if (custom.length < 2) {
+      custom = parseCardList(customCards.value);
+      if (custom.length < MIN_CUSTOM_CARDS) {
         toast(t('toast-min-cards'), 'error');
         customCards.focus();
         return;

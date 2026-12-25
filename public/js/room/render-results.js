@@ -51,6 +51,17 @@ export function renderResults(ctx, room) {
 }
 
 /**
+ * Card size on the presenter screen: smaller for bigger teams, so nothing has
+ * to scroll on a screen nobody can reach. style.css turns it into --card-w.
+ * @param {number} count
+ * @returns {'lg'|'md'|'sm'}
+ */
+export function cardSizeFor(count) {
+  if (count <= 8) return 'lg';
+  return count <= 16 ? 'md' : 'sm';
+}
+
+/**
  * @param {HTMLElement}   grid
  * @param {Array<object>} eligible
  * @param {boolean}       animate

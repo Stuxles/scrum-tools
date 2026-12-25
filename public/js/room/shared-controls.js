@@ -15,6 +15,7 @@ import { t } from '../utils/i18n.js';
 import { toast } from '../utils/toast.js';
 import { computeVoteStats, isUnanimousConsensus, isTotalDisagreement, eligibleVoters } from '../utils/stats.js';
 import { celebrateConsensus, celebrateChaos } from '../utils/confetti.js';
+import { parseCardList, MIN_CUSTOM_CARDS } from '../utils/customDeck.js';
 import { openModal, closeModal, getOpenModal } from '../utils/modal.js';
 
 /**
@@ -143,8 +144,8 @@ export function initDeckModal({ getRoom, onSave }) {
     const deckType = deckModalType.value;
     let customCards = [];
     if (deckType === 'custom') {
-      customCards = deckModalCustom.value.split(',').map(s => s.trim()).filter(Boolean);
-      if (customCards.length < 2) { toast(t('toast-min-cards'), 'error'); return; }
+      customCards = parseCardList(deckModalCustom.value);
+      if (customCards.length < MIN_CUSTOM_CARDS) { toast(t('toast-min-cards'), 'error'); return; }
     }
     onSave(deckType, customCards);
     close();

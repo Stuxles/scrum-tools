@@ -12,6 +12,18 @@ import { copyToClipboard } from '../utils/clipboard.js';
 import { t }               from '../utils/i18n.js';
 import { openModal, closeModal } from '../utils/modal.js';
 
+/**
+ * Fetch the room's QR code, drawn in the colours of the current theme.
+ * @param {string} roomId
+ * @returns {Promise<{ qr?: string, url?: string }>}
+ */
+export async function fetchQr(roomId) {
+  const baseUrl = encodeURIComponent(window.location.origin);
+  const theme   = document.documentElement.getAttribute('data-theme') || 'dark';
+  const res     = await fetch(`/api/rooms/${roomId}/qr?baseUrl=${baseUrl}&theme=${theme}`);
+  return res.json();
+}
+
 export function initQrModule(els, _socket, roomId) {
   const {
     smQrImg, smQrPlaceholder, smQrUrl, smCopyLinkBtn,
@@ -24,10 +36,7 @@ export function initQrModule(els, _socket, roomId) {
   // ── Load QR from server ───────────────────────────────────────────────────
   async function loadQR() {
     try {
-      const baseUrl = encodeURIComponent(window.location.origin);
-      const theme   = document.documentElement.getAttribute('data-theme') || 'dark';
-      const res     = await fetch(`/api/rooms/${roomId}/qr?baseUrl=${baseUrl}&theme=${theme}`);
-      const data    = await res.json();
+      const data = await fetchQr(roomId);
       qrUrl = data.url;
 
       smQrImg.src = data.qr;
