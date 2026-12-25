@@ -26,7 +26,8 @@ describe('generateRoomId', () => {
   test('produces distinct codes across many calls (no obvious generator bug)', () => {
     const ids = new Set();
     for (let i = 0; i < 500; i++) ids.add(generateRoomId());
-    // 32^6 ≈ 1.07 billion combinations; 500 draws colliding would indicate a bug.
+    // 32^6 ≈ 1.07 billion combinations, so 500 draws colliding would indicate a
+    // bug.
     assert.ok(ids.size > 490, `expected near-500 unique ids, got ${ids.size}`);
   });
 });

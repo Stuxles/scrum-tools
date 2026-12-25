@@ -54,10 +54,8 @@ describe('Presenter screens (displays are not participants)', () => {
     await onceEvent(alice, 'room-joined');
 
     // A display owns no state, so nothing about the room changes when one
-    // attaches. The broadcast that used to follow `room-watched` pushed a
-    // full re-render at every phone in the room — and a second one at the
-    // screen that had just been handed the same state — on every attach,
-    // which on a flaky connection means every reconnect.
+    // attaches. A broadcast here would re-render every phone in the room on
+    // every attach, and on a flaky connection that means every reconnect.
     const aliceStates = [];
     const screenStates = [];
     alice.on('room-state', (p) => aliceStates.push(p));
@@ -350,7 +348,7 @@ describe('Presenter screens (displays are not participants)', () => {
     await new Promise(r => setTimeout(r, 100));
 
     // Same browser, second tab: the screen presents no token and must leave
-    // Alice's seat, vote and host role exactly where they are.
+    // Alice's seat, vote and host role where they are.
     const screen = createClient();
     await waitForConnect(screen);
     screen.emit('watch-room', { roomId, sessionToken: joined.sessionToken });
@@ -362,10 +360,9 @@ describe('Presenter screens (displays are not participants)', () => {
   });
 
   test('a connection that is both a screen and a seat is detached from both on disconnect', async () => {
-    // Nothing in the UI does this — joining and watching are separate pages —
-    // but one socket can emit both, and disconnect cleanup now finds screens
-    // and seats in a single pass over the rooms instead of two. This is the
-    // case that pass has to keep handling.
+    // Nothing in the UI does this, because joining and watching are separate
+    // pages. But one socket can emit both, and disconnect cleanup has to handle
+    // that.
     const creator = createClient();
     await waitForConnect(creator);
     const roomId = await makeRoom(creator);

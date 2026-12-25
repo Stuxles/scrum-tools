@@ -46,9 +46,9 @@ export function renderParticipants(participantsList, room, socket, caps = {}) {
 }
 
 /**
- * Build an empty row with its listeners attached once. Handlers deliberately
- * read the participant out of the row's own dataset rather than closing over
- * it, so a reused row never acts on the state it was created with.
+ * Build an empty row with its listeners attached once. Handlers read the
+ * participant from the row's dataset, so a reused row never acts on the state
+ * it was created with.
  *
  * @param {HTMLElement}                       participantsList
  * @param {import('socket.io-client').Socket} socket
@@ -203,9 +203,8 @@ function updateRow(li, p, room, isSelf, { canKick, canTransfer }) {
 }
 
 /**
- * Attach or detach a row action, keeping the button (and its one listener)
- * for the next time the capability comes back — the host role can change
- * mid-session, so this toggles rather than rebuilds.
+ * Attach or detach a row action, keeping the button (and its one listener) for
+ * when it is needed again. The host role can change mid-session.
  *
  * @param {HTMLElement}      li
  * @param {HTMLElement}      btn

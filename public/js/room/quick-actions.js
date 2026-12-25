@@ -51,7 +51,7 @@ export function initQuickActions() {
   if (!box) return { render() {}, reset() {}, refresh() {}, setHost() {} };
 
   let deckKey = null;     // the deck the options were built for
-  let chosen  = null;     // the host's pick for this reveal; null = not yet
+  let chosen  = null;     // the host's pick for this reveal, null = not yet
 
   const line = () => (select.value ? fillQuickActionTemplate(getTemplate(), select.value) : '');
 

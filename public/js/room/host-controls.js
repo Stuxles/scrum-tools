@@ -87,7 +87,7 @@ export function initHostControls({ socket, roomId, getRoom, isHost, onVotesClear
   onThemeChange(() => { if (isHost()) qr.loadQR(); });
 
   // The host's look is the room's. The server ignores this while a presenter
-  // screen is attached; see handleSetRoomTheme.
+  // screen is attached, see handleSetRoomTheme.
   window.addEventListener('theme-picked', ({ detail: theme }) => {
     const room = getRoom();
     if (isHost() && room) socket.emit('set-room-theme', { roomId: room.id, theme });

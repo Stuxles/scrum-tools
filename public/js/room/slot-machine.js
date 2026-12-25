@@ -2,10 +2,10 @@
  * Easter egg: the card deck as a slot machine. Every card rattles through
  * random labels for a moment and the machine then names one of them.
  *
- * It deliberately does not vote -- it emits nothing and never touches
- * `myVote`. The deck is only borrowed as a display: the real labels go back on
- * when the spin ends, and taps are blocked while it runs (`.is-spinning` in
- * the CSS), so a card cannot be clicked while it shows someone else's number.
+ * It does not vote: it emits nothing and never touches `myVote`. The real
+ * labels go back on when the spin ends, and taps are blocked while it runs
+ * (`.is-spinning` in the CSS), so a card cannot be clicked while it shows
+ * someone else's number.
  */
 
 const TICK_MS = 70;
@@ -14,8 +14,8 @@ const JACKPOT_MS = 1400;
 
 /**
  * A `room-state` landing mid-spin is safe without any bookkeeping here:
- * renderCardDeck either rebuilds the deck -- detaching the nodes this holds,
- * so the restore writes into nothing -- or leaves the labels alone entirely.
+ * renderCardDeck either rebuilds the deck, so the restore writes to detached
+ * nodes, or leaves the labels alone.
  *
  * @param {HTMLElement} cardDeck
  * @param {string[]}    deck     The room's current card values.

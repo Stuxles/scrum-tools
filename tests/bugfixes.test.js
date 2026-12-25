@@ -2,7 +2,7 @@
  * Regression tests for the three bugs found in the September 2026 review.
  *
  * Each one is written as the scenario that reproduced it, so a future change
- * that reintroduces the behaviour fails here rather than in a planning session.
+ * that reintroduces the behaviour fails here and not in a planning session.
  */
 
 import { test, describe } from 'node:test';
@@ -20,7 +20,7 @@ describe('Regressions from the codebase review', () => {
     return onceEvent(client, 'room-joined');
   }
 
-  // ── Bug 1 ──────────────────────────────────────────────────────────────────
+  // Bug 1
   describe('card decks at room creation', () => {
     for (const [type, cards] of Object.entries(DECKS)) {
       test(`the "${type}" preset arrives intact`, async () => {
@@ -83,7 +83,7 @@ describe('Regressions from the codebase review', () => {
     });
   });
 
-  // ── Bug 2 ──────────────────────────────────────────────────────────────────
+  // Bug 2
   describe('a participant who drops off does not stall the round', () => {
     test('auto-reveal fires once everyone still reachable has voted', async () => {
       const alice = createClient();
@@ -172,7 +172,7 @@ describe('Regressions from the codebase review', () => {
     });
   });
 
-  // ── Bug 3 ──────────────────────────────────────────────────────────────────
+  // Bug 3
   describe('kicking the host', () => {
     test('a host cannot kick someone sitting in another room', async () => {
       const alice = createClient();
@@ -272,7 +272,7 @@ describe('Regressions from the codebase review', () => {
       assert.equal(rooms[roomId].participants[rooms[roomId].masterId].name, 'Bob');
     });
   });
-  // ── Capacity ceilings ──────────────────────────────────────────────────────
+  // Capacity ceilings
   describe('the revealed results are a snapshot', () => {
     test('a voter turning spectator or timing out does not change them', async () => {
       const alice = createClient();
@@ -322,8 +322,10 @@ describe('Regressions from the codebase review', () => {
   });
 
   describe('a room at its participant ceiling', () => {
-    /** Occupy every remaining seat with a plain entry — 50 real sockets is not
-     *  worth the wall-clock time, and the guard only counts the map. */
+    /**
+     * Occupy every remaining seat with a plain entry. 50 real sockets would be
+     * slow, and the guard only counts the map.
+     */
     function fillSeats(roomId, from) {
       const room = rooms[roomId];
       for (let i = Object.keys(room.participants).length; i < MAX_PARTICIPANTS_PER_ROOM; i++) {

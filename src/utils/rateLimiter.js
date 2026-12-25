@@ -1,11 +1,9 @@
 /**
- * Minimal fixed-window rate limiter for Express routes.
- * Mirrors the per-socket limiter in src/socket/index.js but keyed by
- * `keyFn(req)` — by default the client IP, but callers can key on
- * something more specific (e.g. IP + room ID) so unrelated resources
- * don't share one budget when many distinct clients present as the same
- * IP (NAT, a shared office connection, or a reverse proxy — see
- * TRUST_PROXY in src/config.js for the latter).
+ * Minimal fixed-window rate limiter for Express routes. Mirrors the per-socket
+ * limiter in src/socket/index.js but keyed by `keyFn(req)`, by default the
+ * client IP. Callers can use a more specific key (e.g. IP + room ID), so that
+ * people behind one IP (an office, or a reverse proxy without TRUST_PROXY)
+ * don't share one budget for unrelated rooms.
  */
 
 import { warn } from './logger.js';

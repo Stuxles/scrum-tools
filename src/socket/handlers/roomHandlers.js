@@ -16,11 +16,10 @@ import { info, warn }          from '../../utils/logger.js';
 import { forwardedClientIp }   from '../../utils/clientIp.js';
 
 /**
- * The address a socket connected from, for the per-IP room cap.
- * X-Forwarded-For is only read when TRUST_PROXY is set — otherwise a client
- * could name its own address and dodge the cap. A hop count picks the right
- * entry behind a proxy chain (Bunny CDN plus a local reverse proxy is 2);
- * see `forwardedClientIp()`.
+ * The address a socket connected from, for the per-IP room cap. X-Forwarded-For
+ * is only read when TRUST_PROXY is set. Otherwise a client could name its own
+ * address and dodge the cap. A hop count picks the right entry behind a proxy
+ * chain (Bunny CDN plus a local reverse proxy is 2). See `forwardedClientIp()`.
  *
  * @param {import('socket.io').Socket} socket
  * @returns {string}
@@ -30,15 +29,14 @@ function clientIp(socket) {
 }
 
 /**
- * Create a room. Deliberately takes no display name: creating a room is
- * setting up the presenter screen, and a screen is not a person. The first
- * client to actually join becomes host — see `handleJoinRoom`, which claims
- * the role whenever `masterId` is still null.
+ * Create a room. It takes no display name, because creating a room sets up the
+ * presenter screen and seats nobody. The first client to join becomes host (see
+ * `takeMasterRoleIfFree`).
  *
  * @param {import('socket.io').Socket} socket
  */
 export function handleCreateRoom(socket, { deckType, customCards, roomName, theme }) {
-  // Anyone who can open a socket can create rooms; see MAX_ROOMS in config.js.
+  // Anyone who can open a socket can create rooms, see MAX_ROOMS in config.js.
   if (MAX_ROOMS && Object.keys(rooms).length >= MAX_ROOMS) {
     warn('limit', `room limit reached (${MAX_ROOMS})`);
     socket.emit('error', { message: 'The server is at its room limit. Try again later.' });
@@ -84,8 +82,8 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
     id:           roomId,
     name:         cleanText(roomName, 60, `Room ${roomId}`),
     masterId:     null,
-    masterName:   '',     // display/logging only — never used to grant the role
-    masterToken:  null,   // session token of the current SM; see utils/sessionToken.js
+    masterName:   '',     // for display and logging, never used to grant the role
+    masterToken:  null,   // session token of the current SM, see utils/sessionToken.js
     deckType,
     deck,
     storyTitle:   '',
@@ -96,11 +94,11 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
     participants: {},
     displays:     new Set(),
     createdAt:    Date.now(),
-    creatorIp,            // per-IP room cap only; never sent to a client
+    creatorIp,            // for the per-IP room cap, never sent to a client
   };
 
   scheduleRoomCleanup(roomId);
-  // A new room has nobody in it yet; joining stops this countdown.
+  // A new room has nobody in it yet. Joining stops this countdown.
   scheduleEmptyRoomCleanup(roomId);
   socket.emit('room-created', { roomId });
   info('room', `${roomId} created (${rooms[roomId].name})`);
@@ -112,8 +110,8 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
  * A screen receives broadcasts but is not in `room.participants`, so it falls
  * outside every vote calculation. It owns no state, so several per room are fine.
  *
- * Takes no session token on purpose: that is per browser, not per tab, so
- * matching on it would remove the seat of another tab that is still in use.
+ * Takes no session token. Tabs of one browser share it, so matching on it would
+ * remove the seat of another tab that is still in use.
  *
  * @param {import('socket.io').Socket} socket
  * @param {{ roomId: string }} payload
@@ -194,8 +192,8 @@ function moveSeat(io, room, seat, socketId) {
  * Let a joining client take the Scrum Master role if it is theirs or nobody's.
  *
  * A token matching `masterToken` reclaims the role as long as no host is
- * present. Anyone else only gets it when no claim is open; `masterGraceTimer`
- * says whether one is (see scheduleMasterHandover).
+ * present. Anyone else only gets it when no claim is open, which
+ * `masterGraceTimer` tells (see scheduleMasterHandover).
  *
  * @param {import('../../store/rooms.js').Room} room
  * @param {string} socketId
@@ -290,7 +288,7 @@ export function handleJoinRoom(io, socket, { roomId, name, isSpectator, sessionT
   if (isMaster) room.masterToken = seat.sessionToken;
 
   socket.join(roomId);
-  // The token goes to this client only; sanitizeRoom leaves it out.
+  // The token goes to this client only. sanitizeRoom leaves it out.
   socket.emit('room-joined', { room: sanitizeRoom(room, socket.id), isMaster, sessionToken: seat.sessionToken });
   broadcastRoomState(roomId);
 

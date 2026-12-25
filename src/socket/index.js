@@ -16,7 +16,7 @@ export function initSocketHandlers(io) {
   io.on('connection', (socket) => {
     debug('connect', socket.id);
 
-    // ── Per-socket rate limiter ───────────────────────────────────────────────
+    // Per-socket rate limiter
     let eventCount = 0;
     let lastReset  = Date.now();
 
@@ -44,7 +44,7 @@ export function initSocketHandlers(io) {
       });
     };
 
-    // ── Room events ──────────────────────────────────────────────────────────
+    // Room events
     on('create-room',      (data) => handleCreateRoom(socket, data));
     on('join-room',        (data) => handleJoinRoom(io, socket, data));
     on('watch-room',       (data) => handleWatchRoom(socket, data));
@@ -52,7 +52,7 @@ export function initSocketHandlers(io) {
     on('toggle-spectator', (data) => handleToggleSpectator(socket, data));
     on('claim-master',     (data) => handleClaimMaster(socket, data));
 
-    // ── SM-only events ───────────────────────────────────────────────────────
+    // SM-only events
     on('reveal',             (data) => handleReveal(socket, data));
     on('reset',              (data) => handleReset(socket, data));
     on('change-deck',        (data) => handleChangeDeck(socket, data));
@@ -62,7 +62,7 @@ export function initSocketHandlers(io) {
     on('sm-transfer-master', (data) => handleTransferMaster(io, socket, data));
     on('set-room-theme',     (data) => handleSetRoomTheme(socket, data));
 
-    // ── Admin / lifecycle ────────────────────────────────────────────────────
+    // Admin / lifecycle
     on('kick-user',   (data) => handleKickUser(io, socket, data));
     socket.on('disconnect',  ()     => handleDisconnect(io, socket));
   });

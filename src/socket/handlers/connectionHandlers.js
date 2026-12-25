@@ -135,7 +135,7 @@ export function handleDisconnect(io, socket) {
     if (!hasConnectedParticipant(room)) {
       broadcastRoomState(roomId);
       // The countdown starts now even with a presenter screen still watching.
-      // The screen keeps the room alive for SCREEN_ONLY_ROOM_MS from here; the
+      // The screen keeps the room alive for SCREEN_ONLY_ROOM_MS from here. The
       // timer re-arms while that window is open (see scheduleEmptyRoomCleanup).
       room.lastParticipantAt = Date.now();
       scheduleEmptyRoomCleanup(roomId);

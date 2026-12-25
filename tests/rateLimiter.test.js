@@ -58,7 +58,7 @@ describe('createRateLimiter', () => {
   test('a custom keyFn scopes the budget beyond just the IP (e.g. IP + room id)', async () => {
     const app = express();
     // Registered per-route (like api.js does), so req.params.id is already
-    // populated when the limiter runs — app.use() would run before routing
+    // populated when the limiter runs. app.use() would run before routing
     // matches :id and see it as undefined.
     const limiter = createRateLimiter({
       windowMs: 60_000,

@@ -37,8 +37,8 @@ export function initJoinFlow(socket, roomId) {
   }
 
   // `?autojoin=1` comes from creating a room to play on this device: the name
-  // was asked there. In the URL rather than stored, so it cannot go stale and
-  // skip the modal on a later visit.
+  // was asked there. It is in the URL and not stored, so it cannot skip the
+  // modal on a later visit.
   const wantsAutoJoin = new URLSearchParams(window.location.search).get('autojoin') === '1';
 
   fetch(`/api/rooms/${roomId}`)

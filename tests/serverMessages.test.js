@@ -9,14 +9,11 @@ import { translateServerMsg, translations } from '../public/js/utils/i18n.js';
  * The seam between the server (English everywhere) and the bilingual UI.
  *
  * `translateServerMsg()` matches the server's error sentences by substring to
- * pick an i18n key. Nothing links the two ends: reword a message in `src/`
- * and the arm that catches it keeps compiling, keeps passing every other
- * test, and silently shows raw English to a Dutch viewer.
+ * pick an i18n key. Nothing links the two ends: after rewording a message in
+ * `src/` every other test still passes, but a Dutch viewer sees raw English.
  *
- * So these tests do not assert on a hardcoded copy of the sentence — that
- * would drift with it. They provoke each error against a real server, take
- * whatever the handler actually emitted, and push it through the real
- * matcher. If the two ends stop agreeing, this fails.
+ * So these tests provoke each error against a real server and pass what the
+ * handler emitted to the real matcher.
  */
 describe('Server error messages reach the UI translated', () => {
   let originalLocalStorage;

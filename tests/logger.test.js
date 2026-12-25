@@ -32,8 +32,8 @@ describe('info/warn/error (leveled, column-aligned console wrapper)', () => {
     originalError = console.error;
     originalStdoutIsTTY = process.stdout.isTTY;
     originalStderrIsTTY = process.stderr.isTTY;
-    // Force non-TTY so output is plain (deterministic to assert on);
-    // color behavior is covered separately below.
+    // Force non-TTY so output is plain (predictable to assert on). Colors are
+    // covered separately below.
     process.stdout.isTTY = false;
     process.stderr.isTTY = false;
     logCalls = [];
@@ -53,8 +53,8 @@ describe('info/warn/error (leveled, column-aligned console wrapper)', () => {
     info('join', 'Bob → ABC123');
     assert.strictEqual(logCalls.length, 1);
     const [prefix, message] = logCalls[0];
-    // Timestamp is fixed-width "YYYY-MM-DD HH:mm:ss.SSS" (23 chars); split
-    // the rest on whitespace, since the timestamp itself contains a space.
+    // Timestamp is fixed-width "YYYY-MM-DD HH:mm:ss.SSS" (23 chars). Split the
+    // rest on whitespace, since the timestamp itself contains a space.
     const timestamp = prefix.slice(0, 23);
     const [level, tag] = prefix.slice(23).trim().split(/\s+/);
     assert.match(timestamp, TIMESTAMP_RE);
@@ -95,8 +95,8 @@ describe('info/warn/error (leveled, column-aligned console wrapper)', () => {
   });
 
   test('the tag field is padded to a fixed width, so the message starts at the same column', () => {
-    // 'transfer-master' (15 chars -> "[transfer-master]" = 17) fits within
-    // the 18-wide tag column with room to spare; both should pad equal.
+    // 'transfer-master' (15 chars -> "[transfer-master]" = 17) fits within the
+    // 18-wide tag column with room to spare, so both should pad equal.
     info('x', 'short-tag-message');
     info('transfer-master', 'long-tag-message');
     const [prefixShort, msgShort] = logCalls[0];

@@ -15,22 +15,21 @@ import { error as logError }    from '../utils/logger.js';
 
 const router = Router();
 
-// ─── Health check ─────────────────────────────────────────────────────────────
+// Health check
 // Registered before the rate limiter so Docker's HEALTHCHECK is never throttled.
 router.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
-// ─── Rate limiting ────────────────────────────────────────────────────────────
-// Two layers, because many distinct users can present as a single IP (a
-// shared office connection or a reverse proxy — see TRUST_PROXY):
+// Rate limiting in two layers, because many distinct users can present as a single
+// IP (a shared office connection or a reverse proxy, see TRUST_PROXY):
 //   1. A generous per-IP ceiling across all REST endpoints (broad abuse).
 //   2. A tighter per-(IP, room) limit on the room-specific endpoints, so
 //      unrelated rooms behind the same apparent IP don't share one budget,
 //      while a single room/QR endpoint still can't be hammered.
 router.use(createRateLimiter({ windowMs: REST_RATE_LIMIT_GLOBAL_WINDOW_MS, max: REST_RATE_LIMIT_GLOBAL_MAX }));
 
-// Room codes are stored uppercase; the socket handlers already normalize what
-// clients send, so do the same here or a lowercase code typed by hand 404s.
-// Runs before roomLimiter so `abc123` and `ABC123` share one budget.
+// Room codes are stored uppercase, so without this a lowercase code typed by
+// hand gives a 404. Runs before roomLimiter so `abc123` and `ABC123` share one
+// budget.
 function normalizeRoomParam(req, _res, next) {
   req.params.id = normalizeRoomId(req.params.id);
   next();
@@ -42,19 +41,19 @@ const roomLimiter = createRateLimiter({
   keyFn: (req) => `${req.ip || req.socket?.remoteAddress || 'unknown'}:${req.params.id}`,
 });
 
-// ─── Config info ──────────────────────────────────────────────────────────────
+// Config info
 router.get('/config', (_req, res) => res.json({ appName: APP_NAME, version: APP_VERSION }));
 
-// ─── Room info ────────────────────────────────────────────────────────────────
+// Room info
 router.get('/rooms/:id', normalizeRoomParam, roomLimiter, (req, res) => {
   const room = rooms[req.params.id];
   if (!room) return res.status(404).json({ error: 'Room not found' });
   // The theme too, so the room page can put on the room's look while the join
-  // modal is still up, rather than after joining.
+  // modal is still up.
   res.json({ exists: true, name: room.name, theme: room.theme || 'dark' });
 });
 
-// ─── QR code ─────────────────────────────────────────────────────────────────
+// QR code
 
 /**
  * Parse a value into a bare http(s) origin, or null if it isn't one.
@@ -78,10 +77,9 @@ function toHttpOrigin(value) {
  *
  * `?baseUrl=` exists because the browser knows the origin it was actually
  * reached on (LAN IP, tunnel hostname, …) better than the server does. But
- * it's attacker-controllable, so it's honoured only when its host is one we
- * already trust for this request — otherwise anyone could have the server
- * mint a QR code aimed at a host of their choosing. The real client always
- * sends its own origin, so this never rejects a legitimate request.
+ * anyone can set it, so it only counts when its host is one we already trust
+ * for this request. Otherwise anyone could have the server make a QR code that
+ * points at a host of their choosing.
  *
  * @param {import('express').Request} req
  * @returns {string}
@@ -119,10 +117,10 @@ router.get('/rooms/:id/qr', normalizeRoomParam, roomLimiter, async (req, res) =>
   if (!room) return res.status(404).json({ error: 'Room not found' });
 
   const url   = `${resolveQrOrigin(req).replace(/\/$/, '')}/room.html?id=${room.id}`;
-  // Every picker theme gets a code in its own colours; anything
-  // unrecognised lands on dark. The character themes use dark modules on a
-  // light ground: felt on card stock, ink on paper, a print of the
-  // blueprint, dark grey on white for flow (light and dark).
+  // Every picker theme gets a code in its own colours, and anything
+  // unrecognised gets dark. The character themes use dark modules on a light
+  // ground: felt on card stock, ink on paper, a print of the blueprint, dark
+  // grey on white for flow (light and dark).
   const QR_COLORS = {
     light:  { dark: '#0f172a', light: '#ffffff' },
     flow:  { dark: '#333840', light: '#ffffff' },

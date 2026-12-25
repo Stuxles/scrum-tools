@@ -60,17 +60,16 @@ export const setConfettiEnabled = (enabled) => localStorage.setItem(LS_CONFETTI,
  */
 export const LS_CHAOS = 'scrum_chaos_enabled';
 
-/** @returns {boolean} Defaults to false when never set -- you switch this one on. */
+/** @returns {boolean} Defaults to false when never set. */
 export const getChaosEnabled = () => localStorage.getItem(LS_CHAOS) === 'true';
 
 /** @param {boolean} enabled */
 export const setChaosEnabled = (enabled) => localStorage.setItem(LS_CHAOS, enabled ? 'true' : 'false');
 
 /**
- * localStorage key for "Australia mode" — a purely cosmetic, personal
- * per-device preference that flips the whole page 180°. The class is set by
- * an early inline <script> in the <head> of every page (matching the theme
- * pattern) so it's active before first paint, no flash-then-flip.
+ * localStorage key for "Australia mode", a per-device preference that flips the
+ * whole page 180°. The class is set by an early inline <script> in the <head>
+ * of every page (matching the theme pattern) so it's active before first paint.
  */
 export const LS_AUSTRALIA = 'scrum_australia_mode';
 
@@ -83,20 +82,17 @@ export const setAustraliaModeEnabled = (enabled) => localStorage.setItem(LS_AUST
 /**
  * Apply (or remove) the upside-down transform.
  *
- * Two mechanisms on purpose, each doing a job the other can't:
+ * This takes two mechanisms:
  *
  * - The `australia-mode` class on <html> is set by the boot script in each
- *   page's <head>, so the CSS rule (`html.australia-mode body`) already
- *   applies at first paint — no flash of a right-side-up page.
- * - The inline style on <body> is what makes toggling *after* load reliable.
- *   Style invalidation from a class change on the root element proved
- *   unreliable in practice, so the mode could be switched on but not back
- *   off. An inline style always applies, and it wins over the class rule,
- *   so the two never disagree.
+ *   page's <head>, so the CSS rule (`html.australia-mode body`) already applies
+ *   at first paint.
+ * - The inline style on <body> makes toggling after load work. With only the
+ *   class on the root element the mode could be switched on but not always back
+ *   off. The inline style wins over the class rule.
  *
- * The transform deliberately targets <body>, not <html>: a transform on the
- * root element does not reliably recompute post-load — forcing
- * `transform: none` on it inline still left the page rotated.
+ * The transform sits on <body> because one on <html> does not reliably
+ * recompute after load. Even an inline `transform: none` left the page rotated.
  *
  * @param {boolean} enabled
  */

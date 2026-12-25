@@ -1,9 +1,7 @@
 /**
- * Lightweight, dependency-free falling-particle bursts for the two extremes of
- * a reveal: everyone on the same card, and everyone on a different one. Pure
- * DOM + CSS animation, no canvas/library. Respects prefers-reduced-motion
- * (skips entirely rather than a reduced variant, since these are purely
- * decorative with no information value -- the toast carries the message).
+ * Falling-particle bursts for a reveal where everyone picked the same card, or
+ * everyone a different one. DOM and CSS animation only. Skipped entirely under
+ * prefers-reduced-motion, because the toast already carries the message.
  */
 
 const COLORS = ['#a78bfa', '#818cf8', '#34d399', '#fbbf24', '#f472b6', '#60a5fa'];

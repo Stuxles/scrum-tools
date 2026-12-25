@@ -1,16 +1,15 @@
 /** Vote statistics. Pure functions: the server imports this file too. */
 
 /**
- * Everyone who is part of the current round — the denominator behind every
- * "x / y gestemd" on screen, and the population the consensus check runs over.
+ * Everyone who is part of the current round: the "y" in every "x / y gestemd"
+ * on screen, and the people the consensus check looks at.
  *
  * The server decides on it when to auto-reveal and the browser draws the
  * progress bar from it, so keep it free of browser APIs.
  *
- * Spectators opted out. Someone offline who never voted drops out too — their
- * seat is held for the grace window, but a round cannot wait on someone who
- * is not there. Someone who voted and then dropped off stays: their vote is
- * part of the round.
+ * Spectators opted out. Someone offline who never voted drops out too, because
+ * a round cannot wait on someone who is not there. Someone who voted and then
+ * dropped off stays: their vote is part of the round.
  *
  * @param {Array<{ isSpectator?: boolean, connected?: boolean, hasVoted: boolean }>} participants
  * @returns {Array<object>}
@@ -56,10 +55,9 @@ export function computeVoteStats(participants) {
 }
 
 /**
- * True when every eligible voter voted and they all picked the exact same
- * card (numeric or not, e.g. all "❓" counts as consensus too).
- * Requires at least 2 voters — one person "agreeing with themselves"
- * isn't a celebration-worthy consensus.
+ * True when every eligible voter voted and they all picked the same card
+ * (numeric or not, e.g. all "❓" counts as consensus too). Requires at least 2
+ * voters.
  *
  * @param {string[]} votes         The `votes` array from computeVoteStats.
  * @param {number}   eligibleCount How many people the round is waiting for.
@@ -72,14 +70,10 @@ export function isUnanimousConsensus(votes, eligibleCount) {
 }
 
 /**
- * The opposite extreme: every eligible voter voted and no two of them picked
- * the same card. The mirror image of consensus, so it is mutually exclusive
- * with it for any count above one.
+ * True when every eligible voter voted and no two of them picked the same card.
  *
- * Requires at least 3 voters. With two people "all different" is simply
- * disagreement, which happens constantly and says nothing; from three up,
- * everyone landing on a different card is the round that actually needs a
- * conversation.
+ * Requires at least 3 voters. Two people picking different cards happens all
+ * the time and says nothing.
  *
  * @param {string[]} votes         The `votes` array from computeVoteStats.
  * @param {number}   eligibleCount How many people the round is waiting for.

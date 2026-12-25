@@ -80,7 +80,7 @@ describe('Socket robustness / malformed payload handling', () => {
     voter.emit('join-room', { roomId, name: 'Bob' });
     await onceEvent(voter, 'room-joined');
 
-    // Vote using a lowercase room id — must be normalized server-side.
+    // Vote using a lowercase room id, which the server must normalize.
     voter.emit('vote', { roomId: roomId.toLowerCase(), vote: '8' });
 
     const state = await new Promise((resolve) => {

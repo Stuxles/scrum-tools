@@ -1,8 +1,8 @@
 import { randomBytes } from 'crypto';
 
 /**
- * Crockford's Base32 alphabet: excludes I, L, O, U to avoid visual confusion
- * with 1, 1, 0, and V — and to reduce the chance of spelling awkward words.
+ * Crockford's Base32 alphabet: excludes I, L, O, U because they look like 1, 1,
+ * 0 and V, and to spell fewer awkward words.
  * https://www.crockford.com/base32.html
  */
 const ROOM_ID_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';

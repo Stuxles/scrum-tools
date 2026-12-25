@@ -83,14 +83,13 @@ export function handleUpdateStoryTitle(socket, { roomId, storyTitle }) {
 }
 
 /**
- * Set the room's default look (`set-room-theme`). Participants who never
- * picked a theme of their own follow it; a choice of their own always wins,
- * and that is decided on their device, not here.
+ * Set the room's default look (`set-room-theme`). Participants who never picked
+ * a theme of their own follow it. Their own choice always wins, and their
+ * device decides that.
  *
- * Narrower than canControlRoom on purpose: the theme is the one on the wall.
- * While a presenter screen is attached only a screen sets it, so a host
- * switching their own phone to light does not repaint everyone. Without a
- * screen the host's look is the room's.
+ * Stricter than canControlRoom: while a presenter screen is attached only a
+ * screen sets it, so a host switching their own phone to light does not repaint
+ * everyone. Without a screen the host's look is the room's.
  *
  * @param {import('socket.io').Socket} socket
  */

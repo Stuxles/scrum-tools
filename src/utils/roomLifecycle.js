@@ -6,10 +6,10 @@ import { info }              from './logger.js';
 import { ROOM_CLEANUP_INTERVAL_MS, RECONNECT_GRACE_PERIOD_MS, SCREEN_ONLY_ROOM_MS } from '../config.js';
 
 /**
- * Tell any presenter screens still watching that the room is gone, then
- * delete it. Participants need no such signal — a room is only ever removed
- * once they have all disconnected — but a display can still be attached when
- * the 24h cleanup fires, and would otherwise sit on stale state forever.
+ * Tell any presenter screens still watching that the room is gone, then delete
+ * it. Participants need no signal, because a room is only removed once they
+ * have all disconnected. A display can still be attached when the 24h cleanup
+ * fires, and would keep showing the old room.
  *
  * @param {string} roomId
  */
@@ -37,8 +37,8 @@ export function scheduleRoomCleanup(roomId) {
   room.cleanupTimer = setTimeout(() => {
     const r = rooms[roomId];
     if (!r) return;
-    // Deliberately ignores displays: a room nobody has joined in 24 hours is
-    // done, even if a forgotten screen is still pointed at it.
+    // Ignores displays: a room nobody has joined in 24 hours is done, even if a
+    // forgotten screen is still pointed at it.
     if (Object.keys(r.participants).length > 0) {
       info('cleanup', `Room ${roomId} still in use after 24h, extended.`);
       scheduleRoomCleanup(roomId);
@@ -84,9 +84,8 @@ export function isRoomUnattended(room, now = Date.now()) {
 }
 
 /**
- * Arm the empty-room timer. Re-checks on firing rather than trusting the
- * state at scheduling time, because anyone — participant or screen — may
- * have come back in the meantime.
+ * Arm the empty-room timer. It checks again when it fires, because a
+ * participant or screen may have come back in the meantime.
  *
  * Armed when the last connected participant leaves, and for a brand new room:
  * creating one seats nobody, so a room no one ever joins has to expire too.

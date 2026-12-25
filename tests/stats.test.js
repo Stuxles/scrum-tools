@@ -8,7 +8,7 @@ describe('computeVoteStats (pure vote-statistics calculation)', () => {
     assert.strictEqual(stats.avg, null);
     assert.strictEqual(stats.median, null);
     assert.deepStrictEqual(stats.votes, []);
-    // Keys, not the object: `dist` has a null prototype on purpose (see the
+    // Keys, not the object: `dist` has a null prototype (see the
     // built-in-property test below) and deepStrictEqual compares prototypes.
     assert.deepStrictEqual(Object.keys(stats.dist), []);
     assert.strictEqual(stats.maxCount, 1, 'maxCount floors at 1 to avoid divide-by-zero in bar width');
@@ -88,7 +88,7 @@ describe('computeVoteStats (pure vote-statistics calculation)', () => {
     // A custom deck allows any label up to ten characters, so `toString` and
     // `valueOf` are legal cards. On a plain-object tally `dist['toString']`
     // finds the inherited function, the count becomes a string, and maxCount
-    // goes NaN — which sized every bar in the chart, not just that card's.
+    // goes NaN, which breaks every bar in the chart.
     const stats = computeVoteStats([
       { hasVoted: true, vote: 'toString' },
       { hasVoted: true, vote: 'toString' },
@@ -96,9 +96,8 @@ describe('computeVoteStats (pure vote-statistics calculation)', () => {
       { hasVoted: true, vote: '5' },
     ]);
 
-    // Spelled out rather than compared to a literal: `{ __proto__: 1 }` in an
-    // object literal sets the prototype instead of a key, so the expected
-    // value would quietly be missing the very entry under test.
+    // Not compared to a literal, because `{ __proto__: 1 }` in an object
+    // literal sets the prototype instead of a key.
     assert.strictEqual(stats.dist['toString'], 2);
     assert.strictEqual(stats.dist['__proto__'], 1);
     assert.strictEqual(stats.dist['5'], 1);

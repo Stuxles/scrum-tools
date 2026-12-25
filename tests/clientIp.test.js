@@ -16,7 +16,7 @@ describe('forwardedClientIp (per-IP room cap behind proxies)', () => {
   });
 
   test('one hop: the entry the trusted proxy appended, not what the client sent', () => {
-    // Client sent a fake XFF; nginx appended the real address.
+    // Client sent a fake XFF, nginx appended the real address.
     assert.strictEqual(forwardedClientIp('6.6.6.6, 1.2.3.4', direct, 1), '1.2.3.4');
   });
 

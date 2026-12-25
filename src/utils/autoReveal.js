@@ -1,11 +1,11 @@
 /**
- * Revealing a round, by hand or automatically once everyone has voted.
- * The host counts as a voter; spectators do not.
+ * Revealing a round, by hand or automatically once everyone has voted. The host
+ * counts as a voter, spectators do not.
  */
 
 import { info } from './logger.js';
-// Shared with the browser on purpose: the server reveals on this and the
-// progress bar is drawn from it, so two copies could contradict each other.
+// Shared with the browser. The server reveals on this and the progress bar is
+// drawn from it, so two copies could contradict each other.
 import { eligibleVoters } from '../../public/js/utils/stats.js';
 
 /** @param {object} room @returns {Array<object>} */
@@ -53,9 +53,8 @@ export function shouldAutoReveal(room) {
 /**
  * Reveal the room if the auto-reveal condition is met.
  *
- * Logs here rather than at the call sites: auto-reveal can fire from a vote,
- * a spectator toggle, a kick, a disconnect or an expiring grace timer, and a
- * single line here catches all of them.
+ * Logs here because auto-reveal can fire from a vote, a spectator toggle, a
+ * kick, a disconnect or an expiring grace timer.
  *
  * @param {object} room
  * @returns {boolean} true when the room was just revealed

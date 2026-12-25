@@ -43,9 +43,8 @@ export function broadcastRoomState(roomId) {
 }
 
 /**
- * Send one event to one socket, for callers that hold no `io` reference of
- * their own — a grace timer firing minutes after the handler that armed it,
- * for instance. A socket that is already gone is simply skipped.
+ * Send one event to one socket, for callers without an `io` reference such as a
+ * grace timer. A socket that is already gone is skipped.
  *
  * @param {string} socketId
  * @param {string} event

@@ -1,4 +1,4 @@
-/** Fewest cards a custom deck needs; the server checks the same limit. */
+/** Fewest cards a custom deck needs. The server checks the same limit. */
 export const MIN_CUSTOM_CARDS = 2;
 
 /**

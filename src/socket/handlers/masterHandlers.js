@@ -47,10 +47,9 @@ export function handleTransferMaster(io, socket, { roomId, targetId } = {}) {
  * Hold the departed host's claim on the role, and hand it on once there is
  * somebody present to hand it to.
  *
- * `room.masterGraceTimer` being set means "the host's claim is still open";
- * joining reads it that way. With nobody connected the claim stays open, so
- * after an outage that hit the whole room the role does not go to whoever
- * reconnects first.
+ * `room.masterGraceTimer` being set means "the host's claim is still open".
+ * With nobody connected the claim stays open, so after an outage that hit the
+ * whole room the role does not go to whoever reconnects first.
  *
  * The claim ends when someone present takes over here, when the host's own seat
  * expires (`expireParticipantGrace`), or when the room is deleted.
@@ -86,8 +85,8 @@ export function runMasterHandover(io, roomId, masterSocketId) {
 
   const heir = findHeir(room);
   if (!heir) {
-    // Nobody to hand it to. Keep the claim open rather than dropping it: an
-    // empty room is nobody's to run, and the host may still be mid-blip.
+    // Nobody to hand it to. Keep the claim open, because the host may still
+    // come back.
     scheduleMasterHandover(io, roomId, masterSocketId);
     return;
   }

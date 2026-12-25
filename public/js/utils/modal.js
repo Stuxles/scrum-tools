@@ -106,7 +106,7 @@ export function initModalA11y() {
   });
 }
 
-// ── Themed confirm dialog ─────────────────────────────────────────────────────
+// Themed confirm dialog
 let confirmModalEl = null;
 let pendingResolve = null;
 

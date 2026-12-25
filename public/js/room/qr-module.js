@@ -37,7 +37,7 @@ export function initQrModule(roomId) {
 
   let qrUrl = null;
 
-  // ── Load QR from server ───────────────────────────────────────────────────
+  // Load QR from server
   async function loadQR() {
     try {
       const data = await fetchQr(roomId);
@@ -52,7 +52,7 @@ export function initQrModule(roomId) {
     }
   }
 
-  // ── Share modal ───────────────────────────────────────────────────────────
+  // Share modal
   function openQrModal() {
     if (!qrUrl) { toast(t('toast-qr-loading'), 'info'); return; }
     qrModalImg.src       = smQrImg.src;
@@ -77,7 +77,7 @@ export function initQrModule(roomId) {
   qrCloseBtn.addEventListener('click',  closeQrModal);
   qrModal.addEventListener('click', e => { if (e.target === qrModal) closeQrModal(); });
 
-  // ── Copy link ─────────────────────────────────────────────────────────────
+  // Copy link
   function copyLink() {
     if (!qrUrl) { toast(t('toast-link-not-ready'), 'error'); return; }
     copyToClipboard(

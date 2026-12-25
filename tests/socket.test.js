@@ -395,7 +395,8 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
     master.disconnect();
     await new Promise(r => setTimeout(r, 200)); // inside the 30s master grace
 
-    // Same display name, no session token — must be treated as a stranger.
+    // Same display name, no session token, so this must be treated as a
+    // stranger.
     const impostor = createClient();
     await waitForConnect(impostor);
     impostor.emit('join-room', { roomId, name: 'Original SM' });
@@ -442,9 +443,9 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
 
   test('a room whose SM left with nobody around hands the role to the next joiner', async () => {
     // The SM was the only one connected, so no master grace timer is armed
-    // (there was nobody to hand the role to). Their seat lingers as "away"
-    // for the participant grace window — which used to block the auto-master
-    // fallback in handleJoinRoom and leave the room permanently SM-less.
+    // (there was nobody to hand the role to). Their seat lingers as "away" for
+    // the participant grace window, and that must not block the next joiner
+    // from becoming SM.
     const master = createClient();
     await waitForConnect(master);
 
@@ -496,7 +497,7 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
     assert.ok(rooms[roomId].disconnectTimer, 'empty-room timer armed at creation');
     assert.ok(rooms[roomId].cleanupTimer, '24h cleanup still armed too');
 
-    // Joining is what says the room is in use — it clears the timer again.
+    // Joining clears the timer again.
     client.emit('join-room', { roomId, name: 'Alice' });
     await onceEvent(client, 'room-joined');
     assert.strictEqual(rooms[roomId].disconnectTimer, undefined, 'joining cancels the countdown');
@@ -521,8 +522,8 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
   });
 
   test('update-name survives a payload where the name is not a string', async () => {
-    // `(name || '').trim()` threw a TypeError on a number — caught by the safe
-    // dispatch, so the client only saw the generic "something went wrong".
+    // `(name || '').trim()` threw a TypeError on a number, so the client only
+    // saw the generic "something went wrong".
     const client = createClient();
     await waitForConnect(client);
 

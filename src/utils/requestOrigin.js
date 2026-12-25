@@ -9,10 +9,10 @@
  * Allowed:
  *   - no Origin header at all: not a browser page (a script, the test suite).
  *     Anything that is not a browser can send whatever Origin it likes, so
- *     refusing it would protect nothing;
- *   - the app's own pages: the Origin's host is the host the request came in
- *     on (Host, or X-Forwarded-Host when TRUST_PROXY is set), or the origin of
- *     PUBLIC_URL;
+ *     refusing it would protect nothing
+ *   - the app's own pages: the Origin's host is the host the request came in on
+ *     (Host, or X-Forwarded-Host when TRUST_PROXY is set), or the origin of
+ *     PUBLIC_URL
  *   - anything in CORS_ORIGIN, or everything when it is `*`.
  */
 

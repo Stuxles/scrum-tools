@@ -117,7 +117,7 @@ describe('Voting handlers', () => {
 
     test('clicking the same card again clears the vote', () => {
       // The card deck sends `null` when the selected card is clicked again
-      // (render-voting.js); every empty form must clear the same way.
+      // (render-voting.js). Every empty form must clear the same way.
       for (const empty of [null, '', undefined]) {
         const room = seedRoom();
         handleVote(a, { roomId: 'VOTE01', vote: '5' });

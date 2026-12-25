@@ -129,10 +129,10 @@ describe('Personal reconnect grace (disconnected participants keep their seat)',
   });
 
   test('race: a new connection joining before the old one is marked disconnected does not create a duplicate', async () => {
-    // Simulates a flaky connection: the client reconnects with a fresh
-    // socket BEFORE the server's ping-timeout has caught the old socket
-    // dying (old entry still reads connected:true). No explicit
-    // voter.disconnect() call here — that's the point of the race.
+    // Simulates a flaky connection: the client reconnects with a fresh socket
+    // BEFORE the server's ping-timeout has caught the old socket dying (old
+    // entry still reads connected:true). So there is no voter.disconnect() call
+    // here.
     const master = createClient();
     const voter = createClient();
     await waitForConnect(master);
@@ -171,10 +171,9 @@ describe('Personal reconnect grace (disconnected participants keep their seat)',
   });
 
   test('the evicted connection is told its seat moved, not that it was kicked', async () => {
-    // The reconnect token lives in localStorage, which every tab of one
-    // browser shares — so the common way to hit this path is opening the room
-    // in a second tab, not a flaky reconnect. The first tab has to say so
-    // rather than claim the host removed it.
+    // The reconnect token lives in localStorage, which every tab of one browser
+    // shares, so opening the room in a second tab ends up here. The first tab
+    // has to say so and not claim the host removed it.
     const master = createClient();
     const tabA   = createClient();
     await waitForConnect(master);
@@ -241,10 +240,10 @@ describe('Personal reconnect grace (disconnected participants keep their seat)',
     // Straight from a production log: one blip took out every phone and the
     // presenter screen inside the same second, and the room was down for 61
     // seconds. The 30s claim window fired mid-outage with nobody connected to
-    // promote, gave up, and from then on the role went to the first phone
-    // back — overwriting masterToken, so the real host, returning three
-    // seconds later with that token, was demoted for good. Twice in one
-    // session. The claim now stays open while there is nobody to hand it to.
+    // promote, gave up, and the role went to the first phone back. That
+    // overwrote masterToken, so the real host, returning three seconds later
+    // with that token, was demoted for good. The claim now stays open while
+    // there is nobody to hand it to.
     const hessel = createClient();
     const bas    = createClient();
     await waitForConnect(hessel);
@@ -267,8 +266,8 @@ describe('Personal reconnect grace (disconnected participants keep their seat)',
     await new Promise(r => setTimeout(r, 120));
     assert.ok(rooms[roomId].masterGraceTimer, 'a claim is open on the host seat');
 
-    // The window closes with nobody around — fired directly rather than
-    // waiting out the real 30 seconds.
+    // The window closes with nobody around. Fired directly, without waiting out
+    // the real 30 seconds.
     runMasterHandover(ioServer, roomId, hesselSeat);
     assert.ok(rooms[roomId].masterGraceTimer, 'the claim is held open, not dropped');
     assert.strictEqual(rooms[roomId].masterId, hesselSeat, 'the seat is still the host\'s');

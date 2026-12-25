@@ -76,7 +76,7 @@ export function initRoomPage(socket, urlRoomId) {
   });
   const joinFlow      = initJoinFlow(socket, urlRoomId);
 
-  // ── Rendering ─────────────────────────────────────────────────────────────
+  // Rendering
   function applyRoomState(room) {
     currentRoom = room;
     applyRoomTheme(room.theme, urlRoomId); // no-op if you picked your own
@@ -127,7 +127,7 @@ export function initRoomPage(socket, urlRoomId) {
     renderVoteStatus(votingEls, card);
   }
 
-  // ── Socket events ─────────────────────────────────────────────────────────
+  // Socket events
   socket.on('room-joined', ({ room, isMaster: joinedAsMaster, sessionToken }) => {
     isMaster = joinedAsMaster;
     setSessionToken(urlRoomId, sessionToken);
@@ -174,7 +174,7 @@ export function initRoomPage(socket, urlRoomId) {
     if (isJoined) joinFlow.rejoin();
   });
 
-  // ── Page events ───────────────────────────────────────────────────────────
+  // Page events
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && isJoined) {
       requestWakeLock();

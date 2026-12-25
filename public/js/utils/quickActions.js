@@ -1,10 +1,10 @@
 /**
  * Tracker quick actions for a revealed round.
  *
- * After a round the host updates the issue in the tracker by hand — in
- * GitLab that is a comment of quick actions such as
- * `/estimate 8h`, `/weight 8` and `/status "Impact bekend"`, one per line. This
- * builds that text from a template with a `{value}` placeholder, so the host copies it instead of
+ * After a round the host updates the issue in the tracker by hand. In GitLab
+ * that is a comment of quick actions such as `/estimate 8h`, `/weight 8` and
+ * `/status "Impact bekend"`, one per line. This builds that text from a
+ * template with a `{value}` placeholder, so the host copies it instead of
  * typing it each round.
  *
  * Pure functions only: the DOM side lives in `public/js/room/quick-actions.js`.
@@ -22,7 +22,7 @@ const NUMBER = /^-?\d+(\.\d+)?$/;
  */
 export const DEFAULT_QUICK_ACTION_TEMPLATE = '/estimate {value}h\n/weight {value}\n/status "Impact bekend"';
 
-/** Longest template accepted; a comment of quick actions is one short line. */
+/** Longest template accepted. A quick action is one short line. */
 export const QUICK_ACTION_TEMPLATE_MAX = 300;
 
 /**
@@ -41,11 +41,11 @@ export function estimateCards(deck) {
 }
 
 /**
- * The value to put first in the picker: the deck card closest to the
- * average, because that is the number the team just looked at. A card
- * exactly halfway between two goes to the higher one, the cautious side of
- * an estimate. Votes 8, 5, 5 average 6 and give "6" on the standard deck;
- * on Fibonacci the same 6 sits between 5 and 8 and gives "5".
+ * The value to put first in the picker: the deck card closest to the average,
+ * because that is the number the team just looked at. A tie goes to the higher
+ * card, the cautious side of an estimate. Votes 8, 5, 5 average 6 and give "6"
+ * on the standard deck. On Fibonacci the same 6 sits between 5 and 8 and gives
+ * "5".
  *
  * A deck of labels (T-shirt sizes) has no average, so there it is the card
  * picked most, again with a tie to the higher card. Null when nobody voted
@@ -96,8 +96,8 @@ function mostPicked(participants, cards) {
 }
 
 /**
- * Fill `{value}` in the template. Every occurrence is replaced; anything
- * else in the template is left exactly as typed.
+ * Fill `{value}` in the template. Every occurrence is replaced, and the rest is
+ * left as typed.
  *
  * @param {string} template
  * @param {string} value

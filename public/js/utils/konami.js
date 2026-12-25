@@ -14,13 +14,10 @@ const SEQUENCE = [
 const JOINED = SEQUENCE.join(' ');
 
 /**
- * Matches on the last ten keys rather than counting progress through the
- * sequence, which is both shorter and right about the way people actually
- * type: a counter that resets on a wrong key never fires for
- * '↑↑↑↓↓←→←→ba', because the third '↑' breaks the run and nothing re-reads
- * it as a fresh start. A sliding window has no run to break.
+ * Matches on the last ten keys. A counter that resets on a wrong key would miss
+ * '↑↑↑↓↓←→←→ba', because the third '↑' breaks the run.
  *
- * Pulled out of the listener so it can be tested without a DOM.
+ * Separate from the listener so it can be tested without a DOM.
  *
  * @param {string[]} recent Keys seen so far (at most ten are kept).
  * @param {string}   key    `event.key`, single characters lower-cased.
