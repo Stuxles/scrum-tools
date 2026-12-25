@@ -153,7 +153,7 @@ npm test
 | `tests/rateLimiter.test.js` | **REST Rate Limiting** | Per-IP fixed-window limiter: requests under quota pass, exceeding it returns `429` with `Retry-After`, the window resets, and separate IPs are tracked independently. |
 | `tests/roomId.test.js` | **Room Codes** | `generateRoomId` only emits the curated Crockford Base32 alphabet (no ambiguous `I`/`L`/`O`/`U`), is always uppercase, and produces distinct codes; `normalizeRoomId` trims/uppercases correctly. |
 | `tests/stats.test.js` | **Vote Statistics** | `computeVoteStats` (extracted, DOM-free from `render-results.js`): average/median for odd & even vote counts, non-numeric vote handling, and distribution-bar scaling. |
-| `tests/helpers.test.js` | **XSS Prevention** | `escHtml` escapes all special characters, neutralizes script-tag and attribute-breakout injection attempts, and leaves plain text unchanged. |
+| `tests/preferences.test.js` | **XSS Prevention** | `escHtml` escapes all special characters, neutralizes script-tag and attribute-breakout injection attempts, and leaves plain text unchanged. |
 
 ---
 
@@ -196,7 +196,7 @@ For deep-dive documentation on system design, state management, security (`sanit
 ├── src/
 │   ├── config.js            # ALL server settings in one place: env vars, rate limits, timers, decks
 │   ├── store/rooms.js       # In-memory room state management
-│   ├── socket/              # Socket.IO handlers (room, sm, vote, chat)
+│   ├── socket/              # Socket.IO handlers (room, vote, sm, master, connection)
 │   └── routes/              # RESTful API endpoints (/api/rooms, /health)
 ├── tests/
 │   ├── store.test.js        # Unit tests for rooms store & sanitizeRoom security
@@ -207,7 +207,8 @@ For deep-dive documentation on system design, state management, security (`sanit
 │   ├── rateLimiter.test.js  # Per-IP REST rate limiter tests
 │   ├── roomId.test.js       # Room code alphabet & normalization tests
 │   ├── stats.test.js        # Pure vote-statistics calculation tests
-│   └── helpers.test.js      # escHtml XSS-prevention tests
+│   ├── preferences.test.js  # escHtml & per-device preference tests
+│   └── support/             # Shared Socket.IO server for the socket tests
 ├── Dockerfile               # Alpine Node.js image configuration
 ├── docker-compose.yml       # Docker deployment config with healthcheck
 └── server.js                # Main server entrypoint

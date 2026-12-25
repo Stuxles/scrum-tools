@@ -25,7 +25,7 @@ A host who does not want to estimate toggles **spectator**, the same as anyone e
 
 ### Who the round is waiting on
 
-The denominator behind every "3 / 4 gestemd", and the condition auto-reveal fires on, is one predicate — `eligibleVoters()`, in `src/utils/autoReveal.js` on the server and mirrored in `public/js/utils/stats.js` on the client. The two must agree, or the bar contradicts the reveal that just replaced it.
+The denominator behind every "3 / 4 gestemd", and the condition auto-reveal fires on, is one predicate — `eligibleVoters()` in `public/js/utils/stats.js`. The server imports that same function (`src/utils/autoReveal.js`), so the bar and the reveal cannot disagree.
 
 Someone is part of the round unless:
 
@@ -80,21 +80,19 @@ flowchart LR
     VotersPool --> CalcStats["Post-Reveal Analytics (Average, Median & Bar Chart)"]
 ```
 
-### Code Implementation (`room-page.js` & `render-results.js`)
+### Code Implementation (`host-controls.js` & `render-results.js`)
 
 ```javascript
-// Filter only active estimation voters
-const voters = room.participants.filter(p => !p.isSpectator);
+const voters = eligibleVoters(room.participants);
 const voted  = voters.filter(p => p.hasVoted).length;
 const total  = voters.length;
 
-// Calculate progress percentage accurately
 const pct = total > 0 ? Math.round((voted / total) * 100) : 0;
-smProgressFill.style.width = `${pct}%`;
-smProgressText.textContent = t('progress-text', { voted, total });
+progressFill.style.width = `${pct}%`;
+progressText.textContent = t('progress-text', { voted, total });
 ```
 
-The server-side equivalent lives in `src/utils/autoReveal.js`, where `eligibleVoters()` is shared by the auto-reveal condition and the reveal log line so the two cannot disagree about who counts.
+The server uses the same `eligibleVoters()` for the auto-reveal condition and the reveal log line (`src/utils/autoReveal.js`).
 
 ---
 
@@ -114,7 +112,7 @@ Reclaim is gated on a **per-session reconnect token** (`src/utils/sessionToken.j
 
 - The server mints a 128-bit token on a client's first `join-room` and returns it in `room-joined`. The client stores it under `scrum_token_<ROOMID>` in `localStorage` and replays it on every later join (refresh, tab wake-up, socket reconnect).
 - The token is **never** part of `sanitizeRoom` output, so it only ever reaches the one client that owns it.
-- `room.masterToken` holds the current SM's token. Reclaim succeeds only when a joining client presents that exact token while the grace timer is still pending.
+- `room.masterToken` holds the current SM's token. Reclaim succeeds only when a joining client presents that exact token while no host is connected.
 - A client with no (or an unrecognised) token is simply a new participant: it never inherits a seat, a vote or the master role.
 - `room.masterName` still exists, but for display and logging only — it grants nothing.
 
@@ -122,6 +120,6 @@ Reclaim is gated on a **per-session reconnect token** (`src/utils/sessionToken.j
 
 The room code remains the outer access boundary: anyone who has it can join and can take the role openly via `claim-master`. What the token removes is *silent* impersonation of a specific existing participant.
 
-If the grace timer expires without a reclaim, the role falls to the first remaining connected participant. If nobody is left to receive it, the role stays vacant and the next joiner takes it.
+If the grace timer expires without a reclaim, the role falls to the first remaining connected participant. If nobody is connected, the claim stays open until the host's own seat expires; only then can the next joiner take the role.
 
 The same token model applies to **any** participant reconnecting, not just the SM — see [Personal Reconnect Grace](./lifecycle.md#-personal-reconnect-grace-for-any-participant-participant_grace_ms) in the lifecycle doc, including the forced-eviction behavior for the connection-race case.

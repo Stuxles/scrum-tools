@@ -32,13 +32,20 @@ scrum-poker-collab/
 │   ├── 📁 socket/
 │   │   ├── 📄 index.js                   # Socket.IO bootstrap, safe dispatch (payload guard + error isolation) & 35 req/sec rate limiter
 │   │   └── 📁 handlers/
-│   │       ├── 📄 connectionHandlers.js  # Per-participant reconnect grace (`PARTICIPANT_GRACE_MS`), empty-room grace (`RECONNECT_GRACE_PERIOD_MS`) & kick-user
-│   │       ├── 📄 roomHandlers.js        # `create-room`, `join-room`, `watch-room`, `vote`, `toggle-spectator`, `claim-master`, `sm-transfer-master`
-│   │       └── 📄 smHandlers.js          # Room commands (`reveal`, `reset`, `change-deck`, `update-story-title`), gated by `canControlRoom`
+│   │       ├── 📄 connectionHandlers.js  # Leaving: disconnect, expired seats (`PARTICIPANT_GRACE_MS`) & kick-user
+│   │       ├── 📄 masterHandlers.js      # The Scrum Master role: `claim-master`, `sm-transfer-master` & handover after `MASTER_GRACE_MS`
+│   │       ├── 📄 roomHandlers.js        # `create-room`, `join-room`, `watch-room`, `update-name`
+│   │       ├── 📄 smHandlers.js          # Room commands (`reveal`, `reset`, `change-deck`, `update-story-title`, `toggle-auto-reveal`, `set-room-theme`)
+│   │       └── 📄 voteHandlers.js        # `vote`, `toggle-spectator`
 │   ├── 📁 store/
-│   │   └── 📄 rooms.js                   # In-memory rooms (null-prototype), `deleteRoom`, `sanitizeRoom` & `canControlRoom`
+│   │   └── 📄 rooms.js                   # In-memory rooms (null-prototype), `sanitizeRoom`, `canControlRoom` & changes to one room (`assignMaster`, `startNewRound`)
 │   └── 📁 utils/
-│       ├── 📄 broadcast.js               # `broadcastRoomState` (participants + presenter screens), `closeRoom` & 24h cleanup timer
+│       ├── 📄 autoReveal.js              # Revealing a round, by hand or once everyone has voted
+│       ├── 📄 broadcast.js               # `broadcastRoomState` (participants + presenter screens) & `emitToSocket`
+│       ├── 📄 cleanText.js               # Trims and caps user-supplied text
+│       ├── 📄 clientIp.js                # Client address behind reverse proxies (`TRUST_PROXY`)
+│       ├── 📄 requestOrigin.js           # Which web pages may open a socket
+│       ├── 📄 roomLifecycle.js           # `closeRoom`, 24h cleanup & empty-room countdown
 │       ├── 📄 roomId.js                  # 6-character room code generator (Crockford Base32, no I/L/O/U) & `normalizeRoomId`
 │       ├── 📄 rateLimiter.js             # Two-layer REST rate limiter (`createRateLimiter`): per-IP ceiling + per-(IP, room) budget
 │       ├── 📄 sessionToken.js            # Per-session reconnect tokens — how a returning client proves identity instead of matching display names
@@ -57,15 +64,26 @@ scrum-poker-collab/
         │   ├── 📄 index-page.js          # Landing page controller (create / join / present tabs)
         │   └── 📄 presenter-page.js      # Presenter screen controller (live state + facilitator controls)
         ├── 📁 room/
-        │   ├── 📄 room-page.js           # Master room coordinator (event listeners, modals, wake lock, socket sync)
+        │   ├── 📄 room-page.js           # Room coordinator: owns the state, updates the parts below, handles socket events
+        │   ├── 📄 join-flow.js           # Join modal, `?autojoin=1` and rejoining after a drop
+        │   ├── 📄 host-controls.js       # Host panel: reveal, new round, auto-reveal, deck, progress bar
+        │   ├── 📄 room-options.js        # Options modal: name, role, claim host, leave
+        │   ├── 📄 story-title.js         # Story title: editor for the host, text for everyone else
         │   ├── 📄 render-users.js        # Sidebar participant list, status icons (👑/👁️/✓), SM kick button (`✕`)
         │   ├── 📄 render-voting.js       # Card deck grid generation, vote selection/deselection, spectator banner
         │   ├── 📄 render-results.js      # Post-reveal grid, automated consensus analysis, average/median & bar chart
         │   ├── 📄 qr-module.js           # Full-screen interactive QR code generator & invite link sharing
         │   ├── 📄 shared-controls.js     # Shared by room + presenter: options toggles, deck modal, celebrations, R/N shortcuts
-        │   └── 📄 quick-actions.js       # Host-only "copy for the issue" line after a reveal (GitLab quick actions)
+        │   ├── 📄 quick-actions.js       # Host-only "copy for the issue" line after a reveal (GitLab quick actions)
+        │   └── 📄 slot-machine.js        # Easter egg: the deck as a slot machine
         └── 📁 utils/
-            ├── 📄 helpers.js             # Shared utilities (`escHtml` XSS prevention, localStorage helpers)
+            ├── 📄 clipboard.js           # Copy text, with a fallback for plain HTTP
+            ├── 📄 confetti.js            # Consensus confetti & disagreement burst
+            ├── 📄 customDeck.js          # Reads the custom deck field
+            ├── 📄 escHtml.js             # HTML escaping (XSS prevention)
+            ├── 📄 konami.js              # Konami code listener
+            ├── 📄 preferences.js         # localStorage: name, seat tokens, spectator, personal toggles
+            ├── 📄 wakeLock.js            # Keeps the screen on during a session
             ├── 📄 i18n.js                # Bilingual dictionary (`EN` / `NL`), `t(key)` formatter, DOM auto-translator
             ├── 📄 modal.js               # Modal focus trap, Escape, focus restore, themed `confirmDialog()`
             ├── 📄 quickActions.js        # Pure quick-action helpers: suggested card, `{value}` template fill
@@ -82,7 +100,7 @@ graph TD
     subgraph Server["Backend Layer (Node.js / Socket.IO)"]
         S_Entry["server.js"] --> S_Socket["src/socket/index.js"]
         S_Entry --> S_Rest["REST Routes (src/routes/api.js)"]
-        S_Socket --> S_Handlers["Handlers (roomHandlers.js, smHandlers.js, connectionHandlers.js)"]
+        S_Socket --> S_Handlers["Handlers (room, vote, sm, master, connection)"]
         S_Handlers --> S_Store["Rooms Store (src/store/rooms.js)"]
         S_Rest --> S_Store
         S_Handlers --> S_Broadcast["Broadcast & Sanitize (src/utils/broadcast.js)"]
@@ -92,7 +110,7 @@ graph TD
         C_Index["index.html / pages/index-page.js"] --> C_SocketClient["Socket.IO Client (main.js)"]
         C_Room["room.html / room/room-page.js"] --> C_SocketClient
         C_Room --> C_Renderers["Renderers (render-users.js, render-voting.js, render-results.js, qr-module.js)"]
-        C_Renderers & C_Room --> C_Utils["Shared (i18n.js, toast.js, helpers.js, theme.js)"]
+        C_Renderers & C_Room --> C_Utils["Shared (i18n.js, toast.js, preferences.js, theme.js)"]
     end
 
     S_Broadcast -->|"WebSocket Events: room-state, kicked, room-joined"| C_SocketClient

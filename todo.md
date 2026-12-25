@@ -52,7 +52,7 @@ short.
 while the presenter screen is on the TV. It gives you an icon on the home
 screen and a standalone view with no browser chrome — which saves screen space
 on a phone — and the wake lock (`requestWakeLock()` in
-`public/js/utils/helpers.js`) is already there.
+`public/js/utils/wakeLock.js`) is already there.
 
 **What it does not buy you: working offline.** This is a real-time app; with no
 connection there is nothing meaningful to show. So the service worker caches

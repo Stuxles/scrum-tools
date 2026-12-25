@@ -24,12 +24,13 @@ graph LR
 
     subgraph Utilities["Shared Utilities & State"]
         I18n["utils/i18n.js (Bilingual EN/NL Dictionary, DOM Auto-Translator)"]
-        Helpers["utils/helpers.js (escHtml XSS Prevention, LocalStorage Sync)"]
+        Helpers["utils/preferences.js (LocalStorage) & utils/escHtml.js (XSS Prevention)"]
         Toast["utils/toast.js (Dynamic Alert Notifications)"]
         QR["room/qr-module.js (Full-Screen QR Modal)"]
+        Parts["room/join-flow.js, host-controls.js, room-options.js, story-title.js"]
     end
 
-    RoomPage --> RUsers & RVoting & RResults & QR
+    RoomPage --> RUsers & RVoting & RResults & QR & Parts
     IndexPage & RoomPage --> I18n & Helpers & Toast
 ```
 
