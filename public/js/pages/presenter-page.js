@@ -83,8 +83,6 @@ export function initPresenterPage(socket, urlRoomId) {
   async function loadQR() {
     try {
       const data = await fetchQr(urlRoomId);
-      if (!data.qr) throw new Error('no qr');
-
       qrImg.src = data.qr;
       qrImg.classList.remove('hidden');
       qrPlaceholder.classList.add('hidden');

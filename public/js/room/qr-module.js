@@ -8,13 +8,15 @@ import { openModal, closeModal } from '../utils/modal.js';
 /**
  * Fetch the room's QR code, drawn in the colours of the current theme.
  * @param {string} roomId
- * @returns {Promise<{ qr?: string, url?: string }>}
+ * @returns {Promise<{ qr: string, url: string }>} Rejects when the server has no code to give.
  */
 export async function fetchQr(roomId) {
   const baseUrl = encodeURIComponent(window.location.origin);
   const theme   = document.documentElement.getAttribute('data-theme') || 'dark';
   const res     = await fetch(`/api/rooms/${roomId}/qr?baseUrl=${baseUrl}&theme=${theme}`);
-  return res.json();
+  const data    = await res.json();
+  if (!data.qr) throw new Error('no qr');
+  return data;
 }
 
 /**
