@@ -623,6 +623,7 @@
   --shadow-card: none;
   --shadow-glow: none;
 
+  --caps-spacing: 0.16em;
   --font-ui:      'Barlow', system-ui, sans-serif;
   --font-display: 'Architects Daughter', 'Segoe Print', cursive;
   --font-heading: 'Architects Daughter', 'Segoe Print', cursive;
@@ -674,14 +675,13 @@
 [data-theme="blueprint"] .stat-value { font-weight: 400; }
 [data-theme="blueprint"] :is(.panel-title, .sm-section-title, .presenter-section-title, .stat-label) {
   color: var(--text-300);
-  letter-spacing: 0.16em;
 }
 [data-theme="blueprint"] .participant-avatar { border: 1.5px solid #e8f1ff; }
 [data-theme="blueprint"] .btn-primary { border: 1.5px solid #e8f1ff; }
 /* Redline: the one thing on screen that wants doing. */
 [data-theme="blueprint"] .reveal-btn { background: var(--redline); color: #2a1206; }
 [data-theme="blueprint"] .reveal-btn:hover:not(:disabled) { background: #ffa47f; }
-[data-theme="blueprint"] .presenter-code { font-family: var(--font-num); color: #ffffff; }
+[data-theme="blueprint"] .presenter-code { font-family: var(--font-num); font-weight: 400; color: #ffffff; }
 [data-theme="blueprint"] ::selection { background: rgba(255,138,92,0.45); color: #fff; }
 
 [data-theme="blueprint"] .hero-logo {
@@ -846,6 +846,7 @@
   --shadow-card: none;
   --shadow-glow: none;
 
+  --caps-spacing: 0.14em;
   --font-ui:      'Montserrat', system-ui, sans-serif;
   --font-display: 'Montserrat', system-ui, sans-serif;
   --font-heading: 'Montserrat', system-ui, sans-serif;
@@ -927,7 +928,6 @@
 [data-theme|="flow"] .header-brand { font-weight: 700; color: #ffffff; }
 [data-theme|="flow"] :is(.panel-title, .sm-section-title, .presenter-section-title, .stat-label, .field-label, .theme-gallery-title) {
   font-weight: 600;
-  letter-spacing: 0.14em;
   color: #6b7079;
 }
 [data-theme|="flow"] .stat-value { font-weight: 700; }
@@ -937,7 +937,7 @@
 [data-theme|="flow"] .tab-btn.active::after { background: #ea515c; }
 /* A picked option is grey, not a coral block: coral stays a thin accent. */
 [data-theme|="flow"] .create-mode-option:has(input:checked) { border-color: #333840; background: #f4f6f8; }
-[data-theme|="flow"] .theme-tile-btn { font-size: 0.66rem; letter-spacing: -0.02em; padding-left: 2px; padding-right: 2px; }
+[data-theme|="flow"] .theme-tile-btn { letter-spacing: -0.04em; padding-left: 0; padding-right: 0; }
 [data-theme|="flow"] .create-mode-option input { accent-color: #333840; }
 [data-theme|="flow"] ::selection { background: rgba(234,81,92,0.25); color: inherit; }
 
