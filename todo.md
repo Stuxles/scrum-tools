@@ -93,6 +93,22 @@ the LAN route.
 - Docker needs no change: `COPY public ./public` is already in the
   `Dockerfile`, so the manifest, service worker and icons come along.
 
+### Weather theme (idea, December 2026)
+**Value: low, fun.** One theme, "Weather", whose sky and accent follow the
+weather outside: sun, clouds, rain, snow, storm or fog, each with a night
+variant. Parked: only a throwaway sketch was made, nothing is built.
+
+- One `weather` entry in the picker; the condition goes in a separate
+  `data-weather` attribute, so the room theme sync keeps working on one name.
+- **Whose weather is still open.** Leaning towards one fixed location per
+  server, set through the environment and fetched and cached by the server: no
+  location prompt, no participant data to a third party. The catch is that
+  remote people see the server's weather, not their own.
+- Open-Meteo needs no API key, but check its terms: the free tier is believed
+  to be non-commercial only.
+- No data: fall back to cloudy. No location configured: hide the theme.
+- Storm glows softly, never flashes; `prefers-reduced-motion` stops all motion.
+
 ### v2 direction (parked, December 2026)
 **Value: high, for later.** A proposal for a v2 that turns the app from "one
 round at a time" into "a whole refinement session". Parked until it is picked
