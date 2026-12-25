@@ -1,5 +1,6 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { t, translations } from '../public/js/utils/i18n.js';
 
 // t() reads the language from localStorage and the theme from <html
@@ -69,4 +70,23 @@ describe('role labels', () => {
       }
     }
   });
+});
+
+// Text in an attribute is easy to forget: nobody sees an aria-label, so a Dutch
+// one goes unnoticed in the English UI.
+describe('translated attributes in the HTML', () => {
+  for (const page of ['index', 'room', 'presenter']) {
+    const html = readFileSync(new URL(`../public/${page}.html`, import.meta.url), 'utf8');
+
+    test(`${page}.html: every aria-label is translated`, () => {
+      const labelled = (html.match(/<[a-z][^>]*>/g) || []).filter((tag) => / aria-label="/.test(tag));
+      for (const tag of labelled) assert.match(tag, / data-i18n-aria-label="/, tag);
+    });
+
+    test(`${page}.html: every data-i18n key exists in both languages`, () => {
+      for (const [, key] of html.matchAll(/ data-i18n(?:-[a-z-]+)?="([^"]+)"/g)) {
+        for (const l of ['nl', 'en']) assert.ok(translations[l][key], `${l}: ${key} missing`);
+      }
+    });
+  }
 });

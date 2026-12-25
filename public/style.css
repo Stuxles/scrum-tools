@@ -681,6 +681,7 @@ html.australia-mode body {
 }
 
 .participant-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -751,14 +752,14 @@ html.australia-mode body {
 }
 /* On hover-capable (mouse/trackpad) devices, hide the action buttons until
    the row is hovered or focused so the participant name gets the full width.
-   Touch devices cannot hover, so there the buttons stay visible and tappable. */
+   Touch devices cannot hover, so there the buttons stay visible and tappable.
+   Not display: none, which would keep the keyboard from ever reaching them. */
 @media (hover: hover) {
-  .participant-item .kick-btn,
-  .participant-item .transfer-btn { display: none; }
-  .participant-item:hover .kick-btn,
-  .participant-item:hover .transfer-btn,
-  .participant-item:focus-within .kick-btn,
-  .participant-item:focus-within .transfer-btn { display: inline-flex; }
+  .participant-item:not(:hover, :focus-within) :is(.kick-btn, .transfer-btn) {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 /* Main Voting Area */
@@ -1366,17 +1367,24 @@ html.australia-mode body {
   }
   .participants-list::-webkit-scrollbar { display: none; }
   /* Collapsed to initials: a dozen chips fit on screen instead of three.
-     Tap one to expand just that row (see render-users.js). */
+     Tap one to expand just that row (see render-users.js), or tab to its
+     buttons. */
   .participant-item {
     flex: 0 0 auto;
-    position: relative;
     gap: 0;
     padding: 4px;
     border-radius: var(--r-full);
   }
-  .participant-item .participant-info,
-  .participant-item .transfer-btn,
-  .participant-item .kick-btn { display: none; }
+  /* Out of sight but still there for a screen reader and the Tab key. */
+  .participant-item:not(.is-expanded, :focus-within) :is(.participant-info, .transfer-btn, .kick-btn) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
 
   /* A badge on the avatar, so it has to stay a circle: fixed width and height
      with no padding, or a two-character vote stretches it into an oval.
@@ -1405,14 +1413,11 @@ html.australia-mode body {
     border: 2px solid var(--bg-surface);
   }
 
-  .participant-item.is-expanded {
+  .participant-item:is(.is-expanded, :focus-within) {
     gap: 10px;
     padding: 4px 12px 4px 4px;
   }
-  .participant-item.is-expanded .participant-info { display: block; }
-  .participant-item.is-expanded .transfer-btn,
-  .participant-item.is-expanded .kick-btn { display: inline-flex; }
-  .participant-item.is-expanded .participant-status { position: static; border: none; }
+  .participant-item:is(.is-expanded, :focus-within) .participant-status { position: static; border: none; }
 
   .participant-name { font-size: 0.85rem; white-space: nowrap; }
   .participant-role { display: none; }

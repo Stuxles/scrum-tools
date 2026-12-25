@@ -193,7 +193,7 @@ function updateRow(li, p, room, isSelf, { canKick, canTransfer }) {
   // `isSelf` is what stops the host offering to kick themselves. On a
   // presenter screen the socket id is the display's and never matches a
   // participant, so every row gets its buttons there.
-  const transferTitle = t('transfer-sm-title');
+  const transferTitle = t('transfer-sm-title', { name });
   const kickTitle     = t('btn-kick-title', { name });
   // Transfer before kick, whichever of the two arrives first: the host role
   // can be gained mid-session, and appending blindly would then park the

@@ -49,7 +49,7 @@
   <div id="toast-container" role="alert" aria-live="polite"></div>
   <!-- Only the language button. The theme picker is the gallery under the form. -->
   <div class="corner-controls" style="position:fixed;top:16px;right:16px;z-index:100;display:flex;gap:8px;align-items:center;">
-    <button class="lang-toggle" id="lang-toggle" title="Taal: Nederlands (Klik voor Engels)" aria-label="Wissel taal">NL</button>
+    <button class="lang-toggle" id="lang-toggle" title="Taal: Nederlands (Klik voor Engels)">NL</button>
   </div>
 
   <!-- Hero -->
@@ -85,6 +85,7 @@
                 id="join-tab"
                 role="tab"
                 aria-selected="false"
+                tabindex="-1"
                 aria-controls="join-panel"
                 data-i18n="tab-join">
           Join Room
@@ -93,6 +94,7 @@
                 id="present-tab"
                 role="tab"
                 aria-selected="false"
+                tabindex="-1"
                 aria-controls="present-panel"
                 data-i18n="tab-present">
           📺 Presenteer
@@ -108,6 +110,7 @@
                  id="room-name"
                  type="text"
                  placeholder="Bijv. Sprint 42 Planning"
+                 data-i18n-placeholder="placeholder-room-name"
                  maxlength="60"
                  required
                  autofocus />
@@ -160,6 +163,7 @@
                  id="create-name"
                  type="text"
                  placeholder="Bijv. Alice"
+                 data-i18n-placeholder="placeholder-name"
                  maxlength="40"
                  autocomplete="nickname" />
         </div>
@@ -180,6 +184,7 @@
                  id="join-name"
                  type="text"
                  placeholder="Bijv. Alice"
+                 data-i18n-placeholder="placeholder-name"
                  maxlength="40"
                  autocomplete="nickname"
                  required />

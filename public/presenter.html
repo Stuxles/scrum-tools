@@ -59,7 +59,7 @@
         <h1 class="presenter-room-name" id="presenter-room-name">&nbsp;</h1>
       </div>
       <div class="presenter-header-right">
-        <div class="online-indicator" aria-label="Verbonden deelnemers">
+        <div class="online-indicator" role="group" aria-label="Verbonden deelnemers" data-i18n-aria-label="aria-online">
           <div class="online-dot" aria-hidden="true"></div>
           <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span id="presenter-online-count">0</span>
@@ -69,9 +69,9 @@
              open, collapsed to a rail, or stacked away on a narrow screen. -->
         <!-- Tracker quick actions after a reveal. See room/quick-actions.js. -->
         <div id="quick-actions" class="quick-actions presenter-quick-actions hidden" role="group"
-          aria-label="Kopieer voor issue" data-i18n-title="qa-group-title"
+          aria-label="Kopieer voor issue" data-i18n-aria-label="qa-copy-for-issue" data-i18n-title="qa-group-title"
           title="Kopieer de GitLab-commando's voor de gekozen kaart, om in het issue te plakken">
-          <select id="qa-value" class="input quick-actions-select" aria-label="Kaart"></select>
+          <select id="qa-value" class="input quick-actions-select" aria-label="Kaart" data-i18n-aria-label="aria-qa-value"></select>
           <button class="btn btn-secondary presenter-header-action" id="qa-copy-btn">
             <span class="btn-glyph"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span>
             <span class="btn-text" data-i18n="qa-copy-for-issue">Kopieer voor issue</span>
@@ -93,7 +93,7 @@
           <span id="presenter-side-toggle-glyph" aria-hidden="true">»</span>
         </button>
         <button class="btn btn-secondary btn-icon" id="presenter-options-btn" title="Opties & instellingen"
-          data-i18n-title="options-btn-title" aria-label="Opties"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          data-i18n-title="options-btn-title"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
     </header>
 
@@ -102,10 +102,10 @@
     <button class="presenter-story-add" id="presenter-story-add" data-i18n="story-add">+ Actueel issue</button>
 
     <div class="presenter-story hidden" id="presenter-story">
-      <span class="story-banner-label" data-i18n="story-label">Actueel Issue:</span>
-      <input type="text" id="presenter-story-input" class="input presenter-story-input"
+      <span class="story-banner-label" id="story-label" data-i18n="story-label">Actueel Issue:</span>
+      <input type="text" id="presenter-story-input" aria-labelledby="story-label" class="input presenter-story-input"
         placeholder="Bijv. Login refactor (#104)" maxlength="200" data-i18n-placeholder="story-placeholder" />
-      <button class="btn btn-secondary btn-sm" id="presenter-story-clear" title="Wissen / Clear">✕</button>
+      <button class="btn btn-secondary btn-sm" id="presenter-story-clear" title="Issue wissen" data-i18n-title="story-clear-title" aria-label="Issue wissen" data-i18n-aria-label="story-clear-title">✕</button>
     </div>
 
     <main class="presenter-main">
@@ -155,7 +155,7 @@
                above already shows it. -->
           <p class="hidden" id="results-subtitle"></p>
           <div class="results-cards-grid" id="results-cards-grid" role="list"></div>
-          <div class="results-stats" id="results-stats" role="region" aria-label="Statistieken"></div>
+          <div class="results-stats" id="results-stats" role="region" aria-label="Statistieken" data-i18n-aria-label="aria-stats"></div>
         </div>
 
       </section>
@@ -169,7 +169,7 @@
         <section class="presenter-invite glass" id="presenter-invite" aria-labelledby="presenter-invite-title">
           <h2 class="presenter-section-title" id="presenter-invite-title" data-i18n="presenter-join-title">Doe mee</h2>
           <div class="presenter-code" id="presenter-code">——</div>
-          <img class="presenter-qr hidden" id="presenter-qr" src="" alt="QR-code om mee te doen" />
+          <img class="presenter-qr hidden" id="presenter-qr" src="" alt="QR code" />
           <div class="presenter-qr-placeholder" id="presenter-qr-placeholder" data-i18n="qr-placeholder">Laden…</div>
           <p class="presenter-url" id="presenter-url"></p>
         </section>
@@ -223,7 +223,7 @@
               <div class="option-row-title" data-i18n="options-label-theme">Thema</div>
               <div class="option-row-sub" id="options-sub-theme" data-i18n="options-sub-theme">Kies de stijl van de app</div>
             </div>
-            <select class="input theme-select" id="theme-select" data-i18n-title="theme-toggle-title" aria-label="Thema" title="Kies thema"></select>
+            <select class="input theme-select" id="theme-select" data-i18n-title="theme-toggle-title" title="Kies thema"></select>
           </div>
 
           <div class="option-row">
@@ -259,7 +259,7 @@
           </div>
           <div id="qa-editor" class="quick-actions-editor hidden">
             <textarea id="qa-template-input" class="input" rows="4" maxlength="300" spellcheck="false"
-              aria-label="Sjabloon" aria-describedby="qa-template-hint"></textarea>
+              aria-label="Tekst voor het issue" data-i18n-aria-label="qa-template-title" aria-describedby="qa-template-hint"></textarea>
             <p class="quick-actions-hint" id="qa-template-hint" data-i18n="qa-template-hint">{value} wordt de gekozen kaart. Eén commando per regel. Bewaard op dit apparaat.</p>
             <div class="quick-actions-row">
               <button class="btn btn-primary btn-sm" id="qa-template-save" data-i18n="story-btn-save">Opslaan</button>

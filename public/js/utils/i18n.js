@@ -192,7 +192,7 @@ export const translations = {
     'claim-sm-btn': '👑',
     'claim-sm-title': 'Scrum Master rol overnemen',
     'confirm-claim-sm': 'Wil je de rol van Scrum Master overnemen?',
-    'transfer-sm-title': 'Maak deze deelnemer Scrum Master',
+    'transfer-sm-title': 'Maak {name} Scrum Master',
     'confirm-transfer-sm': 'Wil je de rol van Scrum Master overdragen aan {name}?',
     'btn-creating': 'Aanmaken…',
     'btn-continuing': 'Doorgaan…',
@@ -224,7 +224,15 @@ export const translations = {
     'prompt-copy-manual': 'Kopieer handmatig:',
     'participant-vote-title': 'Stem: {vote}',
     'participant-voted-title': 'Gestemd',
-    'aria-vote-card': 'Stem {val}'
+    'aria-vote-card': 'Stem {val}',
+    'aria-online': 'Verbonden deelnemers',
+    'aria-stats': 'Statistieken',
+    'aria-host-panel': 'Scrum Master bedieningspaneel',
+    'aria-qa-value': 'Kaart',
+    'room-code-title': 'Room code kopiëren',
+    'story-clear-title': 'Issue wissen',
+    'placeholder-name': 'Bijv. Alice',
+    'placeholder-room-name': 'Bijv. Sprint 42 Planning'
   },
   en: {
     // Header / General
@@ -412,7 +420,7 @@ export const translations = {
     'claim-sm-btn': '👑',
     'claim-sm-title': 'Take over Scrum Master role',
     'confirm-claim-sm': 'Do you want to take over the Scrum Master role?',
-    'transfer-sm-title': 'Make this participant Scrum Master',
+    'transfer-sm-title': 'Make {name} the Scrum Master',
     'confirm-transfer-sm': 'Do you want to transfer the Scrum Master role to {name}?',
     'btn-creating': 'Creating…',
     'btn-continuing': 'Continuing…',
@@ -444,7 +452,15 @@ export const translations = {
     'prompt-copy-manual': 'Copy manually:',
     'participant-vote-title': 'Vote: {vote}',
     'participant-voted-title': 'Voted',
-    'aria-vote-card': 'Vote {val}'
+    'aria-vote-card': 'Vote {val}',
+    'aria-online': 'Connected participants',
+    'aria-stats': 'Statistics',
+    'aria-host-panel': 'Scrum Master controls',
+    'aria-qa-value': 'Card',
+    'room-code-title': 'Copy room code',
+    'story-clear-title': 'Clear issue',
+    'placeholder-name': 'e.g., Alice',
+    'placeholder-room-name': 'e.g., Sprint 42 Planning'
   }
 };
 
@@ -530,17 +546,11 @@ export function applyI18n() {
     if (val) el.innerHTML = val;
   });
 
-  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-    const key = el.getAttribute('data-i18n-placeholder');
-    const val = t(key);
-    if (val) el.setAttribute('placeholder', val);
-  });
-
-  document.querySelectorAll('[data-i18n-title]').forEach(el => {
-    const key = el.getAttribute('data-i18n-title');
-    const val = t(key);
-    if (val) el.setAttribute('title', val);
-  });
+  for (const attr of ['placeholder', 'title', 'aria-label']) {
+    document.querySelectorAll(`[data-i18n-${attr}]`).forEach(el => {
+      el.setAttribute(attr, t(el.getAttribute(`data-i18n-${attr}`)));
+    });
+  }
 
   const langBtn = document.getElementById('lang-toggle');
   if (langBtn) {
