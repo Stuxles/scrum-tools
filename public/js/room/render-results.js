@@ -1,23 +1,15 @@
+/** The revealed round: everyone's card and the statistics. */
+
 import { escHtml } from '../utils/escHtml.js';
 import { t }       from '../utils/i18n.js';
 import { computeVoteStats, eligibleVoters } from '../utils/stats.js';
 
 /**
- * Results phase renderer — cards grid and statistics panel.
+ * Cards are updated in place, keyed by participant id. A room-state arrives on
+ * every join, rename and reconnect, and rebuilding a card would replay its flip.
  *
- * Two things here exist because of the presenter screen.
- *
- * The cards are updated in place, keyed by participant id, instead of being
- * rebuilt. `room-state` arrives on every join, rename, reconnect and grace
- * expiry — all of which happen *while* a round sits revealed — and a rebuilt
- * `.result-card` restarts its `flipIn` animation from `opacity: 0`. On a wall
- * screen that read as the results blinking out and flipping back in, several
- * times a round, for events that changed nothing about the votes.
- *
- * Which is also why the flip is opt-in per render: it belongs to the reveal
- * itself. `resultsPhase` carries `hidden` for as long as the room is not
- * revealed (both callers set it on reset), so its state on entry is exactly
- * "is this the first render of this reveal" — no extra bookkeeping needed.
+ * `resultsPhase` is hidden until the reveal, so its state on entry tells whether
+ * this is the first render of a reveal: only then do the cards flip.
  *
  * @param {object} ctx  Elements: votingPhase, resultsPhase, resultsSubtitle,
  *                      resultsCardsGrid, resultsStats
@@ -31,22 +23,13 @@ export function renderResults(ctx, room) {
   votingPhase.classList.add('hidden');
   resultsPhase.classList.remove('hidden');
 
-  // The same population the progress bar counted and the server revealed on,
-  // so the subtitle can't contradict the bar it just replaced. Spectators and
-  // people who went offline without voting are out; the host votes like
-  // everyone else, and a presenter screen is not a participant to begin with.
+  // The same people the progress bar counted, so the two cannot disagree.
   const eligible = eligibleVoters(room.participants);
   const voters   = eligible.filter(p => p.hasVoted);
 
   resultsSubtitle.textContent = t('progress-text', { voted: voters.length, total: eligible.length });
 
-  // ── Cards grid ────────────────────────────────────────────────────────────
-  // The stagger used to be ten hand-written `nth-child` rules, so an eleventh
-  // voter's card flipped in with no delay at all. The index travels as a
-  // custom property instead, which the CSS turns into a delay for any count.
   renderCards(resultsCardsGrid, eligible, isNewReveal);
-
-  // ── Statistics ────────────────────────────────────────────────────────────
   renderStats(resultsStats, room);
 }
 
@@ -117,13 +100,9 @@ function renderCards(grid, eligible, animate) {
 
   for (const card of existing.values()) card.remove();
 
-  // One class on the grid drives every card's flip. Because the cards now
-  // survive between rounds, a second reveal has to re-trigger the animation
-  // explicitly: drop the class, flush the style so the browser sees it gone,
-  // then put it back. Left on afterwards, it is inert — a finished `backwards`
-  // animation holds no state, and the keyframe's end matches the card's
-  // resting style — and the one case it still catches is the right one: a
-  // card that appears mid-reveal flips in like the others did.
+  // The cards survive between rounds, so restart the animation: drop the class,
+  // force a style flush, add it back. Leaving it on is harmless, and lets a card
+  // that appears mid-reveal flip in too.
   if (animate) {
     grid.classList.remove('is-flipping-in');
     void grid.offsetWidth;

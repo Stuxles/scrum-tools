@@ -30,12 +30,8 @@ export const setSessionToken = (roomId, token) => {
 };
 
 /**
- * Whether this browser sits out the round, remembered per room so it can be
- * replayed on reconnect. Scoped per room for the same reason the session
- * token is: one global flag followed you into the next room, so joining a
- * second room silently pre-checked "toeschouwer" there — and, worse, the
- * reconnect path replays this value, so a stale `true` arriving on a
- * reconnect wiped the vote the grace window had just handed back.
+ * Whether this browser sits out the round, replayed on reconnect. Per room, so
+ * sitting out in one room does not carry over to the next and wipe your vote there.
  *
  * @param {string} roomId
  * @returns {boolean}

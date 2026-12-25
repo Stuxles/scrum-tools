@@ -51,7 +51,7 @@ export const SCREEN_ONLY_ROOM_MS = 2 * 60 * 60 * 1000; // 2 hours
  * is kept before being fully removed from a room. Covers brief network
  * drops — e.g. a phone locking its screen suspends the tab/connection, but
  * the person is still "in" the session and picks up where they left off
- * if they reconnect (same display name) within this window.
+ * if they reconnect (same session token) within this window.
  * Override via PARTICIPANT_GRACE_MINUTES (minutes). Default: 10 minutes.
  */
 export function parseParticipantGraceMinutes(raw) {
@@ -87,9 +87,8 @@ export const TRUST_PROXY = parseTrustProxy(process.env.TRUST_PROXY);
 // ─── Capacity Ceilings ───────────────────────────────────────────────────────
 /**
  * Hard caps on how much state one open server will hold. The rate limiters
- * cap events per second; nothing capped the totals, so a script that keeps
- * creating rooms (or sockets joining one room) could grow the in-memory
- * store until the process died.
+ * only cap events per second, so without these a script that keeps creating
+ * rooms could grow the in-memory store until the process died.
  *
  * Override via MAX_ROOMS / MAX_PARTICIPANTS_PER_ROOM. `0` disables the cap,
  * which is the right setting for a trusted LAN and the wrong one for a box
@@ -113,7 +112,7 @@ export const MAX_PARTICIPANTS_PER_ROOM = parseLimit(process.env.MAX_PARTICIPANTS
 export const MAX_ROOMS_PER_IP          = parseLimit(process.env.MAX_ROOMS_PER_IP, 20);
 /**
  * Presenter screens attached to one room at once. A screen is a socket that
- * costs a broadcast per state change, and nothing counted them. A few is
+ * costs a broadcast per state change. A few is
  * normal (a beamer plus a laptop, a screen reconnecting before its old
  * socket has timed out), so the default leaves room for that.
  */
@@ -156,17 +155,8 @@ export const DECK_MIN_CARDS       = 2;
  * Clean up a client-supplied custom deck: trim, cap each label, drop blanks,
  * drop duplicates, cap the count.
  *
- * Shared by `handleCreateRoom` and `handleChangeDeck` rather than written out
- * twice. The two had already drifted apart once — creating a room ran the
- * `DECKS` lookup before testing for `custom` and silently threw the supplied
- * cards away, while changing the deck did it right — so the way to keep them
- * honest is to give them nothing to disagree about.
- *
- * Duplicates are new here. Nothing rejected `['5', '5', '8']`, which built two
- * buttons carrying the same `data-val`: clicking either lit up both, because
- * `selectVoteCard()` matches on the value and a card value is the only handle
- * a vote has. Deduping at the door is cheaper than teaching the whole vote
- * path to tell two identical cards apart.
+ * Duplicates have to go because a vote is only a card value: two equal cards
+ * could not be told apart, and clicking one would light up both.
  *
  * @param {unknown} cards
  * @returns {string[]} Cleaned cards; may be shorter than `DECK_MIN_CARDS`,

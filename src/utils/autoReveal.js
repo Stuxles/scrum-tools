@@ -1,18 +1,11 @@
 /**
- * Auto-reveal helper.
- *
- * When a room has `autoReveal` enabled, the votes are revealed automatically
- * as soon as every eligible voter has cast a vote. The Scrum Master and
- * spectators are excluded from the check, matching the progress bar logic.
+ * Revealing a round, by hand or automatically once everyone has voted.
+ * The host counts as a voter; spectators do not.
  */
 
 import { info } from './logger.js';
-// The one definition of who a round is waiting for, shared with the browser
-// rather than mirrored here. The server reveals on it and the progress bar is
-// drawn from it, so a second copy could only ever drift into the server
-// revealing at 3/3 while the bar on screen still reads 3/4 — which is exactly
-// how the offline-voter bug got through. `src/config.js` already imports from
-// `public/` the same way, and the Dockerfile copies both trees.
+// Shared with the browser on purpose: the server reveals on this and the
+// progress bar is drawn from it, so two copies could contradict each other.
 import { eligibleVoters } from '../../public/js/utils/stats.js';
 
 /** @param {object} room @returns {Array<object>} */
@@ -31,9 +24,8 @@ export function countVoters(room) {
 
 /**
  * Reveal the room and freeze who voted what. The results are drawn from this
- * snapshot, not from the live seats: a voter switching to spectator or timing
- * out of their grace window during the discussion used to change the outcome
- * on screen.
+ * snapshot, so someone leaving or turning spectator during the discussion does
+ * not change the outcome on screen.
  *
  * @param {object} room
  */

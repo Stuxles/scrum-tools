@@ -1,3 +1,5 @@
+/** The voting phase: the card deck and the line that says what you picked. */
+
 import { t } from '../utils/i18n.js';
 
 /**
@@ -29,11 +31,8 @@ export function renderCardDeck(cardDeck, deck, myVote, revealed, socket, current
     });
   }
 
-  // Only rebuild when the deck itself changed. This runs on every
-  // `room-state`, so it used to throw your cards away and build new ones each
-  // time anyone else voted — a tap that landed in the same frame hit a node
-  // that was already detached, and the row visibly reflowed under your thumb
-  // mid-round. The deck only ever changes when the host changes it.
+  // Only rebuild when the deck itself changed. This runs on every room-state,
+  // and a tap would miss a card that was replaced in the same frame.
   const signature = JSON.stringify(deck);
   if (cardDeck.dataset.deck === signature && cardDeck.children.length === deck.length) {
     selectVoteCard(cardDeck, revealed ? null : myVote);
@@ -99,11 +98,7 @@ export function renderVoteStatus({ voteStatusBar, voteStatusText }, myVote) {
 }
 
 /**
- * Renders the voting phase view.
- *
- * Takes no `isMaster`: holding the host role no longer changes what you see
- * here. Presenting moved to its own page, so a host is an ordinary voter and
- * only spectators sit a round out.
+ * Renders the voting phase view. The host sees the same as every other voter.
  *
  * @param {object}  ctx
  * @param {object}  room

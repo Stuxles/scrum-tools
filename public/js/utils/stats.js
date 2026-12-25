@@ -1,22 +1,11 @@
-/**
- * Pure vote-statistics calculation, extracted from render-results.js so it
- * can be tested without a DOM.
- *
- * Counts every participant that actually voted. The host is an ordinary voter
- * now that presenting is a separate thing, and spectators never have
- * `hasVoted` set, so they drop out on their own.
- */
+/** Vote statistics. Pure functions: the server imports this file too. */
 
 /**
  * Everyone who is part of the current round — the denominator behind every
  * "x / y gestemd" on screen, and the population the consensus check runs over.
  *
- * The server imports this too (src/utils/autoReveal.js), which is the point:
- * it decides when a round auto-reveals while this draws the progress bar, and
- * if the server revealed at 3/3 while the bar still read 3/4 the screen would
- * contradict itself. It used to be a hand-kept copy on each side, and they
- * drifted — the offline-voter check was added to one of them only. Keep this
- * function free of browser APIs so it can stay shared.
+ * The server decides on it when to auto-reveal and the browser draws the
+ * progress bar from it, so keep it free of browser APIs.
  *
  * Spectators opted out. Someone offline who never voted drops out too — their
  * seat is held for the grace window, but a round cannot wait on someone who
@@ -58,12 +47,7 @@ export function computeVoteStats(participants) {
         : sorted[Math.floor(sorted.length / 2)])
     : null;
 
-  // Null-prototype, for the same reason the rooms store is (src/store/rooms.js):
-  // the key here is a card value, and a custom deck allows any label up to ten
-  // characters. On a plain `{}`, `dist['toString'] || 0` finds the inherited
-  // function instead of 0, the count becomes a string, and `Math.max` over the
-  // values turns into NaN — which sized *every* bar in the chart, not just that
-  // card's. A card called `__proto__` vanished from the chart instead.
+  // Null-prototype: a custom card may be called `toString` or `__proto__`.
   const dist = Object.create(null);
   for (const v of votes) dist[v] = (dist[v] || 0) + 1;
   const maxCount = Math.max(...Object.values(dist), 1);
@@ -78,7 +62,7 @@ export function computeVoteStats(participants) {
  * isn't a celebration-worthy consensus.
  *
  * @param {string[]} votes         The `votes` array from computeVoteStats.
- * @param {number}   eligibleCount Total non-master, non-spectator participants.
+ * @param {number}   eligibleCount How many people the round is waiting for.
  * @returns {boolean}
  */
 export function isUnanimousConsensus(votes, eligibleCount) {
@@ -98,7 +82,7 @@ export function isUnanimousConsensus(votes, eligibleCount) {
  * conversation.
  *
  * @param {string[]} votes         The `votes` array from computeVoteStats.
- * @param {number}   eligibleCount Total non-spectator participants in the round.
+ * @param {number}   eligibleCount How many people the round is waiting for.
  * @returns {boolean}
  */
 export function isTotalDisagreement(votes, eligibleCount) {

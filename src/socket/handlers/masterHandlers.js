@@ -47,19 +47,13 @@ export function handleTransferMaster(io, socket, { roomId, targetId } = {}) {
  * Hold the departed host's claim on the role, and hand it on once there is
  * somebody present to hand it to.
  *
- * `room.masterGraceTimer` is what `handleJoinRoom` reads as "the host's claim
- * is still open", so the timer has to stay armed for as long as that is true.
- * It used to give up on the one firing that found nobody connected — which is
- * the normal state during an outage that took out the whole room, phones and
- * screen together. The claim then evaporated 30 seconds in, and the role went
- * to whichever phone reconnected first; the real host, back moments later with
- * the master token, had already been written out of it. Re-arming instead
- * means a reconnect race no longer decides who runs the session.
+ * `room.masterGraceTimer` being set means "the host's claim is still open";
+ * joining reads it that way. With nobody connected the claim stays open, so
+ * after an outage that hit the whole room the role does not go to whoever
+ * reconnects first.
  *
- * It does not reserve the seat forever: the claim ends when the host's own
- * participant grace window runs out (`expireParticipantGrace` hands the role
- * on from there), when the room is deleted (`deleteRoom` clears this timer),
- * or on this firing, as soon as anyone is actually around to take over.
+ * The claim ends when someone present takes over here, when the host's own seat
+ * expires (`expireParticipantGrace`), or when the room is deleted.
  *
  * @param {import('socket.io').Server} io
  * @param {string} roomId
@@ -85,9 +79,7 @@ export function runMasterHandover(io, roomId, masterSocketId) {
   const room = rooms[roomId];
   if (!room) return;
 
-  // Clear the handle first, on every path. A fired-but-still-set timer
-  // reads as truthy forever, which permanently armed the reclaim branch
-  // in handleJoinRoom and permanently disabled its auto-master fallback.
+  // On every path: a fired timer that is still set would read as an open claim forever.
   clearMasterClaim(room);
 
   if (room.masterId !== masterSocketId) return;

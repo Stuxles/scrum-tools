@@ -1,3 +1,5 @@
+/** Leaving the room: disconnects, expired seats and kicks. */
+
 import { rooms, canControlRoom, assignMaster, clearParticipantGrace, findHeir, isConnected } from '../../store/rooms.js';
 import { broadcastRoomState, emitToSocket } from '../../utils/broadcast.js';
 import { hasConnectedParticipant, isRoomUnattended, scheduleEmptyRoomCleanup } from '../../utils/roomLifecycle.js';
@@ -15,8 +17,7 @@ export function handleKickUser(io, socket, { roomId, targetId }) {
   roomId = normalizeRoomId(roomId);
   const room = rooms[roomId];
   if (!room || !canControlRoom(room, socket.id) || targetId === socket.id) return;
-  // The target must hold a seat in *this* room: without the check, `kicked`
-  // went to any socket id on the server, whichever room it was sitting in.
+  // Only seats in this room: `kicked` must not reach sockets in other rooms.
   if (!room.participants[targetId]) return;
 
   const target = io.sockets.sockets.get(targetId);
@@ -31,11 +32,8 @@ export function handleKickUser(io, socket, { roomId, targetId }) {
   const wasMaster  = room.masterId === targetId;
   delete room.participants[targetId];
 
-  // Deleting the seat used to leave masterId pointing at it. The room then had
-  // no reachable host, and — because an absent master with no grace timer is
-  // what hands the role to the next joiner — the person just kicked got it
-  // straight back on rejoin. A kick is deliberate and final, so unlike a
-  // disconnect it gets no grace window: hand the role on right now.
+  // A kick is final, so unlike a disconnect there is no grace window: hand the
+  // role on now, or the kicked host would get it straight back by rejoining.
   if (wasMaster) {
     const heir = findHeir(room);
     assignMaster(room, heir);
@@ -80,12 +78,8 @@ export function expireParticipantGrace(roomId, socketId) {
   delete room.participants[socketId];
   clearParticipantGrace(room, socketId);
 
-  // This is where an absent host's claim finally runs out, so it is also
-  // where the role has to move on. `handleJoinRoom` no longer hands the seat
-  // to whoever reconnects first while the host is merely away — their claim
-  // outlives the 30s promotion timer now — which leaves this expiry as the
-  // moment the room would otherwise be left hostless with nobody joining to
-  // notice. Same rule as a kick: straight to the first connected survivor.
+  // An absent host's claim ends here at the latest, so the role has to move on
+  // now or the room would be left without a host.
   if (wasMaster) {
     const heir = findHeir(room);
     assignMaster(room, heir);
@@ -105,24 +99,17 @@ export function expireParticipantGrace(roomId, socketId) {
  * @param {import('socket.io').Socket} socket
  */
 export function handleDisconnect(io, socket) {
-  // Log the display name where we have one — a bare socket id means having to
-  // scroll back through the log to work out who left. Sockets that never
-  // joined a room (someone opening a page and leaving again) still log the id.
+  // Sockets that never joined a room only show up in the debug log.
   let wasInAnyRoom = false;
 
-  // One pass over the rooms, not two. Finding which rooms a socket belongs to
-  // means walking every room either way, and screens and seats were being
-  // looked for in separate sweeps of the same list.
   for (const [roomId, room] of Object.entries(rooms)) {
-    // Presenter screens: no seat to keep, nothing to grace. Just detach, and
-    // start the empty-room countdown if that was the last thing watching.
-    // `Set.delete` reports whether it was there, so this is the test too.
+    // A presenter screen has no seat to keep: detach it, and start the
+    // empty-room countdown if it was the last thing watching.
     if (room.displays?.delete(socket.id)) {
       wasInAnyRoom = true;
       info('disconnect', `presenter screen ← ${roomId} (${room.displays.size} left)`);
-      // A countdown already running is left as it is: re-arming it on every
-      // screen that leaves would let attach/detach churn push deletion back
-      // forever.
+      // Never restart a running countdown, or screens coming and going would
+      // push deletion back forever.
       if (isRoomUnattended(room) && !room.disconnectTimer) scheduleEmptyRoomCleanup(roomId);
     }
 
@@ -133,10 +120,8 @@ export function handleDisconnect(io, socket) {
     const wasMaster = room.masterId === socket.id;
     info('disconnect', `${participant.name} ← ${roomId}${wasMaster ? ' (was SM)' : ''}`);
 
-    // Keep the participant's seat (vote, role, spectator state) for a
-    // personal grace window instead of removing them immediately, so a
-    // brief network drop (e.g. a phone locking its screen) doesn't drop
-    // them out of the room or lose their vote.
+    // Keep the seat (vote, role, spectator state) for a while, so a phone
+    // locking its screen does not cost anyone their place.
     participant.connected      = false;
     participant.disconnectedAt = Date.now();
 

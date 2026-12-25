@@ -6,8 +6,8 @@
  * pickers show them that way. Flow is a group of two the same way: light
  * ('flow') and dark ('flow-dark'). The other themes are a group of one.
  *
- * There used to be a coral variant of Classic. The Flow theme replaces it, so a stored 'coral' reads as
- * 'flow' (LEGACY_THEMES below and in each page-head bootstrap).
+ * 'coral' is a removed theme; a stored choice of it reads as 'flow'
+ * (LEGACY_THEMES below and in each page-head bootstrap).
  * What is stored and what lands on <html data-theme> is still the single
  * theme name, so existing stored choices keep working.
  *

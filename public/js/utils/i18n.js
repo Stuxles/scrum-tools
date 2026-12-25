@@ -491,14 +491,9 @@ export function t(key, params = {}) {
 /**
  * Translate an incoming server error string into the viewer's language.
  *
- * The server speaks English everywhere now — logs, API bodies and these
- * messages — and this is the one seam where that meets the bilingual UI. The
- * match is on a substring rather than an error code, which is the weak point:
- * reword one of these sentences in `src/` without touching the arm that
- * catches it and the toast silently shows the raw English to a Dutch viewer,
- * with nothing failing anywhere. `tests/serverMessages.test.js` is what stops
- * that — it drives the real handlers and feeds what they actually emit
- * through here. Keep that test in step when adding a message.
+ * The match is on a substring, so rewording a message in `src/` can silently
+ * break it. tests/serverMessages.test.js guards that; add a case there for
+ * every new message.
  *
  * Anything unrecognised passes through untouched, which is also how
  * already-translated client strings survive the trip (every `toast()` goes

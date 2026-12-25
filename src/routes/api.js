@@ -1,6 +1,4 @@
-/**
- * REST API routes: room info, QR code, health check, 404 catch-all.
- */
+/** REST API routes: health check, app config, room info and QR code. */
 
 import { Router } from 'express';
 import QRCode     from 'qrcode';

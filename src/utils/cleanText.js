@@ -1,13 +1,6 @@
 /**
- * Trim first, then fall back to the default — `('   ' || 'Anoniem').trim()`
- * picks the whitespace string *before* trimming it and yields '', leaving a
- * participant with a blank display name.
- *
- * `String(raw ?? '')` before anything else is what makes this safe on a
- * payload field that is not text. `update-name` hand-rolled its own version
- * without it and threw a TypeError on `{ name: 42 }` — caught by the safe
- * dispatch, so the client just got "something went wrong". Exported so every
- * handler that cleans a user-supplied string shares one rule.
+ * Clean a user-supplied string: any type in, trimmed and capped text out.
+ * Trims before falling back, so a name of only spaces gets the fallback too.
  *
  * @param {unknown} raw
  * @param {number}  maxLength

@@ -69,11 +69,9 @@ export function screenOnlyDeadline(room) {
 }
 
 /**
- * Nobody is looking at this room — no connected participant, and no presenter
- * screen that may still hold it. A team at lunch with the screen still up has
- * not abandoned the room, but a screen alone only counts for
- * SCREEN_ONLY_ROOM_MS: past that, a forgotten screen (or a script attaching
- * one to every room it creates) no longer keeps the room in memory.
+ * Nobody is looking at this room: no connected participant, and no presenter
+ * screen that may still hold it. A screen alone only counts for
+ * SCREEN_ONLY_ROOM_MS, so a forgotten one does not keep the room in memory.
  *
  * @param {import('../store/rooms.js').Room} room
  * @param {number} [now]
@@ -90,16 +88,12 @@ export function isRoomUnattended(room, now = Date.now()) {
  * state at scheduling time, because anyone — participant or screen — may
  * have come back in the meantime.
  *
- * Armed whenever the last connected participant leaves, and also for a brand
- * new room: that is unattended by definition, since creating a room seats
- * nobody (the creator usually lands on the presenter screen, which attaches
- * over a *new* connection). Without this, a room nobody ever joined fell
- * through to the 24h cleanup alone and sat in memory for a full day.
+ * Armed when the last connected participant leaves, and for a brand new room:
+ * creating one seats nobody, so a room no one ever joins has to expire too.
  *
- * When it fires and only screens are holding the room, it re-arms for the
- * rest of the screen-only window instead of deleting — so a screen keeps the
- * room alive for a while, never indefinitely. Attaching a screen leaves the
- * timer alone for the same reason.
+ * When only screens hold the room, it re-arms for the rest of their window. A
+ * screen keeps the room alive for a while, never indefinitely, which is also
+ * why attaching one leaves this timer alone.
  *
  * @param {string} roomId
  * @param {number} [delayMs]

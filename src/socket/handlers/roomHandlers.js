@@ -1,3 +1,5 @@
+/** Getting into a room: creating it, joining it, attaching a screen, and your name in it. */
+
 import {
   rooms, sanitizeRoom, clearMasterClaim, clearParticipantGrace, clearVote, isConnected,
 } from '../../store/rooms.js';
@@ -36,9 +38,7 @@ function clientIp(socket) {
  * @param {import('socket.io').Socket} socket
  */
 export function handleCreateRoom(socket, { deckType, customCards, roomName, theme }) {
-  // Before anything is allocated: an open server hands out rooms to anyone who
-  // can open a socket, so without a ceiling a loop of create-room calls grows
-  // the store until the process dies. See MAX_ROOMS in config.js.
+  // Anyone who can open a socket can create rooms; see MAX_ROOMS in config.js.
   if (MAX_ROOMS && Object.keys(rooms).length >= MAX_ROOMS) {
     warn('limit', `room limit reached (${MAX_ROOMS})`);
     socket.emit('error', { message: 'The server is at its room limit. Try again later.' });
@@ -55,11 +55,8 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
     return;
   }
 
-  // Test for 'custom' BEFORE falling back on the presets, exactly as
-  // handleChangeDeck does. There is no DECKS.custom — it is a marker for
-  // "use the cards in this payload" — so a `DECKS[deckType] ? ... : 'standard'`
-  // guard up front rewrote every custom deck to the standard one and silently
-  // threw the supplied cards away.
+  // Test for 'custom' first: it is not in DECKS, so the fallback below would
+  // turn it into the standard deck.
   let deck;
   if (deckType === 'custom') {
     deck = parseCustomDeck(customCards);
@@ -69,9 +66,7 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
     }
   } else {
     deckType = DECKS[deckType] ? deckType : 'standard';
-    // Copy the preset — assigning DECKS[deckType] by reference would make every
-    // room share one array, so a single in-place mutation anywhere would corrupt
-    // the deck globally, for every room and every future room.
+    // Copy, or every room would share (and could corrupt) the same preset array.
     deck = [...DECKS[deckType]];
   }
 
@@ -105,9 +100,7 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
   };
 
   scheduleRoomCleanup(roomId);
-  // A new room is unattended until someone joins or points a screen at it,
-  // and both of those clear this timer. Without it an abandoned room waited
-  // out the 24h cleanup instead of the 30m one. See scheduleEmptyRoomCleanup.
+  // A new room has nobody in it yet; joining stops this countdown.
   scheduleEmptyRoomCleanup(roomId);
   socket.emit('room-created', { roomId });
   info('room', `${roomId} created (${rooms[roomId].name})`);
@@ -116,17 +109,11 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
 /**
  * Attach a presenter screen (`watch-room`).
  *
- * A display joins the Socket.IO room for broadcasts but is never added to
- * `room.participants`, so it falls outside every vote calculation without a
- * single filter having to know about it. Multiple displays on one room are
- * fine: a display owns no state, so there is nothing for a second one to
- * inherit or conflict with.
+ * A screen receives broadcasts but is not in `room.participants`, so it falls
+ * outside every vote calculation. It owns no state, so several per room are fine.
  *
- * Deliberately takes no session token. Dropping the seat of whoever holds a
- * matching token sounds tidy, but the token is per browser, not per tab: open
- * a screen in a second tab of a browser already sitting in the room and it
- * would delete the seat of the tab still using it. A seat left behind by
- * navigating away expires on its own through the normal grace window.
+ * Takes no session token on purpose: that is per browser, not per tab, so
+ * matching on it would remove the seat of another tab that is still in use.
  *
  * @param {import('socket.io').Socket} socket
  * @param {{ roomId: string }} payload
@@ -141,9 +128,8 @@ export function handleWatchRoom(socket, { roomId } = {}) {
 
   if (!room.displays) room.displays = new Set();
 
-  // Screens were not counted at all, and every one costs a broadcast per state
-  // change. A screen that is already attached (a repeated watch-room on the
-  // same connection) is not a new one.
+  // Every screen costs a broadcast per state change. A repeated watch-room on
+  // the same connection is not a new screen.
   if (MAX_DISPLAYS_PER_ROOM && !room.displays.has(socket.id)
       && room.displays.size >= MAX_DISPLAYS_PER_ROOM) {
     warn('limit', `room ${roomId} reached presenter screen limit (${MAX_DISPLAYS_PER_ROOM})`);
@@ -151,18 +137,12 @@ export function handleWatchRoom(socket, { roomId } = {}) {
     return;
   }
 
-  // A pending deletion is left running on purpose. A screen keeps the room
-  // alive, but only for SCREEN_ONLY_ROOM_MS after the last participant left:
-  // the timer re-checks when it fires and re-arms while that window is open.
-  // Cancelling it here was what let one open screen hold a room for a day.
+  // Leave a pending deletion running: screens alone only hold a room for a
+  // limited time (see scheduleEmptyRoomCleanup).
   room.displays.add(socket.id);
   socket.join(roomId);
 
-  // `room-watched` is the whole handover: a display owns no state, so nothing
-  // about the room changed for anyone else. The `broadcastRoomState()` that
-  // used to follow it re-rendered every phone in the room — and the screen
-  // itself a second time — for every attach, which on a flaky connection is
-  // every reconnect. That is what the presenter screen is re-attaching after.
+  // No broadcast: nothing changed for anyone else.
   socket.emit('room-watched', { room: sanitizeRoom(room, null) });
 
   info('watch', `presenter screen → ${roomId} (${room.displays.size} screen(s))`);

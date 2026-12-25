@@ -83,8 +83,6 @@ export function initPresenterPage(socket, urlRoomId) {
   }
 
   // ── QR ────────────────────────────────────────────────────────────────────
-  // Fetched here rather than through qr-module.js: that module drives the
-  // share modal and expects a handful of elements this page has no use for.
   async function loadQR() {
     try {
       const data = await fetchQr(urlRoomId);
@@ -266,8 +264,6 @@ export function initPresenterPage(socket, urlRoomId) {
     }
 
     if (room.revealed) {
-      // Bigger teams get smaller cards, so a reveal never needs scrolling on a
-      // screen nobody can reach. The CSS reads this back as --card-w.
       // The round as it stood at the reveal, not the live seats.
       const round       = room.results ? { ...room, participants: room.results } : room;
       const roundVoters = eligibleVoters(round.participants);

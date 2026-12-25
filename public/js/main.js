@@ -26,11 +26,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const isPresenterPage = path.includes('presenter.html');
   const isRoomPage      = path.includes('room.html');
 
-  // The room and presenter pages need a live connection immediately; the index
-  // page only needs one if the visitor actually creates a room (joining
-  // navigates away). Connecting eagerly there opened a socket for every
-  // passer-by and filled the log with connect/disconnect pairs that never
-  // touched a room, so the index page connects on demand instead.
+  // The index page connects only when someone creates a room, so passers-by
+  // do not open a socket.
   // socket.io is loaded globally via <script> tag in HTML
   // eslint-disable-next-line no-undef
   const socket = io({ transports: ['websocket', 'polling'], autoConnect: isRoomPage || isPresenterPage });

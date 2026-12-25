@@ -1,3 +1,5 @@
+/** Running the session: every command here is open to the host and to presenter screens. */
+
 import { rooms, canControlRoom, startNewRound } from '../../store/rooms.js';
 import { DECKS, DECK_MIN_CARDS, parseCustomDeck, parseRoomTheme } from '../../config.js';
 import { broadcastRoomState } from '../../utils/broadcast.js';
@@ -55,7 +57,7 @@ export function handleChangeDeck(socket, { roomId, deckType, customCards }) {
 }
 
 /**
- * Toggle automatic reveal (`toggle-auto-reveal`). Scrum Master only.
+ * Toggle automatic reveal (`toggle-auto-reveal`).
  * Enabling it while everyone has already voted reveals immediately.
  *
  * @param {import('socket.io').Socket} socket

@@ -9,11 +9,8 @@ const ROOM_ID_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const ROOM_ID_LENGTH = 6;
 
 /**
- * Generate a short, readable 6-character room ID from a curated 32-character
- * alphabet (32 = 2^5, so `byte % 32` is perfectly uniform over a random byte
- * with no modulo bias). Crypto-random, same security properties as the
- * previous uuid-based generator, with visually ambiguous characters removed
- * and roughly 64x more combinations (32^6 vs. the old hex-only 16^6).
+ * Generate a random 6-character room ID. The alphabet has 32 characters, so
+ * `byte % 32` is uniform.
  * @returns {string}
  */
 export function generateRoomId() {
