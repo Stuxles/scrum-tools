@@ -1,68 +1,12 @@
-import { test, describe, before, after, beforeEach } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'http';
-import { Server } from 'socket.io';
-import { io as ioc } from 'socket.io-client';
-import { initBroadcast } from '../src/utils/broadcast.js';
+import { useSocketServer, waitForConnect, onceEvent, waitForRoomState } from './support/socketServer.js';
 import { closeRoom, isRoomUnattended, scheduleEmptyRoomCleanup } from '../src/utils/roomLifecycle.js';
 import { MAX_DISPLAYS_PER_ROOM, SCREEN_ONLY_ROOM_MS, RECONNECT_GRACE_PERIOD_MS } from '../src/config.js';
-import { initSocketHandlers } from '../src/socket/index.js';
 import { rooms, deleteRoom } from '../src/store/rooms.js';
 
 describe('Presenter screens (displays are not participants)', () => {
-  let httpServer;
-  let ioServer;
-  let port;
-  const activeClients = [];
-
-  before(() => new Promise((resolve) => {
-    httpServer = http.createServer();
-    ioServer = new Server(httpServer, { cors: { origin: '*', methods: ['GET', 'POST'] } });
-    initBroadcast(ioServer);
-    initSocketHandlers(ioServer);
-    httpServer.listen(0, '127.0.0.1', () => {
-      port = httpServer.address().port;
-      resolve();
-    });
-  }));
-
-  after(() => {
-    for (const c of activeClients) c.disconnect();
-    for (const key of Object.keys(rooms)) deleteRoom(key);
-    ioServer.close();
-    httpServer.close();
-  });
-
-  beforeEach(() => {
-    for (const c of activeClients) { if (c.connected) c.disconnect(); }
-    activeClients.length = 0;
-    for (const key of Object.keys(rooms)) deleteRoom(key);
-  });
-
-  function createClient() {
-    const client = ioc(`http://127.0.0.1:${port}`, { forceNew: true, transports: ['websocket', 'polling'] });
-    activeClients.push(client);
-    return client;
-  }
-
-  const waitForConnect = (client) => new Promise((resolve, reject) => {
-    if (client.connected) return resolve();
-    client.once('connect', resolve);
-    client.once('connect_error', reject);
-  });
-
-  const onceEvent = (client, event) => new Promise((resolve) => client.once(event, resolve));
-
-  function waitForRoomState(client, predicate) {
-    return new Promise((resolve) => {
-      const handler = ({ room }) => {
-        if (!predicate(room)) return;
-        client.off('room-state', handler);
-        resolve(room);
-      };
-      client.on('room-state', handler);
-    });
-  }
+  const { createClient } = useSocketServer();
 
   /** Create a room (no display name) and return its id. */
   async function makeRoom(client, roomName = 'Test room') {

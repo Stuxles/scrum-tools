@@ -1,11 +1,7 @@
-import { test, describe, before, after, beforeEach, afterEach } from 'node:test';
+import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'http';
-import { Server } from 'socket.io';
-import { io as ioc } from 'socket.io-client';
-import { initBroadcast } from '../src/utils/broadcast.js';
-import { initSocketHandlers } from '../src/socket/index.js';
-import { rooms, deleteRoom } from '../src/store/rooms.js';
+import { useSocketServer, waitForConnect, onceEvent } from './support/socketServer.js';
+import { rooms } from '../src/store/rooms.js';
 import { MAX_ROOMS, MAX_ROOMS_PER_IP, MAX_PARTICIPANTS_PER_ROOM, MAX_DISPLAYS_PER_ROOM } from '../src/config.js';
 import { translateServerMsg, translations } from '../public/js/utils/i18n.js';
 
@@ -23,29 +19,8 @@ import { translateServerMsg, translations } from '../public/js/utils/i18n.js';
  * matcher. If the two ends stop agreeing, this fails.
  */
 describe('Server error messages reach the UI translated', () => {
-  let httpServer;
-  let ioServer;
-  let port;
   let originalLocalStorage;
-  const activeClients = [];
-
-  before(() => new Promise((resolve) => {
-    httpServer = http.createServer();
-    ioServer = new Server(httpServer, { cors: { origin: '*', methods: ['GET', 'POST'] } });
-    initBroadcast(ioServer);
-    initSocketHandlers(ioServer);
-    httpServer.listen(0, '127.0.0.1', () => {
-      port = httpServer.address().port;
-      resolve();
-    });
-  }));
-
-  after(() => {
-    for (const c of activeClients) c.disconnect();
-    for (const key of Object.keys(rooms)) deleteRoom(key);
-    ioServer.close();
-    httpServer.close();
-  });
+  const { createClient } = useSocketServer();
 
   // `t()` reads the language out of localStorage, which Node does not have.
   beforeEach(() => {
@@ -55,28 +30,11 @@ describe('Server error messages reach the UI translated', () => {
       getItem: (k) => (store.has(k) ? store.get(k) : null),
       setItem: (k, v) => store.set(k, String(v)),
     };
-    for (const c of activeClients) { if (c.connected) c.disconnect(); }
-    activeClients.length = 0;
-    for (const key of Object.keys(rooms)) deleteRoom(key);
   });
 
   afterEach(() => {
     globalThis.localStorage = originalLocalStorage;
   });
-
-  function createClient() {
-    const client = ioc(`http://127.0.0.1:${port}`, { forceNew: true, transports: ['websocket', 'polling'] });
-    activeClients.push(client);
-    return client;
-  }
-
-  const waitForConnect = (client) => new Promise((resolve, reject) => {
-    if (client.connected) return resolve();
-    client.once('connect', resolve);
-    client.once('connect_error', reject);
-  });
-
-  const onceEvent = (client, event) => new Promise((resolve) => client.once(event, resolve));
 
   /**
    * The message is translated when the matcher recognised it: the Dutch text

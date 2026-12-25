@@ -1,72 +1,12 @@
-import { test, describe, before, after, beforeEach } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'http';
-import { Server } from 'socket.io';
-import { io as ioc } from 'socket.io-client';
-import { initBroadcast } from '../src/utils/broadcast.js';
-import { initSocketHandlers } from '../src/socket/index.js';
+import { useSocketServer, waitForConnect, onceEvent, waitForRoomState } from './support/socketServer.js';
 import { expireParticipantGrace } from '../src/socket/handlers/connectionHandlers.js';
 import { runMasterHandover } from '../src/socket/handlers/masterHandlers.js';
-import { rooms, deleteRoom } from '../src/store/rooms.js';
+import { rooms } from '../src/store/rooms.js';
 
 describe('Personal reconnect grace (disconnected participants keep their seat)', () => {
-  let httpServer;
-  let ioServer;
-  let port;
-  const activeClients = [];
-
-  before(() => {
-    return new Promise((resolve) => {
-      httpServer = http.createServer();
-      ioServer = new Server(httpServer, { cors: { origin: '*', methods: ['GET', 'POST'] } });
-      initBroadcast(ioServer);
-      initSocketHandlers(ioServer);
-      httpServer.listen(0, '127.0.0.1', () => {
-        port = httpServer.address().port;
-        resolve();
-      });
-    });
-  });
-
-  after(() => {
-    for (const c of activeClients) c.disconnect();
-    for (const key of Object.keys(rooms)) deleteRoom(key);
-    ioServer.close();
-    httpServer.close();
-  });
-
-  beforeEach(() => {
-    for (const c of activeClients) { if (c.connected) c.disconnect(); }
-    activeClients.length = 0;
-    for (const key of Object.keys(rooms)) deleteRoom(key);
-  });
-
-  function createClient() {
-    const client = ioc(`http://127.0.0.1:${port}`, { forceNew: true, transports: ['websocket', 'polling'] });
-    activeClients.push(client);
-    return client;
-  }
-
-  function waitForConnect(client) {
-    return new Promise((resolve, reject) => {
-      if (client.connected) return resolve();
-      client.once('connect', resolve);
-      client.once('connect_error', reject);
-    });
-  }
-
-  function onceEvent(client, event) {
-    return new Promise((resolve) => client.once(event, resolve));
-  }
-
-  function waitForRoomState(client, predicate) {
-    return new Promise((resolve) => {
-      const handler = ({ room }) => {
-        if (predicate(room)) { client.off('room-state', handler); resolve(room); }
-      };
-      client.on('room-state', handler);
-    });
-  }
+  const { createClient, io: ioServer } = useSocketServer();
 
   test('disconnecting keeps the participant listed as away, with their vote intact server-side', async () => {
     const master = createClient();
