@@ -5,7 +5,8 @@ import { Server } from 'socket.io';
 import { io as ioc } from 'socket.io-client';
 import { initBroadcast } from '../src/utils/broadcast.js';
 import { initSocketHandlers } from '../src/socket/index.js';
-import { expireParticipantGrace, runMasterHandover } from '../src/socket/handlers/connectionHandlers.js';
+import { expireParticipantGrace } from '../src/socket/handlers/connectionHandlers.js';
+import { runMasterHandover } from '../src/socket/handlers/masterHandlers.js';
 import { rooms, deleteRoom } from '../src/store/rooms.js';
 
 describe('Personal reconnect grace (disconnected participants keep their seat)', () => {
