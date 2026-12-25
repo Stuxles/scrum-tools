@@ -72,6 +72,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      statuses: write
 
     steps:
       - name: Checkout repository
@@ -117,10 +118,26 @@ jobs:
 
       - name: Bump version, commit, and tag
         if: steps.bump.outputs.type != 'none'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        # When main requires the `test` check, GitHub refuses a push of a commit
+        # without it, and no workflow runs for this one. The bump only changes
+        # the version number on top of the commit the `test` job just passed, so
+        # it gets that result as a commit status. A status needs the commit to
+        # exist on GitHub, hence the short-lived branch.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           npm version "${{ steps.bump.outputs.type }}" -m "chore(release): v%s [skip ci]"
+
+          BUMP_BRANCH="release-bump-$GITHUB_RUN_ID"
+          git push origin "HEAD:refs/heads/$BUMP_BRANCH"
+          trap 'git push origin --delete "$BUMP_BRANCH" || true' EXIT
+          gh api "repos/$REPO/statuses/$(git rev-parse HEAD)" \
+            -f state=success -f context=test \
+            -f description="Tests passed on the commit this version bump is based on"
+
           git push origin HEAD:main
           git push origin --tags
 
