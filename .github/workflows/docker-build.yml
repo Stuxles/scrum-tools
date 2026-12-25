@@ -25,8 +25,14 @@ env:
 # jobs queued minutes behind the pile. Pushes to main are never cancelled -
 # killing version-bump mid-run can leave a bumped commit pushed without its
 # tag, or publish an image built from the pre-bump package.json.
+#
+# The PR number, not just the ref: a PR run that starts after its PR was
+# merged has github.ref = refs/heads/main, so grouping by ref alone put it in
+# main's queue, where it replaced the waiting release run.
+# A newer push to main can still replace one that is waiting. That is fine:
+# version-bump covers everything since the last tag.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -74,20 +80,22 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Determine bump type from the merged commit(s)
+      - name: Determine bump type from the commits since the last release
         id: bump
         run: |
-          # A real merge commit (default "Create a merge commit" strategy) has a
-          # second parent, so read every commit it brought in. Otherwise
-          # (squash/rebase merge, or a direct push) fall back to the single head
-          # commit's own message. %B = full message (subject + body), not just
-          # %s (subject only), so a BREAKING CHANGE footer declared in the body
-          # is also caught.
-          if git rev-parse HEAD^2 >/dev/null 2>&1; then
-            MESSAGES=$(git log HEAD^1..HEAD^2 --pretty=%B)
-          else
-            MESSAGES=$(git log -1 --pretty=%B)
+          # Several PRs merged together can end in one run, so read everything
+          # since the last release, not just the newest merge. %B = full message
+          # (subject + body), not just %s (subject only), so a BREAKING CHANGE
+          # footer declared in the body is also caught.
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "main has moved on; the run for its newest commit does the release."
+            echo "type=none" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
+          LAST_TAG=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          MESSAGES=$(git log "${LAST_TAG:+$LAST_TAG..}HEAD" --pretty=%B)
 
           echo "Commit messages considered for this bump:"
           echo "$MESSAGES"
@@ -133,10 +141,10 @@ jobs:
           node .github/scripts/release-notes.js notes "$TAG" "$PREV" "$REPO" > "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" --verify-tag --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
 
-      - name: Skip (no feat/fix commits in this push)
+      - name: Skip (nothing to release in this run)
         if: steps.bump.outputs.type == 'none'
         run: |
-          echo "No feat/fix commits found - version left unchanged."
+          echo "Nothing to release - version left unchanged."
 
   build-and-push-image:
     runs-on: ubuntu-latest
@@ -214,4 +222,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           platforms: ${{ github.event_name == 'pull_request' && 'linux/amd64' || 'linux/amd64,linux/arm64' }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Only pushes write the cache. A PR run that starts after the merge
+          # runs on main's ref with a read-only cache token, and a refused
+          # cache write fails the whole build.
+          cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
