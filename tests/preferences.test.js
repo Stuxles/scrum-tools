@@ -1,6 +1,7 @@
 import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { escHtml, getConfettiEnabled, setConfettiEnabled, LS_CONFETTI, getChaosEnabled, setChaosEnabled, LS_CHAOS, getAustraliaModeEnabled, setAustraliaModeEnabled, LS_AUSTRALIA, getSpectatorPref, setSpectatorPref } from '../public/js/utils/helpers.js';
+import { escHtml } from '../public/js/utils/escHtml.js';
+import { getConfettiEnabled, setConfettiEnabled, LS_CONFETTI, getChaosEnabled, setChaosEnabled, LS_CHAOS, getAustraliaModeEnabled, setAustraliaModeEnabled, LS_AUSTRALIA, getSpectatorPref, setSpectatorPref } from '../public/js/utils/preferences.js';
 
 describe('escHtml (XSS-prevention HTML escaping)', () => {
   test('escapes all special characters', () => {

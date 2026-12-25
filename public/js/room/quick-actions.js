@@ -1,4 +1,4 @@
-import { copyToClipboard } from '../utils/helpers.js';
+import { copyToClipboard } from '../utils/clipboard.js';
 import { t }               from '../utils/i18n.js';
 import { toast }           from '../utils/toast.js';
 import {

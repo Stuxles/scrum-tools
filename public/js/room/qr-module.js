@@ -8,7 +8,7 @@
  */
 
 import { toast }           from '../utils/toast.js';
-import { copyToClipboard } from '../utils/helpers.js';
+import { copyToClipboard } from '../utils/clipboard.js';
 import { t }               from '../utils/i18n.js';
 import { openModal, closeModal } from '../utils/modal.js';
 

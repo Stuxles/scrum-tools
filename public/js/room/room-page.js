@@ -7,7 +7,9 @@
  */
 
 import { toast }                    from '../utils/toast.js';
-import { getSavedName, saveName, getSessionToken, setSessionToken, getSpectatorPref, setSpectatorPref, copyToClipboard, requestWakeLock } from '../utils/helpers.js';
+import { getSavedName, saveName, getSessionToken, setSessionToken, getSpectatorPref, setSpectatorPref } from '../utils/preferences.js';
+import { copyToClipboard }          from '../utils/clipboard.js';
+import { requestWakeLock }          from '../utils/wakeLock.js';
 import { onThemeChange, applyRoomTheme } from '../theme.js';
 import { t }                        from '../utils/i18n.js';
 import { renderVoting, selectVoteCard } from './render-voting.js';

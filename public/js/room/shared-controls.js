@@ -10,7 +10,7 @@ import {
   getConfettiEnabled, setConfettiEnabled,
   getChaosEnabled, setChaosEnabled,
   getAustraliaModeEnabled, setAustraliaModeEnabled, applyAustraliaMode,
-} from '../utils/helpers.js';
+} from '../utils/preferences.js';
 import { t } from '../utils/i18n.js';
 import { toast } from '../utils/toast.js';
 import { computeVoteStats, isUnanimousConsensus, isTotalDisagreement, eligibleVoters } from '../utils/stats.js';

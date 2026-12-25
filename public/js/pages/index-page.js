@@ -6,7 +6,7 @@
  */
 
 import { toast }                    from '../utils/toast.js';
-import { getSavedName, saveName }   from '../utils/helpers.js';
+import { getSavedName, saveName }   from '../utils/preferences.js';
 import { t }                        from '../utils/i18n.js';
 import { roomThemeKey }             from '../theme.js';
 

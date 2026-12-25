@@ -1,4 +1,4 @@
-import { escHtml } from '../utils/helpers.js';
+import { escHtml } from '../utils/escHtml.js';
 import { t }       from '../utils/i18n.js';
 import { computeVoteStats, eligibleVoters } from '../utils/stats.js';
 

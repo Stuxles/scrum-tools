@@ -440,7 +440,7 @@ html, button, .vote-card { touch-action: manipulation; }
    inline, the computed style stayed `matrix(-1, 0, 0, -1, 0, 0)`, so the
    page could be turned upside down but never right-side up again.
    This rule only covers the first paint (before the module scripts run);
-   from then on `applyAustraliaMode()` in js/utils/helpers.js drives an
+   from then on `applyAustraliaMode()` in js/utils/preferences.js drives an
    inline transform on <body>, which always wins over this rule.
    The transition sits on `body` unconditionally so switching the mode off
    animates too, instead of losing the transition in the same frame as the
