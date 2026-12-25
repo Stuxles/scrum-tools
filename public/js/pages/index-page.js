@@ -73,6 +73,14 @@ export function initIndexPage(socket, urlRoomId) {
     });
   }
 
+  // The team joins on phones, while the laptop makes the room. Someone who does
+  // make a room on a phone wants a seat, not a presenter screen.
+  if (window.matchMedia('(max-width: 700px) and (pointer: coarse)').matches) {
+    switchTab('join');
+    modeHere.checked = true;
+    renderCreateMode();
+  }
+
   // Pre-fill join tab when room code is in URL
   if (urlRoomId) {
     if (joinCodeInput) joinCodeInput.value = urlRoomId;
@@ -100,8 +108,6 @@ export function initIndexPage(socket, urlRoomId) {
     if (createBtn.disabled) return; // Enter bypasses the disabled button
     const deckType = deckTypeSelect.value;
     const roomName = roomNameInput.value.trim();
-
-    if (!roomName) { toast(t('toast-enter-room-name'), 'error'); roomNameInput.focus(); return; }
 
     const seatMeHere = modeHere.checked;
     if (seatMeHere && !createName.value.trim()) {
@@ -161,6 +167,24 @@ export function initIndexPage(socket, urlRoomId) {
   createName.addEventListener('keydown',    e => { if (e.key === 'Enter') doCreate(); });
   customCards.addEventListener('keydown',   e => { if (e.key === 'Enter') doCreate(); });
 
+  // Check the room exists before navigating, so a typo is caught here rather
+  // than on a presenter screen someone already pointed at a projector.
+  async function openRoom({ code, btn, btnKey, input, url }) {
+    btn.disabled    = true;
+    btn.textContent = t('btn-continuing');
+    try {
+      const res  = await fetch(`/api/rooms/${encodeURIComponent(code)}`);
+      const data = await res.json();
+      if (!data.exists) throw new Error('not found');
+      window.location.href = url;
+    } catch {
+      toast(t('toast-room-not-found', { id: code }), 'error');
+      btn.disabled    = false;
+      btn.textContent = t(btnKey);
+      input.focus();
+    }
+  }
+
   // Join room
   function doJoin() {
     const name = joinName.value.trim();
@@ -170,9 +194,7 @@ export function initIndexPage(socket, urlRoomId) {
     if (!code) { toast(t('toast-enter-code'), 'error'); joinCodeInput.focus(); return; }
 
     saveName(name);
-    joinBtn.disabled    = true;
-    joinBtn.textContent = t('btn-continuing');
-    window.location.href = `/room.html?id=${encodeURIComponent(code)}`;
+    openRoom({ code, btn: joinBtn, btnKey: 'btn-join', input: joinCodeInput, url: `/room.html?id=${encodeURIComponent(code)}&autojoin=1` });
   }
 
   joinBtn.addEventListener('click', doJoin);
@@ -181,29 +203,20 @@ export function initIndexPage(socket, urlRoomId) {
   joinCodeInput.addEventListener('input',   () => { joinCodeInput.value = joinCodeInput.value.toUpperCase(); });
 
   // Present an existing room
-  async function doPresent() {
+  function doPresent() {
     const code = presentCode.value.trim().toUpperCase();
     if (!code) { toast(t('toast-enter-code'), 'error'); presentCode.focus(); return; }
-
-    presentBtn.disabled    = true;
-    presentBtn.textContent = t('btn-continuing');
-
-    // Check the room exists before navigating, so a typo is caught here rather
-    // than on a presenter screen someone already pointed at a projector.
-    try {
-      const res  = await fetch(`/api/rooms/${encodeURIComponent(code)}`);
-      const data = await res.json();
-      if (!data.exists) throw new Error('not found');
-      window.location.href = `/presenter.html?id=${encodeURIComponent(code)}`;
-    } catch {
-      toast(t('toast-room-not-found', { id: code }), 'error');
-      presentBtn.disabled    = false;
-      presentBtn.textContent = t('btn-present');
-      presentCode.focus();
-    }
+    openRoom({ code, btn: presentBtn, btnKey: 'btn-present', input: presentCode, url: `/presenter.html?id=${encodeURIComponent(code)}` });
   }
 
   presentBtn.addEventListener('click', doPresent);
+  // This tab needs a code, so someone starting out with a screen belongs on the first one.
+  document.getElementById('present-create-btn').addEventListener('click', () => {
+    document.getElementById('mode-elsewhere').checked = true;
+    renderCreateMode();
+    switchTab('create');
+    roomNameInput.focus();
+  });
   presentCode.addEventListener('keydown', e => { if (e.key === 'Enter') doPresent(); });
   presentCode.addEventListener('input',   () => { presentCode.value = presentCode.value.toUpperCase(); });
 
