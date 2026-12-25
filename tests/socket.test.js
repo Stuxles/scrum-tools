@@ -544,7 +544,7 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
     assert.strictEqual(rooms[roomId].participants[client.id].name, '42');
   });
 
-  test('a whitespace-only name falls back to Anoniem instead of an empty label', async () => {
+  test('a whitespace-only name falls back to Anonymous instead of an empty label', async () => {
     const client = createClient();
     await waitForConnect(client);
 
@@ -553,7 +553,7 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
     client.emit('join-room', { roomId, name: '   ' });
     const joined = await onceEvent(client, 'room-joined');
 
-    assert.strictEqual(joined.room.participants[0].name, 'Anoniem');
+    assert.strictEqual(joined.room.participants[0].name, 'Anonymous');
     assert.ok(rooms[roomId].name.length > 0, 'room name never ends up empty either');
   });
 });

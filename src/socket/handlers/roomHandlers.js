@@ -251,7 +251,7 @@ function takeSeat(room, socketId, { name, isSpectator, token }) {
  */
 export function handleJoinRoom(io, socket, { roomId, name, isSpectator, sessionToken }) {
   roomId = normalizeRoomId(roomId);
-  name   = cleanText(name, 40, 'Anoniem');
+  name   = cleanText(name, 40, 'Anonymous');
 
   const room = rooms[roomId];
   if (!room) {

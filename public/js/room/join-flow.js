@@ -33,7 +33,7 @@ export function initJoinFlow(socket, roomId) {
 
   /** Take the seat back over a new connection, without asking anything again. */
   function rejoin() {
-    emitJoin(getSavedName() || 'Anoniem', getSpectatorPref(roomId));
+    emitJoin(getSavedName() || t('name-anonymous'), getSpectatorPref(roomId));
   }
 
   // `?autojoin=1` comes from creating a room to play on this device: the name
