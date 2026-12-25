@@ -56,7 +56,9 @@ export function renderParticipants(participantsList, room, socket, caps = {}) {
  */
 function createRow(participantsList, socket) {
   const li = document.createElement('li');
-  li.className = 'participant-item';
+  li.className = 'participant-item is-new';
+  // Moving a row restarts its animation, and a rejoin moves rows.
+  li.addEventListener('animationend', e => { if (e.animationName === 'rowGlow') li.classList.remove('is-new'); });
 
   const avatar = document.createElement('div');
   avatar.className = 'participant-avatar';

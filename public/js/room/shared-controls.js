@@ -164,11 +164,18 @@ export function initDeckModal({ getRoom, onSave }) {
 export function maybeCelebrateReveal(round, { chaosToastDuration } = {}) {
   const eligible = eligibleVoters(round.participants);
   const stats    = computeVoteStats(round.participants);
+  // Not before the cards have turned. A new round in the meantime cancels them,
+  // and this with it.
+  const cards      = document.getElementById('results-cards-grid').getAnimations({ subtree: true });
+  const afterCards = celebrate => Promise.all(cards.map(a => a.finished)).then(celebrate, () => {});
+
   if (isUnanimousConsensus(stats.votes, eligible.length)) {
-    if (getConfettiEnabled()) celebrateConsensus();
+    if (getConfettiEnabled()) afterCards(celebrateConsensus);
   } else if (isTotalDisagreement(stats.votes, eligible.length) && getChaosEnabled()) {
-    celebrateChaos();
-    toast(t('toast-total-disagreement'), 'info', chaosToastDuration);
+    afterCards(() => {
+      celebrateChaos();
+      toast(t('toast-total-disagreement'), 'info', chaosToastDuration);
+    });
   }
 }
 

@@ -228,8 +228,20 @@ export function initPresenterPage(socket, urlRoomId) {
   }
 
   function applyRoomState(room) {
+    const isFirstState = !currentRoom;
+    const wasLobby     = inLobby;
     currentRoom = room;
     inLobby     = isLobby(room, inLobby);
+
+    if (wasLobby && !inLobby && !isFirstState && document.startViewTransition) {
+      // `ready` rejects when the browser skips the transition, as in a hidden tab.
+      document.startViewTransition(() => { if (currentRoom) renderRoom(currentRoom); }).ready.catch(() => {});
+    } else {
+      renderRoom(room);
+    }
+  }
+
+  function renderRoom(room) {
     renderLobby();
 
     roomName.textContent = room.name;
