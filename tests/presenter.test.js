@@ -1,67 +1,12 @@
-import { test, describe, before, after, beforeEach } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'http';
-import { Server } from 'socket.io';
-import { io as ioc } from 'socket.io-client';
-import { initBroadcast, closeRoom, isRoomUnattended, scheduleEmptyRoomCleanup } from '../src/utils/broadcast.js';
+import { useSocketServer, waitForConnect, onceEvent, waitForRoomState } from './support/socketServer.js';
+import { closeRoom, isRoomUnattended, scheduleEmptyRoomCleanup } from '../src/utils/roomLifecycle.js';
 import { MAX_DISPLAYS_PER_ROOM, SCREEN_ONLY_ROOM_MS, RECONNECT_GRACE_PERIOD_MS } from '../src/config.js';
-import { initSocketHandlers } from '../src/socket/index.js';
 import { rooms, deleteRoom } from '../src/store/rooms.js';
 
 describe('Presenter screens (displays are not participants)', () => {
-  let httpServer;
-  let ioServer;
-  let port;
-  const activeClients = [];
-
-  before(() => new Promise((resolve) => {
-    httpServer = http.createServer();
-    ioServer = new Server(httpServer, { cors: { origin: '*', methods: ['GET', 'POST'] } });
-    initBroadcast(ioServer);
-    initSocketHandlers(ioServer);
-    httpServer.listen(0, '127.0.0.1', () => {
-      port = httpServer.address().port;
-      resolve();
-    });
-  }));
-
-  after(() => {
-    for (const c of activeClients) c.disconnect();
-    for (const key of Object.keys(rooms)) deleteRoom(key);
-    ioServer.close();
-    httpServer.close();
-  });
-
-  beforeEach(() => {
-    for (const c of activeClients) { if (c.connected) c.disconnect(); }
-    activeClients.length = 0;
-    for (const key of Object.keys(rooms)) deleteRoom(key);
-  });
-
-  function createClient() {
-    const client = ioc(`http://127.0.0.1:${port}`, { forceNew: true, transports: ['websocket', 'polling'] });
-    activeClients.push(client);
-    return client;
-  }
-
-  const waitForConnect = (client) => new Promise((resolve, reject) => {
-    if (client.connected) return resolve();
-    client.once('connect', resolve);
-    client.once('connect_error', reject);
-  });
-
-  const onceEvent = (client, event) => new Promise((resolve) => client.once(event, resolve));
-
-  function waitForRoomState(client, predicate) {
-    return new Promise((resolve) => {
-      const handler = ({ room }) => {
-        if (!predicate(room)) return;
-        client.off('room-state', handler);
-        resolve(room);
-      };
-      client.on('room-state', handler);
-    });
-  }
+  const { createClient } = useSocketServer();
 
   /** Create a room (no display name) and return its id. */
   async function makeRoom(client, roomName = 'Test room') {
@@ -109,10 +54,8 @@ describe('Presenter screens (displays are not participants)', () => {
     await onceEvent(alice, 'room-joined');
 
     // A display owns no state, so nothing about the room changes when one
-    // attaches. The broadcast that used to follow `room-watched` pushed a
-    // full re-render at every phone in the room — and a second one at the
-    // screen that had just been handed the same state — on every attach,
-    // which on a flaky connection means every reconnect.
+    // attaches. A broadcast here would re-render every phone in the room on
+    // every attach, and on a flaky connection that means every reconnect.
     const aliceStates = [];
     const screenStates = [];
     alice.on('room-state', (p) => aliceStates.push(p));
@@ -405,7 +348,7 @@ describe('Presenter screens (displays are not participants)', () => {
     await new Promise(r => setTimeout(r, 100));
 
     // Same browser, second tab: the screen presents no token and must leave
-    // Alice's seat, vote and host role exactly where they are.
+    // Alice's seat, vote and host role where they are.
     const screen = createClient();
     await waitForConnect(screen);
     screen.emit('watch-room', { roomId, sessionToken: joined.sessionToken });
@@ -417,10 +360,9 @@ describe('Presenter screens (displays are not participants)', () => {
   });
 
   test('a connection that is both a screen and a seat is detached from both on disconnect', async () => {
-    // Nothing in the UI does this — joining and watching are separate pages —
-    // but one socket can emit both, and disconnect cleanup now finds screens
-    // and seats in a single pass over the rooms instead of two. This is the
-    // case that pass has to keep handling.
+    // Nothing in the UI does this, because joining and watching are separate
+    // pages. But one socket can emit both, and disconnect cleanup has to handle
+    // that.
     const creator = createClient();
     await waitForConnect(creator);
     const roomId = await makeRoom(creator);

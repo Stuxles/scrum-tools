@@ -2,8 +2,8 @@ import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { t, translations } from '../public/js/utils/i18n.js';
 
-// t() reads the language from localStorage and the theme from
-// <html data-theme>; Node has neither, so both are stubbed here.
+// t() reads the language from localStorage and the theme from <html
+// data-theme>. Node has neither, so both are stubbed here.
 describe('themed wording', () => {
   let theme = 'dark';
   let lang = 'nl';
@@ -59,9 +59,8 @@ describe('themed wording', () => {
   });
 });
 
-// The participant list labels every row with one of these. They used to be
-// two keys and a hardcoded 'Scrum Master'; a role without a key in both
-// languages would show up untranslated or as the bare key.
+// The participant list labels every row with one of these. A role without a key
+// in both languages would show up untranslated or as the bare key.
 describe('role labels', () => {
   test('every role the participant list shows has a key in both languages', () => {
     for (const l of ['nl', 'en']) {

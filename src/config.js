@@ -1,8 +1,7 @@
 /**
- * Centralized configuration — the single place to look for or change any
- * server-side setting: environment variables, rate limits, timers (grace
- * periods, cleanup intervals), QR code options, and deck definitions.
- * Nothing that's tunable should be hardcoded outside this file.
+ * All server-side settings: environment variables, rate limits, timers (grace
+ * periods, cleanup intervals), QR code options, and deck definitions. Nothing
+ * tunable should be hardcoded elsewhere.
  */
 
 import os from 'os';
@@ -30,29 +29,26 @@ export function parseCorsOrigin(raw) {
 export const CORS_ORIGIN = parseCorsOrigin(process.env.CORS_ORIGIN);
 
 /**
- * How long a room with nobody attached is kept before it is deleted.
- * "Nobody attached" means no connected participant *and* no presenter screen
- * — a team at lunch with the screen still up has not abandoned the room.
- * Long enough to survive a coffee break or a lunch.
+ * How long a room with nobody attached is kept before it is deleted. That means
+ * no connected participant and no presenter screen. Long enough to survive a
+ * coffee break or a lunch.
  */
 export const RECONNECT_GRACE_PERIOD_MS = 30 * 60 * 1000; // 30 minutes (empty room)
 
 /**
  * How long presenter screens alone keep a room alive, counted from the last
- * moment a participant was connected (or from creation, if nobody ever
- * joined). Covers a long lunch with the screen still up; without a bound, a
- * screen left open (or a script attaching one) held a room until the 24h
- * cleanup.
+ * moment a participant was connected (or from creation, if nobody ever joined).
+ * Covers a long lunch with the screen still up. Without a limit, a forgotten
+ * screen would hold a room until the 24h cleanup.
  */
 export const SCREEN_ONLY_ROOM_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 /**
- * How long a disconnected participant's seat (vote, role, spectator state)
- * is kept before being fully removed from a room. Covers brief network
- * drops — e.g. a phone locking its screen suspends the tab/connection, but
- * the person is still "in" the session and picks up where they left off
- * if they reconnect (same display name) within this window.
- * Override via PARTICIPANT_GRACE_MINUTES (minutes). Default: 10 minutes.
+ * How long a disconnected participant's seat (vote, role, spectator state) is
+ * kept before being fully removed from a room. Covers brief network drops, such
+ * as a phone locking its screen. The person picks up where they left off if
+ * they reconnect (same session token) within this window. Override via
+ * PARTICIPANT_GRACE_MINUTES (minutes). Default: 10 minutes.
  */
 export function parseParticipantGraceMinutes(raw) {
   const n = Number(raw);
@@ -63,17 +59,16 @@ export const PARTICIPANT_GRACE_MS = parseParticipantGraceMinutes(process.env.PAR
 /**
  * Express `trust proxy` setting, off by default. Set the TRUST_PROXY env var
  * when the app sits behind a reverse proxy you control (nginx, Traefik, an
- * Unraid reverse proxy, Cloudflare Tunnel) so req.ip reflects the real
- * client IP from X-Forwarded-For — otherwise every client behind that proxy
- * (e.g. a whole office) looks like one IP to the REST rate limiter.
+ * Unraid reverse proxy, Cloudflare Tunnel) so req.ip reflects the real client
+ * IP from X-Forwarded-For. Otherwise every client behind that proxy (e.g. a
+ * whole office) looks like one IP to the REST rate limiter.
  *
- * Only enable this when a proxy you trust is actually stripping/overwriting
- * client-supplied X-Forwarded-For headers — otherwise a client can spoof
- * its own IP and dodge rate limiting entirely.
+ * Only enable this when that proxy overwrites the X-Forwarded-For header
+ * clients send. Otherwise a client can spoof its IP and dodge rate limiting.
  *
- * Accepts: 'true' (trust the immediate hop), a hop count number (e.g. '1'
- * for exactly one proxy), or an Express-recognized value like 'loopback' or
- * a specific IP/CIDR. See https://expressjs.com/en/guide/behind-proxies.html
+ * Accepts: 'true' (trust the immediate hop), a hop count number (e.g. '1' for
+ * one proxy), or an Express-recognized value like 'loopback' or a specific
+ * IP/CIDR. See https://expressjs.com/en/guide/behind-proxies.html
  */
 export function parseTrustProxy(raw) {
   if (!raw) return false;
@@ -84,20 +79,19 @@ export function parseTrustProxy(raw) {
 }
 export const TRUST_PROXY = parseTrustProxy(process.env.TRUST_PROXY);
 
-// ─── Capacity Ceilings ───────────────────────────────────────────────────────
+// Capacity Ceilings
 /**
  * Hard caps on how much state one open server will hold. The rate limiters
- * cap events per second; nothing capped the totals, so a script that keeps
- * creating rooms (or sockets joining one room) could grow the in-memory
- * store until the process died.
+ * only cap events per second, so without these a script that keeps creating
+ * rooms could grow the in-memory store until the process died.
  *
  * Override via MAX_ROOMS / MAX_PARTICIPANTS_PER_ROOM. `0` disables the cap,
  * which is the right setting for a trusted LAN and the wrong one for a box
  * on the open internet.
  */
 export function parseLimit(raw, fallback) {
-  // An empty value is an unset variable, not "no limit" — `MAX_ROOMS=` in a
-  // compose file would otherwise silently uncap the server. Number('') is 0.
+  // An empty value counts as unset. Number('') is 0, so `MAX_ROOMS=` in a
+  // compose file would otherwise remove the limit.
   if (raw === undefined || raw === null || String(raw).trim() === '') return fallback;
   const n = Number(raw);
   return Number.isInteger(n) && n >= 0 ? n : fallback;
@@ -105,21 +99,20 @@ export function parseLimit(raw, fallback) {
 export const MAX_ROOMS                 = parseLimit(process.env.MAX_ROOMS, 100);
 export const MAX_PARTICIPANTS_PER_ROOM = parseLimit(process.env.MAX_PARTICIPANTS_PER_ROOM, 50);
 /**
- * Rooms one client address may have open at once. MAX_ROOMS alone lets a
- * single visitor fill the whole server and lock everyone else out; this keeps
- * one address to a share of it. Behind a reverse proxy it needs TRUST_PROXY,
- * or every client counts as the proxy.
+ * Rooms one client address may have open at once. MAX_ROOMS alone lets a single
+ * visitor fill the whole server and lock everyone else out. Behind a reverse
+ * proxy it needs TRUST_PROXY, or every client counts as the proxy.
  */
 export const MAX_ROOMS_PER_IP          = parseLimit(process.env.MAX_ROOMS_PER_IP, 20);
 /**
  * Presenter screens attached to one room at once. A screen is a socket that
- * costs a broadcast per state change, and nothing counted them. A few is
+ * costs a broadcast per state change. A few is
  * normal (a beamer plus a laptop, a screen reconnecting before its old
  * socket has timed out), so the default leaves room for that.
  */
 export const MAX_DISPLAYS_PER_ROOM     = parseLimit(process.env.MAX_DISPLAYS_PER_ROOM, 5);
 
-// ─── Rate Limiting ────────────────────────────────────────────────────────────
+// Rate Limiting
 /** Per-socket event limiter (src/socket/index.js). */
 export const SOCKET_RATE_LIMIT_MAX       = 35;
 export const SOCKET_RATE_LIMIT_WINDOW_MS = 1000;
@@ -132,7 +125,7 @@ export const REST_RATE_LIMIT_GLOBAL_WINDOW_MS = 60_000;
 export const REST_RATE_LIMIT_ROOM_MAX       = 120;
 export const REST_RATE_LIMIT_ROOM_WINDOW_MS = 60_000;
 
-// ─── Timers ───────────────────────────────────────────────────────────────────
+// Timers
 /** How long a departed Scrum Master's role stays reserved before falling to
  *  the next participant (connectionHandlers.js). */
 export const MASTER_GRACE_MS = 30 * 1000;
@@ -141,11 +134,11 @@ export const MASTER_GRACE_MS = 30 * 1000;
  *  and extended (utils/broadcast.js). */
 export const ROOM_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
-// ─── QR Code ──────────────────────────────────────────────────────────────────
+// QR Code
 export const QR_CODE_SIZE_PX = 280;
 export const QR_CODE_MARGIN  = 2;
 
-// ─── Deck Definitions ────────────────────────────────────────────────────────
+// Deck Definitions
 
 /** Shape limits for a custom deck. */
 export const DECK_CARD_MAX_LENGTH = 10;
@@ -156,21 +149,12 @@ export const DECK_MIN_CARDS       = 2;
  * Clean up a client-supplied custom deck: trim, cap each label, drop blanks,
  * drop duplicates, cap the count.
  *
- * Shared by `handleCreateRoom` and `handleChangeDeck` rather than written out
- * twice. The two had already drifted apart once — creating a room ran the
- * `DECKS` lookup before testing for `custom` and silently threw the supplied
- * cards away, while changing the deck did it right — so the way to keep them
- * honest is to give them nothing to disagree about.
- *
- * Duplicates are new here. Nothing rejected `['5', '5', '8']`, which built two
- * buttons carrying the same `data-val`: clicking either lit up both, because
- * `selectVoteCard()` matches on the value and a card value is the only handle
- * a vote has. Deduping at the door is cheaper than teaching the whole vote
- * path to tell two identical cards apart.
+ * Duplicates have to go because a vote is only a card value: two equal cards
+ * could not be told apart, and clicking one would light up both.
  *
  * @param {unknown} cards
- * @returns {string[]} Cleaned cards; may be shorter than `DECK_MIN_CARDS`,
- *                     which callers must check and report.
+ * @returns {string[]} Cleaned cards. May be shorter than `DECK_MIN_CARDS`,
+ * which callers must check and report.
  */
 export function parseCustomDeck(cards) {
   const cleaned = (Array.isArray(cards) ? cards : [])
@@ -185,7 +169,7 @@ export const DECKS = {
   tshirt:    ['XS','S','M','L','XL','XXL','❓','☕'],
 };
 
-// ─── Themes ──────────────────────────────────────────────────────────────────
+// Themes
 /**
  * The themes a room can carry as its default look. Mirrors ORDER in
  * public/js/theme.js (tests/config.test.js keeps them in step). 'random' is
@@ -203,7 +187,7 @@ export function parseRoomTheme(theme) {
   return typeof theme === 'string' && ROOM_THEMES.includes(theme) ? theme : null;
 }
 
-// ─── Network ─────────────────────────────────────────────────────────────────
+// Network
 function detectLocalIP() {
   const ifaces    = os.networkInterfaces();
   const candidates = [];

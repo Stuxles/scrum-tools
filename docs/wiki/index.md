@@ -36,10 +36,10 @@ graph TD
     subgraph Backend["Node.js / Express / Socket.IO Server"]
         RestApi["src/routes/api.js (REST: /api/rooms/:id, /qr, /health)"]
         ServerEntry["server.js / src/socket/index.js (Safe Dispatch + Rate Limiter: 35 req/s)"]
-        RoomHandlers["roomHandlers.js (create, join, vote, toggle-spectator, claim/transfer-master)"]
+        RoomHandlers["roomHandlers.js (create, join, watch, update-name)<br/>voteHandlers.js (vote, toggle-spectator)<br/>masterHandlers.js (claim/transfer-master)"]
         SMHandlers["smHandlers.js (reveal, reset, change-deck, update-story)"]
         ConnHandlers["connectionHandlers.js (kick-user, 10m participant grace, 30m unattended-room grace)"]
-        Broadcast["broadcast.js (broadcastRoomState, 24h Cleanup)"]
+        Broadcast["broadcast.js (broadcastRoomState)<br/>roomLifecycle.js (24h Cleanup)"]
         RoomsStore["src/store/rooms.js (Null-Prototype Rooms Dictionary & sanitizeRoom)"]
     end
 

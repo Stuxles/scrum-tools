@@ -1,21 +1,20 @@
 /**
  * Theme picker.
  *
- * Themes come in groups. Dark and light are one look — the original glass
- * design — in two variants, so they form one group ("Classic") and the
- * pickers show them that way. Flow is a group of two the same way: light
- * ('flow') and dark ('flow-dark'). The other themes are a group of one.
+ * Themes come in groups. Dark and light are two variants of one look, the group
+ * "Classic". Flow also has two variants: light ('flow') and dark ('flow-dark').
+ * The other themes are a group of one.
  *
- * There used to be a coral variant of Classic. The Flow theme replaces it, so a stored 'coral' reads as
- * 'flow' (LEGACY_THEMES below and in each page-head bootstrap).
- * What is stored and what lands on <html data-theme> is still the single
- * theme name, so existing stored choices keep working.
+ * 'coral' is a removed theme. A stored choice of it reads as 'flow'
+ * (LEGACY_THEMES below and in each page-head bootstrap). What is stored and
+ * what lands on <html data-theme> is still the single theme name, so existing
+ * stored choices keep working.
  *
  * Two values are in play. The *choice* is what the user picked and what
  * localStorage keeps: one of the themes, or 'random'. The *theme* is what is
- * actually on <html data-theme> — for 'random' that is a theme rolled once
- * per browser session and kept in sessionStorage, so it holds still while
- * you move between pages and changes the next time you open the app.
+ * actually on <html data-theme>. For 'random' that is a theme rolled once per
+ * browser session and kept in sessionStorage, so it holds still while you move
+ * between pages and changes the next time you open the app.
  *
  * The inline bootstrap in each page head does the same resolution before
  * first paint, with its own copies of ORDER and RANDOM_POOL (a module would
@@ -24,7 +23,7 @@
  *
  * A room has a theme too: the presenter screen's (or, without a screen, the
  * host's), carried in the room state. A device that never picked a theme by
- * hand follows it on the room page; one that did keeps its own. See
+ * hand follows it on the room page, and one that did keeps its own. See
  * applyRoomTheme and the set-room-theme socket event.
  *
  * Exposes a callback hook so QR code can reload when theme changes.
@@ -32,10 +31,10 @@
 
 import { t } from './utils/i18n.js';
 
-/** The theme groups, in the order the pickers list them. The first theme of
-    the first group is the default: it is what `normalizeTheme` falls back to
-    and what the inline bootstrap in each page head applies when nothing is
-    stored. Changing the order changes the default — keep them in step. */
+/** The theme groups, in the order the pickers list them. The first theme of the
+    first group is the default: it is what `normalizeTheme` falls back to and
+    what the inline bootstrap in each page head applies when nothing is stored.
+    Changing the order changes the default, so keep them in step. */
 export const GROUPS = [
   ['dark', 'light'],
   ['flow', 'flow-dark'],
@@ -54,13 +53,13 @@ export const RANDOM_POOL = ['dark', 'flow', 'table', 'paper', 'blueprint'];
 export const LEGACY_THEMES = { coral: 'flow' };
 
 const THEMES = {
-  // `short` is the variant's name inside its group's picker (Light, Dark);
+  // `short` is the variant's name inside its group's picker (Light, Dark).
   // `label` is the full name, used where the theme stands alone.
   flow:        { label: 'theme-flow',      sub: 'theme-mode-flow',      short: 'theme-light' },
   'flow-dark': { label: 'theme-flow-dark', sub: 'theme-mode-flow-dark', short: 'theme-dark' },
   dark:  { label: 'theme-dark',  sub: 'theme-mode-dark'  },
   light: { label: 'theme-light', sub: 'theme-mode-light' },
-  // These live in themes.css rather than style.css.
+  // These live in themes.css.
   table:     { label: 'theme-table',     sub: 'theme-mode-table'     },
   paper:     { label: 'theme-paper',     sub: 'theme-mode-paper'     },
   blueprint: { label: 'theme-blueprint', sub: 'theme-mode-blueprint' },
@@ -76,9 +75,9 @@ const ROLL_KEY = 'scrumpoker_random_theme';
     a pick for a room, not for you, so it never reaches CHOICE_KEY. */
 const PREVIEW_KEY = 'scrumpoker_preview_theme';
 
-/** Does the picker on this page set your own theme? Only on the room page.
-    On the start screen it picks the next room's look, and on the presenter
-    screen the current room's; browsing the tiles must not pin you to one. */
+/** Does the picker on this page set your own theme? Only on the room page. On
+    the start screen it picks the next room's look and on the presenter screen
+    the current room's, so browsing there does not set your own. */
 let _personal = true;
 
 /** The stored theme is user-writable, so anything unknown reads as the first.
@@ -162,9 +161,9 @@ export function hasOwnChoice() {
 export const roomThemeKey = (roomId) => `scrumpoker_room_theme_${roomId}`;
 
 /**
- * Follow the room's theme — the one on the presenter screen — unless this
- * device picked its own. Nothing is stored in localStorage, so the next room
- * gets its own look again, and picking in the picker still wins for good.
+ * Follow the room's theme (the one on the presenter screen) unless this device
+ * picked its own. Nothing is stored in localStorage, so the next room gets its
+ * own look again, and picking in the picker still wins for good.
  *
  * @param {string} theme
  * @param {string} roomId
@@ -238,8 +237,7 @@ export function initThemePicker({ personal = true } = {}) {
   const label = (name) => t(THEMES[name].label);
   const short = (name) => t(THEMES[name].short ?? THEMES[name].label);
 
-  // Options and tiles are built here rather than written out in all three
-  // pages: the list and the labels then have one source, and the
+  // Options and tiles are built here, so the three pages share one list. The
   // labels have to be re-rendered on a language switch anyway.
   const render = () => {
     const theme  = currentTheme();

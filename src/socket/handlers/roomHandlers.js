@@ -1,45 +1,25 @@
-import { rooms, sanitizeRoom } from '../../store/rooms.js';
+/** Getting into a room: creating it, joining it, attaching a screen, and your name in it. */
+
+import {
+  rooms, sanitizeRoom, clearMasterClaim, clearParticipantGrace, clearVote, isConnected,
+} from '../../store/rooms.js';
 import {
   DECKS, DECK_MIN_CARDS, parseCustomDeck, parseRoomTheme,
   MAX_ROOMS, MAX_ROOMS_PER_IP, MAX_PARTICIPANTS_PER_ROOM, MAX_DISPLAYS_PER_ROOM, TRUST_PROXY,
 } from '../../config.js';
 import { generateRoomId, normalizeRoomId } from '../../utils/roomId.js';
-import {
-  broadcastRoomState,
-  scheduleRoomCleanup,
-  scheduleEmptyRoomCleanup,
-} from '../../utils/broadcast.js';
-import { applyAutoReveal }     from '../../utils/autoReveal.js';
+import { broadcastRoomState } from '../../utils/broadcast.js';
+import { scheduleRoomCleanup, scheduleEmptyRoomCleanup } from '../../utils/roomLifecycle.js';
+import { cleanText }           from '../../utils/cleanText.js';
 import { generateSessionToken, normalizeSessionToken } from '../../utils/sessionToken.js';
 import { info, warn }          from '../../utils/logger.js';
 import { forwardedClientIp }   from '../../utils/clientIp.js';
 
 /**
- * Trim first, then fall back to the default — `('   ' || 'Anoniem').trim()`
- * picks the whitespace string *before* trimming it and yields '', leaving a
- * participant with a blank display name.
- *
- * `String(raw ?? '')` before anything else is what makes this safe on a
- * payload field that is not text. `update-name` hand-rolled its own version
- * without it and threw a TypeError on `{ name: 42 }` — caught by the safe
- * dispatch, so the client just got "something went wrong". Exported so every
- * handler that cleans a user-supplied string shares one rule.
- *
- * @param {unknown} raw
- * @param {number}  maxLength
- * @param {string}  fallback
- * @returns {string}
- */
-export function cleanText(raw, maxLength, fallback) {
-  return String(raw ?? '').trim().slice(0, maxLength) || fallback;
-}
-
-/**
- * The address a socket connected from, for the per-IP room cap.
- * X-Forwarded-For is only read when TRUST_PROXY is set — otherwise a client
- * could name its own address and dodge the cap. A hop count picks the right
- * entry behind a proxy chain (Bunny CDN plus a local reverse proxy is 2);
- * see `forwardedClientIp()`.
+ * The address a socket connected from, for the per-IP room cap. X-Forwarded-For
+ * is only read when TRUST_PROXY is set. Otherwise a client could name its own
+ * address and dodge the cap. A hop count picks the right entry behind a proxy
+ * chain (Bunny CDN plus a local reverse proxy is 2). See `forwardedClientIp()`.
  *
  * @param {import('socket.io').Socket} socket
  * @returns {string}
@@ -49,17 +29,14 @@ function clientIp(socket) {
 }
 
 /**
- * Create a room. Deliberately takes no display name: creating a room is
- * setting up the presenter screen, and a screen is not a person. The first
- * client to actually join becomes host — see `handleJoinRoom`, which claims
- * the role whenever `masterId` is still null.
+ * Create a room. It takes no display name, because creating a room sets up the
+ * presenter screen and seats nobody. The first client to join becomes host (see
+ * `takeMasterRoleIfFree`).
  *
  * @param {import('socket.io').Socket} socket
  */
 export function handleCreateRoom(socket, { deckType, customCards, roomName, theme }) {
-  // Before anything is allocated: an open server hands out rooms to anyone who
-  // can open a socket, so without a ceiling a loop of create-room calls grows
-  // the store until the process dies. See MAX_ROOMS in config.js.
+  // Anyone who can open a socket can create rooms, see MAX_ROOMS in config.js.
   if (MAX_ROOMS && Object.keys(rooms).length >= MAX_ROOMS) {
     warn('limit', `room limit reached (${MAX_ROOMS})`);
     socket.emit('error', { message: 'The server is at its room limit. Try again later.' });
@@ -76,11 +53,8 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
     return;
   }
 
-  // Test for 'custom' BEFORE falling back on the presets, exactly as
-  // handleChangeDeck does. There is no DECKS.custom — it is a marker for
-  // "use the cards in this payload" — so a `DECKS[deckType] ? ... : 'standard'`
-  // guard up front rewrote every custom deck to the standard one and silently
-  // threw the supplied cards away.
+  // Test for 'custom' first: it is not in DECKS, so the fallback below would
+  // turn it into the standard deck.
   let deck;
   if (deckType === 'custom') {
     deck = parseCustomDeck(customCards);
@@ -90,9 +64,7 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
     }
   } else {
     deckType = DECKS[deckType] ? deckType : 'standard';
-    // Copy the preset — assigning DECKS[deckType] by reference would make every
-    // room share one array, so a single in-place mutation anywhere would corrupt
-    // the deck globally, for every room and every future room.
+    // Copy, or every room would share (and could corrupt) the same preset array.
     deck = [...DECKS[deckType]];
   }
 
@@ -110,8 +82,8 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
     id:           roomId,
     name:         cleanText(roomName, 60, `Room ${roomId}`),
     masterId:     null,
-    masterName:   '',     // display/logging only — never used to grant the role
-    masterToken:  null,   // session token of the current SM; see utils/sessionToken.js
+    masterName:   '',     // for display and logging, never used to grant the role
+    masterToken:  null,   // session token of the current SM, see utils/sessionToken.js
     deckType,
     deck,
     storyTitle:   '',
@@ -122,13 +94,11 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
     participants: {},
     displays:     new Set(),
     createdAt:    Date.now(),
-    creatorIp,            // per-IP room cap only; never sent to a client
+    creatorIp,            // for the per-IP room cap, never sent to a client
   };
 
   scheduleRoomCleanup(roomId);
-  // A new room is unattended until someone joins or points a screen at it,
-  // and both of those clear this timer. Without it an abandoned room waited
-  // out the 24h cleanup instead of the 30m one. See scheduleEmptyRoomCleanup.
+  // A new room has nobody in it yet. Joining stops this countdown.
   scheduleEmptyRoomCleanup(roomId);
   socket.emit('room-created', { roomId });
   info('room', `${roomId} created (${rooms[roomId].name})`);
@@ -137,17 +107,11 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
 /**
  * Attach a presenter screen (`watch-room`).
  *
- * A display joins the Socket.IO room for broadcasts but is never added to
- * `room.participants`, so it falls outside every vote calculation without a
- * single filter having to know about it. Multiple displays on one room are
- * fine: a display owns no state, so there is nothing for a second one to
- * inherit or conflict with.
+ * A screen receives broadcasts but is not in `room.participants`, so it falls
+ * outside every vote calculation. It owns no state, so several per room are fine.
  *
- * Deliberately takes no session token. Dropping the seat of whoever holds a
- * matching token sounds tidy, but the token is per browser, not per tab: open
- * a screen in a second tab of a browser already sitting in the room and it
- * would delete the seat of the tab still using it. A seat left behind by
- * navigating away expires on its own through the normal grace window.
+ * Takes no session token. Tabs of one browser share it, so matching on it would
+ * remove the seat of another tab that is still in use.
  *
  * @param {import('socket.io').Socket} socket
  * @param {{ roomId: string }} payload
@@ -162,9 +126,8 @@ export function handleWatchRoom(socket, { roomId } = {}) {
 
   if (!room.displays) room.displays = new Set();
 
-  // Screens were not counted at all, and every one costs a broadcast per state
-  // change. A screen that is already attached (a repeated watch-room on the
-  // same connection) is not a new one.
+  // Every screen costs a broadcast per state change. A repeated watch-room on
+  // the same connection is not a new screen.
   if (MAX_DISPLAYS_PER_ROOM && !room.displays.has(socket.id)
       && room.displays.size >= MAX_DISPLAYS_PER_ROOM) {
     warn('limit', `room ${roomId} reached presenter screen limit (${MAX_DISPLAYS_PER_ROOM})`);
@@ -172,30 +135,123 @@ export function handleWatchRoom(socket, { roomId } = {}) {
     return;
   }
 
-  // A pending deletion is left running on purpose. A screen keeps the room
-  // alive, but only for SCREEN_ONLY_ROOM_MS after the last participant left:
-  // the timer re-checks when it fires and re-arms while that window is open.
-  // Cancelling it here was what let one open screen hold a room for a day.
+  // Leave a pending deletion running: screens alone only hold a room for a
+  // limited time (see scheduleEmptyRoomCleanup).
   room.displays.add(socket.id);
   socket.join(roomId);
 
-  // `room-watched` is the whole handover: a display owns no state, so nothing
-  // about the room changed for anyone else. The `broadcastRoomState()` that
-  // used to follow it re-rendered every phone in the room — and the screen
-  // itself a second time — for every attach, which on a flaky connection is
-  // every reconnect. That is what the presenter screen is re-attaching after.
+  // No broadcast: nothing changed for anyone else.
   socket.emit('room-watched', { room: sanitizeRoom(room, null) });
 
   info('watch', `presenter screen → ${roomId} (${room.displays.size} screen(s))`);
 }
 
 /**
+ * The seat a returning client left behind under its previous socket id.
+ *
+ * Matches on the session token, never on the display name, and also when the
+ * seat still reads as connected: a client can be back before the server has
+ * noticed that its old connection died.
+ *
+ * @param {import('../../store/rooms.js').Room} room
+ * @param {string|null} token
+ * @param {string} socketId
+ */
+function findPreviousSeat(room, token, socketId) {
+  if (!token) return null;
+  return Object.values(room.participants).find(p => p.id !== socketId && p.sessionToken === token) ?? null;
+}
+
+/**
+ * Move a returning client's seat (vote, role, spectator state) to its new socket id.
+ *
+ * @param {import('socket.io').Server} io
+ * @param {import('../../store/rooms.js').Room} room
+ * @param {import('../../store/rooms.js').Participant} seat
+ * @param {string} socketId
+ */
+function moveSeat(io, room, seat, socketId) {
+  const oldId = seat.id;
+  if (isConnected(seat)) {
+    // Usually a second tab of the same browser, which shares the token.
+    // `superseded` keeps the first tab from being told the host kicked it.
+    const oldSocket = io.sockets.sockets.get(oldId);
+    if (oldSocket) {
+      oldSocket.emit('kicked', { reason: 'superseded' });
+      oldSocket.disconnect(true);
+    }
+  }
+  // After the disconnect above: that arms a grace timer for the old seat.
+  clearParticipantGrace(room, oldId);
+  delete room.participants[oldId];
+  room.participants[socketId] = { ...seat, id: socketId };
+  if (room.masterId === oldId) room.masterId = socketId;
+}
+
+/**
+ * Let a joining client take the Scrum Master role if it is theirs or nobody's.
+ *
+ * A token matching `masterToken` reclaims the role as long as no host is
+ * present. Anyone else only gets it when no claim is open, which
+ * `masterGraceTimer` tells (see scheduleMasterHandover).
+ *
+ * @param {import('../../store/rooms.js').Room} room
+ * @param {string} socketId
+ * @param {string} name
+ * @param {string|null} token
+ */
+function takeMasterRoleIfFree(room, socketId, name, token) {
+  const master       = room.masterId ? room.participants[room.masterId] : null;
+  const masterAbsent = !master || !isConnected(master);
+
+  if (token && room.masterToken === token && masterAbsent) {
+    clearMasterClaim(room);
+    room.masterId   = socketId;
+    room.masterName = name;
+    info('master-grace', `${name} reclaimed SM by session token in room ${room.id}`);
+  } else if (!room.masterId || (masterAbsent && !room.masterGraceTimer)) {
+    room.masterId   = socketId;
+    room.masterName = name;
+  }
+}
+
+/**
+ * Seat a client, or refresh the seat it already has.
+ *
+ * @param {import('../../store/rooms.js').Room} room
+ * @param {string} socketId
+ * @param {{ name: string, isSpectator?: unknown, token: string|null }} client
+ * @returns {import('../../store/rooms.js').Participant}
+ */
+function takeSeat(room, socketId, { name, isSpectator, token }) {
+  const seat = room.participants[socketId] ??= {
+    id: socketId, name, vote: null, hasVoted: false, isSpectator: Boolean(isSpectator),
+  };
+  seat.name           = name;
+  seat.connected      = true;
+  seat.disconnectedAt = null;
+  seat.sessionToken   = seat.sessionToken || token || generateSessionToken();
+
+  if (isSpectator !== undefined) {
+    seat.isSpectator = Boolean(isSpectator);
+    if (seat.isSpectator) clearVote(seat);
+  }
+  return seat;
+}
+
+/**
+ * Join a room, or come back to it (`join-room`).
+ *
+ * Identity across reconnects is proven by the session token, never by the
+ * display name: names are not unique and anyone can type the host's. A client
+ * without a known token is a new participant. See docs/wiki/roles.md.
+ *
  * @param {import('socket.io').Server} io
  * @param {import('socket.io').Socket} socket
  */
 export function handleJoinRoom(io, socket, { roomId, name, isSpectator, sessionToken }) {
   roomId = normalizeRoomId(roomId);
-  name   = cleanText(name, 40, 'Anoniem');
+  name   = cleanText(name, 40, 'Anonymous');
 
   const room = rooms[roomId];
   if (!room) {
@@ -203,232 +259,54 @@ export function handleJoinRoom(io, socket, { roomId, name, isSpectator, sessionT
     return;
   }
 
-  // Cancel pending deletion if creator reconnects
+  // Someone is here, so the empty-room countdown stops.
   if (room.disconnectTimer) {
     clearTimeout(room.disconnectTimer);
     delete room.disconnectTimer;
   }
 
-  // TRUST MODEL: identity across reconnects is proven by a per-session
-  // reconnect token (utils/sessionToken.js), never by the display name.
-  // Names are user-chosen and non-unique — matching on them meant two
-  // people called "Jan" were treated as one (the second joiner evicted the
-  // first and inherited their vote), and anyone could take the Scrum Master
-  // role simply by typing the SM's name. See docs/wiki/roles.md.
-  //
-  // A client with no (or an unrecognised) token is a brand new participant:
-  // it never migrates a seat and never evicts anyone.
-  const token = normalizeSessionToken(sessionToken);
+  const token        = normalizeSessionToken(sessionToken);
+  const previousSeat = findPreviousSeat(room, token, socket.id);
 
-  // Reconnect: a returning participant gets a NEW socket.id, so migrate
-  // their old seat — vote, role, spectator state — to the new id instead of
-  // losing it and starting fresh.
-  //
-  // Match regardless of `connected`, not just on already-away entries. A
-  // flaky connection can have the client reconnect BEFORE the server's
-  // ping-timeout notices the old socket died, so the old entry may still
-  // read connected:true here. Gating on connected===false alone would miss
-  // that race and leave two rows for the same person. The token guarantees
-  // it really is the same person, so evicting the old socket is safe.
-  const staleEntry = token
-    ? Object.entries(room.participants).find(
-        ([id, p]) => id !== socket.id && p.sessionToken === token,
-      )
-    : undefined;
-
-  // Capacity check goes here and not earlier: `staleEntry` is what tells a
-  // reconnect apart from a new arrival, and the people already seated must not
-  // be locked out of a full room by their own flaky connection — their seat is
-  // one of the ones being counted. Nothing has been mutated yet, so bailing
-  // out is clean.
-  if (MAX_PARTICIPANTS_PER_ROOM && !staleEntry && !room.participants[socket.id]
+  // Someone coming back already counts towards the limit, so a full room never locks them out.
+  const isNewcomer = !previousSeat && !room.participants[socket.id];
+  if (MAX_PARTICIPANTS_PER_ROOM && isNewcomer
       && Object.keys(room.participants).length >= MAX_PARTICIPANTS_PER_ROOM) {
     warn('limit', `room ${roomId} reached participant limit (${MAX_PARTICIPANTS_PER_ROOM})`);
     socket.emit('error', { message: `Room "${roomId}" is full (max ${MAX_PARTICIPANTS_PER_ROOM} participants).` });
     return;
   }
 
-  if (staleEntry) {
-    const [oldId, oldParticipant] = staleEntry;
-    if (oldParticipant.connected !== false) {
-      // Old socket hasn't been marked away yet — evict it so it can't
-      // coexist with the new connection holding the same token.
-      //
-      // `superseded` is what separates this from a real kick. The token lives
-      // in localStorage, which every tab of one browser shares, so the most
-      // common way to land here is not a flaky reconnect at all: it is opening
-      // the room in a second tab. The seat moving is right; telling the first
-      // tab it was removed from the room by the host is not.
-      const oldSocket = io.sockets.sockets.get(oldId);
-      if (oldSocket) {
-        oldSocket.emit('kicked', { reason: 'superseded' });
-        oldSocket.disconnect(true);
-      }
-    }
-    if (room.participantGraceTimers?.[oldId]) {
-      clearTimeout(room.participantGraceTimers[oldId]);
-      delete room.participantGraceTimers[oldId];
-    }
-    delete room.participants[oldId];
-    room.participants[socket.id] = { ...oldParticipant, id: socket.id };
-    if (room.masterId === oldId) room.masterId = socket.id;
+  if (previousSeat) {
+    moveSeat(io, room, previousSeat, socket.id);
     info('reconnect', `${name} is back in room ${roomId} (vote/role restored)`);
   }
 
-  // Assign master, or hand the role back to the departed SM while their claim
-  // on it is still open — `room.masterGraceTimer` is what says so, and it now
-  // stays armed for as long as that holds (see `scheduleMasterHandover`). It
-  // used to be dropped on the first firing that found nobody connected, which
-  // is the normal state during an outage that takes out the whole room at
-  // once. The claim then vanished 30 seconds in and the role fell to whichever
-  // phone reconnected first — and since taking it overwrites `masterToken`,
-  // the real host, back three seconds later with the token in hand, was
-  // demoted for good. Twice in one session, on a 61-second outage.
-  //
-  // The reclaim itself no longer insists on the timer: a token that matches
-  // `masterToken` while the seat is empty is proof enough, and that cannot be
-  // someone else's seat — a handover rewrites `masterToken` with it.
-  const reclaimsMaster = Boolean(token) && room.masterToken === token;
-  const masterEntry    = room.masterId ? room.participants[room.masterId] : null;
-  // No reachable SM: either the seat is gone entirely (grace expired, kicked)
-  // or its owner is away, with or without a claim still running.
-  const masterAbsent   = !masterEntry || masterEntry.connected === false;
-
-  if (reclaimsMaster && masterAbsent) {
-    if (room.masterGraceTimer) {
-      clearTimeout(room.masterGraceTimer);
-      room.masterGraceTimer = null;
-    }
-    room.masterId   = socket.id;
-    room.masterName = name;
-    info('master-grace', `${name} reclaimed SM by session token in room ${roomId}`);
-  } else if (!room.masterId || (masterAbsent && !room.masterGraceTimer)) {
-    // Nobody is holding the role open: the room never had a host, or the one
-    // it had left no claim behind (they were alone when they went, so the
-    // room was simply abandoned) or has since lost it.
-    room.masterId    = socket.id;
-    room.masterName  = name;
-    room.masterToken = token; // finalised below once the token is minted
-  }
-
-  // Allow rejoin (e.g. page refresh) — only create entry if absent
-  room.participants[socket.id] = room.participants[socket.id] || {
-    id: socket.id, name, vote: null, hasVoted: false, isSpectator: Boolean(isSpectator),
-  };
-  room.participants[socket.id].name        = name;
-  room.participants[socket.id].connected   = true;
-  room.participants[socket.id].disconnectedAt = null;
-
-  // Reuse the token the client proved it already holds; otherwise mint one.
-  // Kept off `sanitizeRoom` output — it goes to this one client only.
-  const mySessionToken = room.participants[socket.id].sessionToken || token || generateSessionToken();
-  room.participants[socket.id].sessionToken = mySessionToken;
-  if (room.masterId === socket.id) room.masterToken = mySessionToken;
-
-  if (isSpectator !== undefined) {
-    room.participants[socket.id].isSpectator = Boolean(isSpectator);
-    if (room.participants[socket.id].isSpectator) {
-      room.participants[socket.id].vote     = null;
-      room.participants[socket.id].hasVoted = false;
-    }
-  }
+  takeMasterRoleIfFree(room, socket.id, name, token);
+  const seat     = takeSeat(room, socket.id, { name, isSpectator, token });
+  const isMaster = room.masterId === socket.id;
+  if (isMaster) room.masterToken = seat.sessionToken;
 
   socket.join(roomId);
-
-  const isMaster = room.masterId === socket.id;
-  socket.emit('room-joined', { room: sanitizeRoom(room, socket.id), isMaster, sessionToken: mySessionToken });
+  // The token goes to this client only. sanitizeRoom leaves it out.
+  socket.emit('room-joined', { room: sanitizeRoom(room, socket.id), isMaster, sessionToken: seat.sessionToken });
   broadcastRoomState(roomId);
 
   info('join', `${name} → ${roomId} (${Object.keys(room.participants).length} in room)`);
 }
 
 /** @param {import('socket.io').Socket} socket */
-export function handleVote(socket, { roomId, vote }) {
-  roomId = normalizeRoomId(roomId);
-  const room = rooms[roomId];
-  if (!room || !room.participants[socket.id]) return;
-  if (room.revealed) return;
-
-  if (vote === null || vote === '' || vote === undefined) {
-    room.participants[socket.id].vote     = null;
-    room.participants[socket.id].hasVoted = false;
-    broadcastRoomState(roomId);
-    return;
-  }
-
-  const voteStr = String(vote).trim().slice(0, 20);
-  if (!room.deck.includes(voteStr)) return;
-
-  room.participants[socket.id].isSpectator = false;
-  room.participants[socket.id].vote     = voteStr;
-  room.participants[socket.id].hasVoted = true;
-  applyAutoReveal(room);
-  broadcastRoomState(roomId);
-}
-
-/** @param {import('socket.io').Socket} socket */
-export function handleToggleSpectator(socket, { roomId, isSpectator }) {
+export function handleUpdateName(socket, { roomId, name }) {
   roomId = normalizeRoomId(roomId);
   const room = rooms[roomId];
   if (!room || !room.participants[socket.id]) return;
 
-  const p = room.participants[socket.id];
-  p.isSpectator = Boolean(isSpectator);
-  if (p.isSpectator) {
-    p.vote     = null;
-    p.hasVoted = false;
-    // The remaining voters may now all have voted
-    applyAutoReveal(room);
-  }
+  name = cleanText(name, 40, '');
+  if (!name) return;
+
+  // Keep masterName in sync when the SM renames themselves
+  if (room.masterId === socket.id) room.masterName = name;
+
+  room.participants[socket.id].name = name;
   broadcastRoomState(roomId);
-}
-
-/**
- * Handle claim master role (`claim-master`).
- * @param {import('socket.io').Socket} socket
- * @param {{ roomId: string }} payload
- */
-export function handleClaimMaster(socket, { roomId } = {}) {
-  roomId = normalizeRoomId(roomId);
-  const room = rooms[roomId];
-  if (!room || !room.participants[socket.id]) return;
-
-  if (room.masterGraceTimer) {
-    clearTimeout(room.masterGraceTimer);
-    room.masterGraceTimer = null;
-  }
-
-  room.masterId    = socket.id;
-  room.masterName  = room.participants[socket.id].name;
-  room.masterToken = room.participants[socket.id].sessionToken || null;
-  socket.emit('became-master', {});
-  broadcastRoomState(roomId);
-  info('claim-master', `${room.masterName} claimed SM in room ${roomId}`);
-}
-
-/**
- * Handle transfer master role (`sm-transfer-master`).
- * @param {import('socket.io').Server} io
- * @param {import('socket.io').Socket} socket
- * @param {{ roomId: string, targetId: string }} payload
- */
-export function handleTransferMaster(io, socket, { roomId, targetId } = {}) {
-  roomId = normalizeRoomId(roomId);
-  const room = rooms[roomId];
-  if (!room || room.masterId !== socket.id || !targetId || targetId === socket.id) return;
-  if (!room.participants[targetId] || room.participants[targetId].connected === false) return;
-
-  if (room.masterGraceTimer) {
-    clearTimeout(room.masterGraceTimer);
-    room.masterGraceTimer = null;
-  }
-
-  const fromName = room.participants[socket.id]?.name || socket.id;
-  const toName   = room.participants[targetId].name   || targetId;
-  room.masterId    = targetId;
-  room.masterName  = room.participants[targetId].name;
-  room.masterToken = room.participants[targetId].sessionToken || null;
-  io.to(targetId).emit('became-master', {});
-  broadcastRoomState(roomId);
-  info('transfer-master', `SM transferred from ${fromName} to ${toName} in room ${roomId}`);
 }

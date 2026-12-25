@@ -1,4 +1,4 @@
-# ── Stage 1: Build & install production dependencies ─────────────────────────
+# Stage 1: Build & install production dependencies
 FROM node:26-alpine AS builder
 
 WORKDIR /app
@@ -7,7 +7,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
-# ── Stage 2: Minimal production image ────────────────────────────────────────
+# Stage 2: Minimal production image
 FROM node:26-alpine AS runner
 
 WORKDIR /app

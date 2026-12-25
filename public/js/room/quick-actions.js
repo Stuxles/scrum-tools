@@ -1,4 +1,6 @@
-import { copyToClipboard } from '../utils/helpers.js';
+/** The host's "copy for the issue" controls after a reveal. */
+
+import { copyToClipboard } from '../utils/clipboard.js';
 import { t }               from '../utils/i18n.js';
 import { toast }           from '../utils/toast.js';
 import {
@@ -27,12 +29,8 @@ function setTemplate(template) {
 }
 
 /**
- * The host's "copy for the issue" controls after a reveal — in the room's
- * sidebar, and in the presenter screen's header, which the SM often has open
- * on their own laptop. Both pages use the same element ids. A
- * card picker (preset to the card picked most) and a copy button. The filled
- * line shows as the button's tooltip and in the toast after copying; the
- * template itself is edited in the options modal, to keep the sidebar calm.
+ * Used in the room's sidebar and in the presenter header, with the same element
+ * ids: a card picker and a copy button. The template is edited in the options modal.
  *
  * `render()` runs on every room-state while a round sits revealed, so the
  * picker keeps the host's choice until the next reveal (`reset()`), and its
@@ -53,7 +51,7 @@ export function initQuickActions() {
   if (!box) return { render() {}, reset() {}, refresh() {}, setHost() {} };
 
   let deckKey = null;     // the deck the options were built for
-  let chosen  = null;     // the host's pick for this reveal; null = not yet
+  let chosen  = null;     // the host's pick for this reveal, null = not yet
 
   const line = () => (select.value ? fillQuickActionTemplate(getTemplate(), select.value) : '');
 

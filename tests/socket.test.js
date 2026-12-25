@@ -1,78 +1,11 @@
-import { test, describe, before, after, beforeEach } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'http';
-import { Server } from 'socket.io';
-import { io as ioc } from 'socket.io-client';
-import { initBroadcast } from '../src/utils/broadcast.js';
-import { initSocketHandlers } from '../src/socket/index.js';
-import { rooms, deleteRoom } from '../src/store/rooms.js';
+import { useSocketServer, waitForConnect, onceEvent } from './support/socketServer.js';
+import { rooms } from '../src/store/rooms.js';
 import { DECKS } from '../src/config.js';
 
 describe('Socket.IO Real-time End-to-End Tests', () => {
-  let httpServer;
-  let ioServer;
-  let port;
-  const activeClients = [];
-
-  before(() => {
-    return new Promise((resolve) => {
-      httpServer = http.createServer();
-      ioServer = new Server(httpServer, {
-        cors: { origin: '*', methods: ['GET', 'POST'] }
-      });
-      initBroadcast(ioServer);
-      initSocketHandlers(ioServer);
-
-      httpServer.listen(0, '127.0.0.1', () => {
-        port = httpServer.address().port;
-        resolve();
-      });
-    });
-  });
-
-  after(() => {
-    for (const c of activeClients) {
-      c.disconnect();
-    }
-    for (const key of Object.keys(rooms)) {
-      deleteRoom(key);
-    }
-    ioServer.close();
-    httpServer.close();
-  });
-
-  beforeEach(() => {
-    for (const c of activeClients) {
-      if (c.connected) c.disconnect();
-    }
-    activeClients.length = 0;
-    for (const key of Object.keys(rooms)) {
-      deleteRoom(key);
-    }
-  });
-
-  function createClient() {
-    const client = ioc(`http://127.0.0.1:${port}`, {
-      forceNew: true,
-      transports: ['websocket', 'polling']
-    });
-    activeClients.push(client);
-    return client;
-  }
-
-  function waitForConnect(client) {
-    return new Promise((resolve, reject) => {
-      if (client.connected) return resolve();
-      client.once('connect', resolve);
-      client.once('connect_error', reject);
-    });
-  }
-
-  function onceEvent(client, event) {
-    return new Promise((resolve) => {
-      client.once(event, resolve);
-    });
-  }
+  const { createClient } = useSocketServer();
 
   test('create-room should generate unique room ID and return room-created event', async () => {
     const client = createClient();
@@ -462,7 +395,8 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
     master.disconnect();
     await new Promise(r => setTimeout(r, 200)); // inside the 30s master grace
 
-    // Same display name, no session token — must be treated as a stranger.
+    // Same display name, no session token, so this must be treated as a
+    // stranger.
     const impostor = createClient();
     await waitForConnect(impostor);
     impostor.emit('join-room', { roomId, name: 'Original SM' });
@@ -509,9 +443,9 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
 
   test('a room whose SM left with nobody around hands the role to the next joiner', async () => {
     // The SM was the only one connected, so no master grace timer is armed
-    // (there was nobody to hand the role to). Their seat lingers as "away"
-    // for the participant grace window — which used to block the auto-master
-    // fallback in handleJoinRoom and leave the room permanently SM-less.
+    // (there was nobody to hand the role to). Their seat lingers as "away" for
+    // the participant grace window, and that must not block the next joiner
+    // from becoming SM.
     const master = createClient();
     await waitForConnect(master);
 
@@ -563,7 +497,7 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
     assert.ok(rooms[roomId].disconnectTimer, 'empty-room timer armed at creation');
     assert.ok(rooms[roomId].cleanupTimer, '24h cleanup still armed too');
 
-    // Joining is what says the room is in use — it clears the timer again.
+    // Joining clears the timer again.
     client.emit('join-room', { roomId, name: 'Alice' });
     await onceEvent(client, 'room-joined');
     assert.strictEqual(rooms[roomId].disconnectTimer, undefined, 'joining cancels the countdown');
@@ -588,8 +522,8 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
   });
 
   test('update-name survives a payload where the name is not a string', async () => {
-    // `(name || '').trim()` threw a TypeError on a number — caught by the safe
-    // dispatch, so the client only saw the generic "something went wrong".
+    // `(name || '').trim()` threw a TypeError on a number, so the client only
+    // saw the generic "something went wrong".
     const client = createClient();
     await waitForConnect(client);
 
@@ -610,7 +544,7 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
     assert.strictEqual(rooms[roomId].participants[client.id].name, '42');
   });
 
-  test('a whitespace-only name falls back to Anoniem instead of an empty label', async () => {
+  test('a whitespace-only name falls back to Anonymous instead of an empty label', async () => {
     const client = createClient();
     await waitForConnect(client);
 
@@ -619,7 +553,7 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
     client.emit('join-room', { roomId, name: '   ' });
     const joined = await onceEvent(client, 'room-joined');
 
-    assert.strictEqual(joined.room.participants[0].name, 'Anoniem');
+    assert.strictEqual(joined.room.participants[0].name, 'Anonymous');
     assert.ok(rooms[roomId].name.length > 0, 'room name never ends up empty either');
   });
 });

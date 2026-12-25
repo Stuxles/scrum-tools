@@ -82,11 +82,11 @@ Override the default via the `PARTICIPANT_GRACE_MINUTES` env var (see README). T
 
 ## 👑 The 30-Second Scrum Master Reconnect Grace (`masterGraceTimer`)
 
-When the **Scrum Master disconnects but other participants are still present**, the role is not reassigned immediately. `connectionHandlers.js` starts a **30-second** `masterGraceTimer`:
+When the **Scrum Master disconnects but other participants are still present**, the role is not reassigned immediately. `masterHandlers.js` starts a **30-second** `masterGraceTimer`:
 
 1. **SM Disconnect (room not empty)**: on `disconnect`, if the leaver was the master and participants remain, `room.masterGraceTimer = setTimeout(..., 30000)` starts.
 2. **Reclaim within 30s**: the original SM can reclaim the role by rejoining with their **session token** (`handleJoinRoom` compares it against `room.masterToken`), and any participant can take over openly via `claim-master`. Either path clears the timer.
-3. **Auto-Reassign after 30s**: if the window elapses, `masterId` is reassigned to the first remaining connected participant, who receives a `became-master` event. The timer handle is cleared on **every** path — including when there is nobody left to hand the role to, in which case the role stays vacant and `handleJoinRoom` gives it to the next joiner.
+3. **Auto-Reassign after 30s**: if the window elapses, `masterId` is reassigned to the first remaining connected participant, who receives a `became-master` event. If nobody is connected, the timer re-arms and the claim stays open, until the host's own seat expires after `PARTICIPANT_GRACE_MS`.
 
 > 🔐 **Trust model:** the reclaim is token-based, so typing the departed SM's display name grants nothing. See [Roles & Permissions](./roles.md#-scrum-master-reconnect-trust-model).
 
@@ -113,7 +113,7 @@ When the last person in a room closes their browser tab, drops Wi-Fi, or locks t
 
 ## 🕒 The 24-Hour Cleanup Timer with Smart Extension (`scheduleRoomCleanup`)
 
-Every room receives a hard ceiling timer of **24 hours** upon creation (`broadcast.js`).  
+Every room receives a hard ceiling timer of **24 hours** upon creation (`roomLifecycle.js`).  
 To prevent an active all-day planning workshop from terminating abruptly when the 24-hour mark is reached, this timer incorporates an **active occupancy check**:
 
 ```javascript

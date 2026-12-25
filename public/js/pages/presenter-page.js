@@ -1,11 +1,9 @@
 /**
- * Presenter screen — the facilitator's dashboard.
+ * The presenter screen, from which the facilitator runs the session.
  *
- * A screen, not a person: it attaches with `watch-room`, never appears in the
- * participant list, and holds no vote or seat. It does drive the room though
- * (reveal, new round, deck, story title), because running the session from
- * the big screen while estimating from your own phone is the entire point.
- * The server authorises it through `canControlRoom()`.
+ * It attaches with `watch-room`, never appears in the participant list, and
+ * holds no vote or seat. It can control the room (reveal, new round, deck,
+ * story title), which the server allows through `canControlRoom()`.
  *
  * @param {import('socket.io-client').Socket} socket
  * @param {string} urlRoomId
@@ -15,7 +13,8 @@ import { toast }              from '../utils/toast.js';
 import { t }                  from '../utils/i18n.js';
 import { onThemeChange, wearRoomTheme } from '../theme.js';
 import { renderParticipants } from '../room/render-users.js';
-import { renderResults }      from '../room/render-results.js';
+import { renderResults, cardSizeFor } from '../room/render-results.js';
+import { fetchQr }            from '../room/qr-module.js';
 import { initQuickActions }   from '../room/quick-actions.js';
 import { eligibleVoters }     from '../utils/stats.js';
 import { openModal, closeModal } from '../utils/modal.js';
@@ -67,9 +66,8 @@ export function initPresenterPage(socket, urlRoomId) {
   let currentRoom = null;
   const quickActions = initQuickActions();
 
-  // Naming the ticket is opt-in: plenty of teams never do it, so the field
-  // stays collapsed until someone asks for it — or until a title arrives from
-  // the server, which means somebody somewhere is using it after all.
+  // Plenty of teams never name the ticket, so the field stays collapsed until
+  // someone opens it or a title arrives from the server.
   // Fire the consensus burst once per reveal, not on every room-state that
   // arrives while the room stays revealed.
   let hasCelebratedThisReveal = false;
@@ -81,17 +79,10 @@ export function initPresenterPage(socket, urlRoomId) {
     storyAddBtn.classList.toggle('hidden', show);
   }
 
-  // ── QR ────────────────────────────────────────────────────────────────────
-  // Fetched here rather than through qr-module.js: that module drives the
-  // share modal and expects a handful of elements this page has no use for.
+  // QR
   async function loadQR() {
     try {
-      const baseUrl = encodeURIComponent(window.location.origin);
-      const theme   = document.documentElement.getAttribute('data-theme') || 'dark';
-      const res     = await fetch(`/api/rooms/${urlRoomId}/qr?baseUrl=${baseUrl}&theme=${theme}`);
-      const data    = await res.json();
-      if (!data.qr) throw new Error('no qr');
-
+      const data = await fetchQr(urlRoomId);
       qrImg.src = data.qr;
       qrImg.classList.remove('hidden');
       qrPlaceholder.classList.add('hidden');
@@ -103,11 +94,9 @@ export function initPresenterPage(socket, urlRoomId) {
 
   onThemeChange(() => loadQR());
 
-  // ── Sidebar ───────────────────────────────────────────────────────────────
-  // Nothing folds away on its own. A first joiner is no reason to take the QR
-  // off the wall — the next person to walk in still needs it. Collapsing is a
-  // deliberate "give the cards the room", and nothing is lost by it: reveal
-  // and new round are in the header, the rest is in the options modal.
+  // The sidebar only folds away by hand, because the next person to walk in
+  // still needs the QR code. Reveal and new round stay in the header, and the
+  // rest is in the options modal.
   let sideCollapsed = false;
   function renderSide() {
     side.classList.toggle('hidden', sideCollapsed);
@@ -123,7 +112,7 @@ export function initPresenterPage(socket, urlRoomId) {
   });
   renderSide();
 
-  // ── Controls ──────────────────────────────────────────────────────────────
+  // Controls
   const emitRoom = (event, extra = {}) => {
     if (currentRoom) socket.emit(event, { roomId: currentRoom.id, ...extra });
   };
@@ -131,8 +120,8 @@ export function initPresenterPage(socket, urlRoomId) {
   revealBtn.addEventListener('click', () => emitRoom('reveal'));
   resetBtn.addEventListener('click',  () => emitRoom('reset'));
 
-  // Unlike the other options this one is the room's, not the screen's, so it
-  // renders from room state rather than from a local preference.
+  // Unlike the other options this one belongs to the room, so it renders from
+  // room state.
   function renderAutoReveal() {
     const on = Boolean(currentRoom?.autoReveal);
     autoRevealLabel.textContent = t(on ? 'confetti-on' : 'confetti-off');
@@ -161,7 +150,7 @@ export function initPresenterPage(socket, urlRoomId) {
   storyClearBtn.addEventListener('click', () => {
     storyInput.value = '';
     saveStory();
-    storyOpen = false;          // collapse again — back out of the opt-in
+    storyOpen = false;          // collapse again
     renderStoryVisibility();
     toast(t('story-cleared'), 'info');
   });
@@ -172,7 +161,7 @@ export function initPresenterPage(socket, urlRoomId) {
   });
   deckBtn.addEventListener('click', () => {
     if (!currentRoom) return;
-    closeModal(optionsModal); // it launched from there; don't stack
+    closeModal(optionsModal); // opened from there, so don't stack
     deckModalCtl.open();
   });
 
@@ -182,12 +171,11 @@ export function initPresenterPage(socket, urlRoomId) {
     onReset:  () => emitRoom('reset'),
   });
 
-  // ── Render ────────────────────────────────────────────────────────────────
+  // Render
   /**
-   * One seat per voter. Seats are kept and updated in place rather than
-   * rewritten, so only the card that just turned over animates — a rewrite
-   * would replay the drop-in on every card at every room-state.
-   * Never shows a value: the vote stays hidden until the reveal.
+   * One seat per voter. Seats are updated in place, because rebuilding them
+   * would replay the drop-in on every card at every room-state. Never shows a
+   * value: the vote stays hidden until the reveal.
    * @param {HTMLElement}   grid
    * @param {Array<object>} voters
    */
@@ -243,9 +231,8 @@ export function initPresenterPage(socket, urlRoomId) {
     emptyState.classList.toggle('hidden', hasPeople);
     participantsWrap.classList.toggle('hidden', !hasPeople);
 
-    // Kick yes, transfer no — the server draws the same line. `canControlRoom()`
-    // lets a screen kick, but `sm-transfer-master` requires the sender to hold
-    // the seat being handed over, and a screen holds none.
+    // A screen may kick (`canControlRoom()`), but it cannot hand over the host
+    // role because it does not hold it. The server applies the same rule.
     renderParticipants(participantsList, room, socket, { canKick: true, canTransfer: false });
 
     const voters = eligibleVoters(room.participants);
@@ -263,25 +250,21 @@ export function initPresenterPage(socket, urlRoomId) {
 
     tableWrap.classList.toggle('hidden', !hasPeople || room.revealed);
     if (!room.revealed) {
-      waitingGrid.dataset.size = voters.length <= 8 ? 'lg' : voters.length <= 16 ? 'md' : 'sm';
+      waitingGrid.dataset.size = cardSizeFor(voters.length);
       renderWaitingSeats(waitingGrid, voters);
     }
 
     if (room.revealed) {
-      // Bigger teams get smaller cards, so a reveal never needs scrolling on a
-      // screen nobody can reach. The CSS reads this back as --card-w.
       // The round as it stood at the reveal, not the live seats.
       const round       = room.results ? { ...room, participants: room.results } : room;
       const roundVoters = eligibleVoters(round.participants);
-      resultsCardsGrid.dataset.size = roundVoters.length <= 8 ? 'lg' : roundVoters.length <= 16 ? 'md' : 'sm';
+      resultsCardsGrid.dataset.size = cardSizeFor(roundVoters.length);
       renderResults({ votingPhase, resultsPhase, resultsSubtitle, resultsCardsGrid, resultsStats }, round);
       // A screen drives the room (canControlRoom), so it gets the copy too.
       quickActions.render(round, true);
 
-      // The screen is where everyone is already looking, so this is the place
-      // to celebrate a unanimous round. The on/off preference is per device,
-      // which here means the screen's own — a phone opting out does not stop
-      // the room from seeing it, and vice versa.
+      // The on/off preference is per device, so a phone that turned it off does
+      // not turn it off here.
       if (!hasCelebratedThisReveal) {
         maybeCelebrateReveal(round, { chaosToastDuration: 5000 });
         hasCelebratedThisReveal = true; // only ever attempt once per reveal
@@ -293,7 +276,7 @@ export function initPresenterPage(socket, urlRoomId) {
     }
   }
 
-  // ── Socket ────────────────────────────────────────────────────────────────
+  // Socket
   // The screen wears the room's theme, set when the room was created, and a
   // pick here changes the room's. Participants who never picked one of their
   // own follow it.
@@ -334,7 +317,7 @@ export function initPresenterPage(socket, urlRoomId) {
 
   loadQR();
 
-  // ── Options ───────────────────────────────────────────────────────────────
+  // Options
   optionsBtn.addEventListener('click', () => openModal(optionsModal));
   optionsCloseBtn.addEventListener('click', () => closeModal(optionsModal));
   optionsModal.addEventListener('click', e => { if (e.target === optionsModal) closeModal(optionsModal); });

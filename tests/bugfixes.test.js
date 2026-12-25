@@ -2,87 +2,25 @@
  * Regression tests for the three bugs found in the September 2026 review.
  *
  * Each one is written as the scenario that reproduced it, so a future change
- * that reintroduces the behaviour fails here rather than in a planning session.
+ * that reintroduces the behaviour fails here and not in a planning session.
  */
 
-import { test, describe, before, after, beforeEach } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'http';
-import { Server } from 'socket.io';
-import { io as ioc } from 'socket.io-client';
-import { initBroadcast } from '../src/utils/broadcast.js';
-import { initSocketHandlers } from '../src/socket/index.js';
-import { rooms, deleteRoom } from '../src/store/rooms.js';
+import { useSocketServer, waitForConnect, onceEvent, waitForRoomState } from './support/socketServer.js';
+import { rooms } from '../src/store/rooms.js';
 import { expireParticipantGrace } from '../src/socket/handlers/connectionHandlers.js';
 import { DECKS, MAX_PARTICIPANTS_PER_ROOM } from '../src/config.js';
 
 describe('Regressions from the codebase review', () => {
-  let httpServer;
-  let ioServer;
-  let port;
-  const activeClients = [];
-
-  before(() => new Promise((resolve) => {
-    httpServer = http.createServer();
-    ioServer = new Server(httpServer, { cors: { origin: '*', methods: ['GET', 'POST'] } });
-    initBroadcast(ioServer);
-    initSocketHandlers(ioServer);
-    httpServer.listen(0, '127.0.0.1', () => {
-      port = httpServer.address().port;
-      resolve();
-    });
-  }));
-
-  after(() => {
-    for (const c of activeClients) c.disconnect();
-    for (const key of Object.keys(rooms)) deleteRoom(key);
-    ioServer.close();
-    httpServer.close();
-  });
-
-  beforeEach(() => {
-    for (const c of activeClients) { if (c.connected) c.disconnect(); }
-    activeClients.length = 0;
-    for (const key of Object.keys(rooms)) deleteRoom(key);
-  });
-
-  function createClient() {
-    const client = ioc(`http://127.0.0.1:${port}`, { forceNew: true, transports: ['websocket', 'polling'] });
-    activeClients.push(client);
-    return client;
-  }
-
-  const waitForConnect = (client) => new Promise((resolve, reject) => {
-    if (client.connected) return resolve();
-    client.once('connect', resolve);
-    client.once('connect_error', reject);
-  });
-
-  const onceEvent = (client, event) => new Promise((resolve) => client.once(event, resolve));
-
-  /** Resolve once `predicate(room)` holds, or reject with a readable message. */
-  function waitForRoomState(client, predicate, label, timeoutMs = 2000) {
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        client.off('room-state', handler);
-        reject(new Error(`timed out waiting for: ${label}`));
-      }, timeoutMs);
-      const handler = ({ room }) => {
-        if (!predicate(room)) return;
-        clearTimeout(timer);
-        client.off('room-state', handler);
-        resolve(room);
-      };
-      client.on('room-state', handler);
-    });
-  }
+  const { createClient } = useSocketServer();
 
   async function joinedRoom(client, roomId, name, extra = {}) {
     client.emit('join-room', { roomId, name, ...extra });
     return onceEvent(client, 'room-joined');
   }
 
-  // ── Bug 1 ──────────────────────────────────────────────────────────────────
+  // Bug 1
   describe('card decks at room creation', () => {
     for (const [type, cards] of Object.entries(DECKS)) {
       test(`the "${type}" preset arrives intact`, async () => {
@@ -145,7 +83,7 @@ describe('Regressions from the codebase review', () => {
     });
   });
 
-  // ── Bug 2 ──────────────────────────────────────────────────────────────────
+  // Bug 2
   describe('a participant who drops off does not stall the round', () => {
     test('auto-reveal fires once everyone still reachable has voted', async () => {
       const alice = createClient();
@@ -234,7 +172,7 @@ describe('Regressions from the codebase review', () => {
     });
   });
 
-  // ── Bug 3 ──────────────────────────────────────────────────────────────────
+  // Bug 3
   describe('kicking the host', () => {
     test('a host cannot kick someone sitting in another room', async () => {
       const alice = createClient();
@@ -334,7 +272,7 @@ describe('Regressions from the codebase review', () => {
       assert.equal(rooms[roomId].participants[rooms[roomId].masterId].name, 'Bob');
     });
   });
-  // ── Capacity ceilings ──────────────────────────────────────────────────────
+  // Capacity ceilings
   describe('the revealed results are a snapshot', () => {
     test('a voter turning spectator or timing out does not change them', async () => {
       const alice = createClient();
@@ -384,8 +322,10 @@ describe('Regressions from the codebase review', () => {
   });
 
   describe('a room at its participant ceiling', () => {
-    /** Occupy every remaining seat with a plain entry — 50 real sockets is not
-     *  worth the wall-clock time, and the guard only counts the map. */
+    /**
+     * Occupy every remaining seat with a plain entry. 50 real sockets would be
+     * slow, and the guard only counts the map.
+     */
     function fillSeats(roomId, from) {
       const room = rooms[roomId];
       for (let i = Object.keys(room.participants).length; i < MAX_PARTICIPANTS_PER_ROOM; i++) {

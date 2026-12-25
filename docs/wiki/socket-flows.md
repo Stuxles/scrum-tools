@@ -112,7 +112,7 @@ Any non-master participant can switch between **Voter** and **Spectator** dynami
 sequenceDiagram
     autonumber
     actor P as Participant (Current: Voter 🃏)
-    participant S as Node.js Server (`roomHandlers.js`)
+    participant S as Node.js Server (`voteHandlers.js`)
     actor SM as Scrum Master 👑
 
     P->>P: Click Header Toggle Button ("Spectator 👁️")
@@ -138,7 +138,7 @@ sequenceDiagram
     autonumber
     actor SM as Scrum Master 👑
     actor P as Participant 🃏
-    participant S as Node.js Server (`roomHandlers.js` / `connectionHandlers.js`)
+    participant S as Node.js Server (`masterHandlers.js`)
 
     Note over SM,S: Path 1 — Explicit Transfer (SM hands off)
     SM->>S: emit('sm-transfer-master', { roomId, targetId: P.id })

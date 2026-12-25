@@ -1,14 +1,15 @@
 /**
- * Index page logic — create-room and join-room forms.
+ * The start page: the forms to create, join and present a room.
  *
  * @param {import('socket.io-client').Socket} socket
  * @param {string} urlRoomId  Pre-filled room code from URL (may be empty).
  */
 
 import { toast }                    from '../utils/toast.js';
-import { getSavedName, saveName }   from '../utils/helpers.js';
+import { getSavedName, saveName }   from '../utils/preferences.js';
 import { t }                        from '../utils/i18n.js';
 import { roomThemeKey }             from '../theme.js';
+import { parseCardList, MIN_CUSTOM_CARDS } from '../utils/customDeck.js';
 
 export function initIndexPage(socket, urlRoomId) {
   const joinName       = document.getElementById('join-name');
@@ -34,8 +35,8 @@ export function initIndexPage(socket, urlRoomId) {
   const saved = getSavedName();
   if (saved) { joinName.value = saved; createName.value = saved; }
 
-  // A name is only needed when the creator is taking a seat on this device;
-  // a presenter screen has no name.
+  // A name is only needed when the creator is taking a seat on this device. A
+  // presenter screen has no name.
   function renderCreateMode() {
     createNameField.classList.toggle('hidden', !modeHere.checked);
   }
@@ -43,7 +44,7 @@ export function initIndexPage(socket, urlRoomId) {
     .forEach(radio => radio.addEventListener('change', renderCreateMode));
   renderCreateMode();
 
-  // ── Tabs ──────────────────────────────────────────────────────────────────
+  // Tabs
   const TABS = {
     create:  { tab: createTab,  panel: createPanel },
     join:    { tab: joinTab,    panel: joinPanel },
@@ -69,12 +70,12 @@ export function initIndexPage(socket, urlRoomId) {
     joinName.focus();
   }
 
-  // ── Custom deck field toggle ───────────────────────────────────────────────
+  // Custom deck field toggle
   deckTypeSelect.addEventListener('change', () => {
     customField.classList.toggle('hidden', deckTypeSelect.value !== 'custom');
   });
 
-  // ── Create room ───────────────────────────────────────────────────────────
+  // Create room
   // Where the creator lands after `room-created`, decided at submit time.
   let createMode      = 'elsewhere';
   let pendingConnect  = null;
@@ -101,8 +102,8 @@ export function initIndexPage(socket, urlRoomId) {
 
     let custom = [];
     if (deckType === 'custom') {
-      custom = customCards.value.split(',').map(s => s.trim()).filter(Boolean);
-      if (custom.length < 2) {
+      custom = parseCardList(customCards.value);
+      if (custom.length < MIN_CUSTOM_CARDS) {
         toast(t('toast-min-cards'), 'error');
         customCards.focus();
         return;
@@ -117,11 +118,9 @@ export function initIndexPage(socket, urlRoomId) {
     createMode = seatMeHere ? 'here' : 'elsewhere';
 
     // The socket is created with autoConnect:false on this page (see main.js),
-    // so open it here and send once it is actually up. Emitting straight away
-    // would rely on socket.io's internal buffering; waiting for `connect` is
-    // explicit and cannot silently drop the packet.
-    // The creator's look becomes the room's, until a presenter screen
-    // attaches with its own.
+    // so open it here and send once it is up.
+    // The creator's look becomes the room's, until a presenter screen attaches
+    // with its own.
     const theme   = document.documentElement.getAttribute('data-theme') || 'dark';
     const payload = { deckType, customCards: custom, roomName, theme };
     if (socket.connected) {
@@ -152,7 +151,7 @@ export function initIndexPage(socket, urlRoomId) {
   createName.addEventListener('keydown',    e => { if (e.key === 'Enter') doCreate(); });
   customCards.addEventListener('keydown',   e => { if (e.key === 'Enter') doCreate(); });
 
-  // ── Join room ─────────────────────────────────────────────────────────────
+  // Join room
   function doJoin() {
     const name = joinName.value.trim();
     const code = joinCodeInput.value.trim().toUpperCase();
@@ -171,7 +170,7 @@ export function initIndexPage(socket, urlRoomId) {
   joinName.addEventListener('keydown',      e => { if (e.key === 'Enter') doJoin(); });
   joinCodeInput.addEventListener('input',   () => { joinCodeInput.value = joinCodeInput.value.toUpperCase(); });
 
-  // ── Present an existing room ──────────────────────────────────────────────
+  // Present an existing room
   async function doPresent() {
     const code = presentCode.value.trim().toUpperCase();
     if (!code) { toast(t('toast-enter-code'), 'error'); presentCode.focus(); return; }
@@ -198,10 +197,9 @@ export function initIndexPage(socket, urlRoomId) {
   presentCode.addEventListener('keydown', e => { if (e.key === 'Enter') doPresent(); });
   presentCode.addEventListener('input',   () => { presentCode.value = presentCode.value.toUpperCase(); });
 
-  // ── Socket events ─────────────────────────────────────────────────────────
-  // Two ways out, chosen on the form. Voting elsewhere makes this screen a
-  // presenter display; voting here seats you straight away, so the room page
-  // is told to skip the join modal — it already has your name.
+  // Voting elsewhere makes this screen a presenter display. Voting here seats
+  // you straight away: the room page skips the join modal because it already
+  // has your name.
   socket.on('room-created', ({ roomId }) => {
     clearPendingCreate();
     // So the next page paints the room's theme straight away.

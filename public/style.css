@@ -1,12 +1,10 @@
-/* ═══════════════════════════════════════════════════════════════
-   Scrum Poker — Design System
-   Classic (dark and light): flat surfaces and one petrol accent.
-   The character themes in themes.css bring their own palettes.
-═══════════════════════════════════════════════════════════════ */
+/* Scrum Poker styles.
+   Classic (dark and light): flat surfaces and one petrol
+   accent. The character themes in themes.css bring their own palettes. */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
-/* ── Tokens ──────────────────────────────────────────────────── */
+/* Tokens */
 :root {
   /* Background layers */
   --bg-base:    #07070f;
@@ -72,10 +70,10 @@
   --shadow-card: 0 4px 20px rgba(0,0,0,0.5);
 }
 
-/* Classic dark. :root keeps the old purple ramp as the fallback the
-   character themes build on; Classic overrides it with petrol here, and
-   Classic light does the same in its own block further down. The
-   --purple-* names are historical: read them as "the accent ramp". */
+/* Classic dark. :root keeps the old purple ramp as the fallback the character
+   themes build on. Classic overrides it with petrol, here and in the Classic
+   light block further down. The --purple-* names are historical: read them as
+   "the accent ramp". */
 [data-theme="dark"] {
   --bg-base:    #0b0b0d;
   --bg-surface: #121215;
@@ -95,7 +93,7 @@
   --on-accent:  #04211e;
 }
 
-/* ── Reset & Base ────────────────────────────────────────────── */
+/* Reset & Base */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { height: 100%; font-size: 16px; }
@@ -110,7 +108,7 @@ body {
   overflow-x: hidden;
 }
 
-/* ── Animated background ─────────────────────────────────────── */
+/* Animated background */
 /* Behind everything: with no backdrop-filter on the panels there is no
    stacking context lifting them over a z-index 0 layer. */
 .bg-gradient {
@@ -122,24 +120,22 @@ body {
 }
 
 
-/* Same reasoning, taken from the viewer: a loop that never ends is decoration,
-   and someone who asked their system to calm motion down did not ask for an
-   exception. The reveal flip goes too — a card rotating in 3D is exactly the
-   motion this setting is about, and the cards still arrive, just without the
-   spin. Short state transitions (a hover, a progress bar) stay; they are what
-   makes the UI legible. The confetti burst already checks this itself. */
+/* The same for viewers who asked their system for less motion: no endless loops
+   and no 3D card flip. Short state transitions (a hover, a progress bar) stay,
+   because they show what changed. The confetti burst already checks this
+   itself. */
 @media (prefers-reduced-motion: reduce) {
   .reveal-btn,
   .results-cards-grid.is-flipping-in .result-card { animation: none !important; }
 }
 
-/* ── Glass Panel ─────────────────────────────────────────────── */
+/* Glass Panel */
 .glass {
   background: var(--glass);
   border: 1px solid var(--glass-border);
 }
 
-/* ── Buttons ─────────────────────────────────────────────────── */
+/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -212,7 +208,7 @@ body {
 
 .btn-full { width: 100%; justify-content: center; }
 
-/* ── Inputs ──────────────────────────────────────────────────── */
+/* Inputs */
 .input {
   width: 100%;
   background: rgba(255,255,255,0.05);
@@ -238,7 +234,7 @@ select.input option { background: var(--bg-raised); color: var(--text-100); }
    browser's default white otherwise, with this page's light text on it. */
 select.input optgroup { background: var(--bg-raised); color: var(--text-500); font-style: normal; }
 
-/* ── Labels ──────────────────────────────────────────────────── */
+/* Labels */
 label.field-label {
   display: block;
   font-size: 0.8rem;
@@ -249,7 +245,7 @@ label.field-label {
   margin-bottom: 8px;
 }
 
-/* ── Toast Notifications ─────────────────────────────────────── */
+/* Toast Notifications */
 #toast-container {
   position: fixed;
   bottom: 24px;
@@ -277,7 +273,7 @@ label.field-label {
 @keyframes toastIn  { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
 @keyframes toastOut { from { opacity:1; } to { opacity:0; transform:translateY(10px); } }
 
-/* ── Modal ───────────────────────────────────────────────────── */
+/* Modal */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -300,8 +296,8 @@ label.field-label {
   max-width: 440px;
   box-shadow: var(--shadow-lg);
   animation: slideUp 0.25s ease;
-  /* A modal taller than a phone screen scrolls inside itself; the overlay is
-     fixed, so without this the bottom buttons were simply out of reach. */
+  /* A modal taller than a phone screen scrolls inside itself. The overlay is
+     fixed, so without this the bottom buttons are out of reach. */
   max-height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -324,7 +320,7 @@ html, button, .vote-card { touch-action: manipulation; }
   color: var(--text-500);
   margin-bottom: 24px;
 }
-/* Most modals have no subtitle; the title then keeps the gap to the form. */
+/* Most modals have no subtitle, so the title keeps the gap to the form. */
 .modal-title:not(:has(+ .modal-subtitle)) { margin-bottom: 24px; }
 .modal-actions {
   display: flex;
@@ -332,7 +328,7 @@ html, button, .vote-card { touch-action: manipulation; }
   margin-top: 20px;
 }
 
-/* ── Options Modal Rows ───────────────────────────────────────── */
+/* Options Modal Rows */
 .option-row {
   display: flex;
   flex-wrap: wrap;
@@ -367,7 +363,7 @@ html, button, .vote-card { touch-action: manipulation; }
   margin-top: 14px;
 }
 
-/* ── Consensus confetti (utils/confetti.js) ─────────────────────── */
+/* Consensus confetti (utils/confetti.js) */
 .confetti-burst {
   position: fixed;
   inset: 0;
@@ -398,7 +394,7 @@ html, button, .vote-card { touch-action: manipulation; }
   background: none;
 }
 
-/* ── Konami slot machine (room/slot-machine.js) ──────────────── */
+/* Konami slot machine (room/slot-machine.js) */
 /* While the labels are rattling they are not this card's value, so a tap
    would vote for something other than what it shows. */
 .card-deck.is-spinning { pointer-events: none; }
@@ -411,7 +407,7 @@ html, button, .vote-card { touch-action: manipulation; }
   50%      { transform: scale(1.12); }
 }
 
-/* ── Create-room mode picker (where the creator will be voting) ─── */
+/* Create-room mode picker (where the creator will be voting) */
 .create-mode { display: flex; flex-direction: column; gap: 8px; }
 .create-mode-option {
   display: flex;
@@ -433,18 +429,14 @@ html, button, .vote-card { touch-action: manipulation; }
 .create-mode-title { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-100); }
 .create-mode-sub   { display: block; font-size: 0.78rem; color: var(--text-500); margin-top: 2px; }
 
-/* ── Australia mode (personal, purely cosmetic "down under" toggle) ─ */
-/* Transform `body`, never the root `<html>` element. A transform on the
-   root does not reliably recompute once the page has loaded — confirmed
-   live: after removing the class AND forcing `transform: none` on it
-   inline, the computed style stayed `matrix(-1, 0, 0, -1, 0, 0)`, so the
-   page could be turned upside down but never right-side up again.
-   This rule only covers the first paint (before the module scripts run);
-   from then on `applyAustraliaMode()` in js/utils/helpers.js drives an
-   inline transform on <body>, which always wins over this rule.
-   The transition sits on `body` unconditionally so switching the mode off
-   animates too, instead of losing the transition in the same frame as the
-   transform and snapping back. */
+/* Australia mode (personal, purely cosmetic "down under" toggle) */
+/* Transform `body`, never the root `<html>` element. A transform on the root
+   does not reliably recompute once the page has loaded. The page could then be
+   turned upside down but not back, even with an inline `transform: none`. This
+   rule only covers the first paint (before the module scripts run). From then
+   on `applyAustraliaMode()` in js/utils/preferences.js drives an inline
+   transform on <body>, which always wins over this rule. The transition is
+   always on `body`, so switching the mode off animates too. */
 body {
   transform-origin: center center;
   transition: transform 0.6s ease;
@@ -453,12 +445,10 @@ html.australia-mode body {
   transform: rotate(180deg);
 }
 
-/* ── Utility ─────────────────────────────────────────────────── */
+/* Utility */
 .hidden   { display: none !important; }
 
-/* ════════════════════════════════════════════════════════════════
-   INDEX PAGE
-════════════════════════════════════════════════════════════════ */
+/* INDEX PAGE */
 .index-page {
   position: relative;
   min-height: 100vh;
@@ -553,9 +543,7 @@ html.australia-mode body {
 
 .custom-cards-field { margin-top: 12px; }
 
-/* ════════════════════════════════════════════════════════════════
-   ROOM PAGE
-════════════════════════════════════════════════════════════════ */
+/* ROOM PAGE */
 .room-page {
   position: relative;
   display: flex;
@@ -564,7 +552,7 @@ html.australia-mode body {
   overflow: hidden;
 }
 
-/* ── Room Header ─────────────────────────────────────────────── */
+/* Room Header */
 .room-header {
   display: flex;
   align-items: center;
@@ -641,8 +629,8 @@ html.australia-mode body {
   font-size: 0.8rem;
   color: var(--text-500);
 }
-/* Connected is the normal state and gets no marker; only a lost connection
-   shows, as a still red dot beside the count. */
+/* Connected is the normal state and gets no marker. A lost connection shows as
+   a still red dot beside the count. */
 .online-dot {
   display: none;
   width: 7px; height: 7px;
@@ -654,7 +642,7 @@ html.australia-mode body {
 
 .my-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ── Room Body ───────────────────────────────────────────────── */
+/* Room Body */
 .room-body {
   display: grid;
   grid-template-columns: 260px 1fr 280px;
@@ -663,7 +651,7 @@ html.australia-mode body {
   gap: 0;
 }
 
-/* ── Participants Sidebar ─────────────────────────────────────── */
+/* Participants Sidebar */
 .participants-panel {
   border-right: 1px solid var(--glass-border);
   background: var(--bg-surface);
@@ -773,7 +761,7 @@ html.australia-mode body {
   .participant-item:focus-within .transfer-btn { display: inline-flex; }
 }
 
-/* ── Main Voting Area ────────────────────────────────────────── */
+/* Main Voting Area */
 .voting-area {
   display: flex;
   flex-direction: column;
@@ -798,7 +786,7 @@ html.australia-mode body {
   margin-top: 4px;
 }
 
-/* ── Card Deck ───────────────────────────────────────────────── */
+/* Card Deck */
 .card-deck {
   display: flex;
   flex-wrap: wrap;
@@ -866,7 +854,7 @@ html.australia-mode body {
 .vote-card[data-val="❓"] span,
 .vote-card[data-val="♾️"] span { font-size: 1.5rem; }
 
-/* ── Vote indicator & Deck Wrapper ───────────────────────────── */
+/* Vote indicator & Deck Wrapper */
 #deck-wrapper {
   display: flex;
   flex-direction: column;
@@ -894,7 +882,7 @@ html.australia-mode body {
   color: var(--green);
 }
 
-/* -- Story / Issue Header Pill (Visible on Desktop for Everyone, hidden on mobile <= 1100px) -- */
+/* Story / Issue Header Pill (Visible on Desktop for Everyone, hidden on mobile <= 1100px) */
 .header-story-banner {
   display: flex;
   align-items: center;
@@ -979,7 +967,7 @@ html.australia-mode body {
   }
 }
 
-/* -- Presenter Banner (SM shared-screen mode) -------------------------------- */
+/* Presenter Banner (SM shared-screen mode) */
 .presenter-banner {
   display: flex;
   align-items: center;
@@ -1009,7 +997,7 @@ html.australia-mode body {
   line-height: 1.5;
 }
 
-/* ── Results ─────────────────────────────────────────────────── */
+/* Results */
 .results-section {
   width: 100%;
   max-width: 720px;
@@ -1032,15 +1020,11 @@ html.australia-mode body {
   gap: 8px;
 }
 
-/* The flip belongs to the reveal, not to every render of a revealed round —
-   see render-results.js. Gating it on a class the grid only gets on a fresh
-   reveal is what stopped the results blinking out whenever an unrelated
-   `room-state` arrived (a join, a rename, a phone reconnecting).
+/* The grid only gets this class on a fresh reveal (see render-results.js), so
+   an unrelated `room-state` such as a join or rename does not replay the flip.
 
    `--card-index` comes from JS, so the stagger covers any number of voters.
-   Ten hand-written `nth-child` rules used to leave an eleventh card with no
-   delay at all. Capped at 600ms: past that the last card is still blank while
-   the room has moved on. */
+   Capped at 600ms, or the last card stays blank for too long. */
 .results-cards-grid.is-flipping-in .result-card {
   animation: flipIn 0.5s ease backwards;
   animation-delay: min(calc((var(--card-index, 0) + 1) * 50ms), 600ms);
@@ -1096,7 +1080,7 @@ html.australia-mode body {
 }
 
 /* Tracker quick actions (host only): a section of the SM sidebar after a
-   reveal; the template is edited in the options modal. */
+   reveal. The template is edited in the options modal. */
 .quick-actions-row { display: flex; align-items: center; gap: 8px; }
 .quick-actions .input { padding: 6px 10px; font-size: 0.85rem; }
 .quick-actions-joined { display: flex; align-items: stretch; }
@@ -1197,7 +1181,7 @@ html.australia-mode body {
   color: var(--text-500);
 }
 
-/* ── SM Controls Panel ───────────────────────────────────────── */
+/* SM Controls Panel */
 .sm-panel {
   border-left: 1px solid var(--glass-border);
   background: var(--bg-surface);
@@ -1335,9 +1319,7 @@ html.australia-mode body {
   display: none !important;
 }
 
-/* ════════════════════════════════════════════════════════════════
-   RESPONSIVE
-════════════════════════════════════════════════════════════════ */
+/* RESPONSIVE */
 @media (max-width: 1024px) {
   .room-body {
     grid-template-columns: 220px 1fr;
@@ -1364,9 +1346,8 @@ html.australia-mode body {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
   }
-  /* One swipeable row instead of a wrapping block. A wrapping list grew with
-     the team and pushed the card deck down the screen — with a dozen people
-     you had to scroll past everyone before you could vote. */
+  /* One swipeable row. A wrapping list would grow with the team and push the
+     card deck down the screen. */
   .participants-panel {
     border-right: none;
     border-bottom: 1px solid var(--glass-border);
@@ -1399,8 +1380,8 @@ html.australia-mode body {
 
   /* A badge on the avatar, so it has to stay a circle: fixed width and height
      with no padding, or a two-character vote stretches it into an oval.
-     Translucent white with dark text rather than the desktop colour tints —
-     it sits on top of the avatar, so it needs to read against that. */
+     Translucent white with dark text instead of the desktop colour tints, so it
+     stays readable on top of the avatar. */
   .participant-item .participant-status {
     position: absolute;
     right: -2px;
@@ -1411,9 +1392,9 @@ html.australia-mode body {
     padding: 0;
     aspect-ratio: 1;
     border-radius: 50%;
-    /* Sized so the widest real card still fits: XXL from the t-shirt deck.
-       A long custom card is clipped rather than allowed to break the circle —
-       the full value is on the result card and in the expanded chip. */
+    /* Sized so the widest real card still fits: XXL from the t-shirt deck. A
+       long custom card is clipped to keep the circle. The full value is on the
+       result card and in the expanded chip. */
     font-size: 0.58rem;
     font-weight: 700;
     line-height: 1;
@@ -1445,9 +1426,8 @@ html.australia-mode body {
   .card-deck { gap: 8px; }
   .vote-card { --card-w: 60px; --card-h: 84px; font-size: 1.1rem; border-radius: 10px; }
 
-  /* The host's action bar is fixed to the bottom, so it sat on top of the last
-     row of cards. Only pad when that bar is actually there — non-hosts get no
-     dead space. */
+  /* The host's action bar is fixed to the bottom, so it would cover the last
+     row of cards. Only pad when that bar is there. */
   body:has(.mobile-sm-bar:not(.hidden)) .voting-area { padding-bottom: 88px; }
 
   .results-stats { gap: 16px; padding: 16px; }
@@ -1456,19 +1436,17 @@ html.australia-mode body {
   .sm-panel { display: none; }
 }
 
-/* ── Custom scrollbar ────────────────────────────────────────── */
+/* Custom scrollbar */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
 
-/* ── Selection ───────────────────────────────────────────────── */
+/* Selection */
 ::selection { background: rgba(var(--accent-rgb),0.35); color: inherit; }
 
-/* ════════════════════════════════════════════════════════════════
-   LIGHT MODE
-   Activated by data-theme="light" on <html>
-════════════════════════════════════════════════════════════════ */
+/* LIGHT MODE
+   Activated by data-theme="light" on <html> */
 [data-theme="light"] {
   --bg-base:    #f4f5fb;
   --bg-surface: #eceef8;
@@ -1590,7 +1568,7 @@ html.australia-mode body {
 [data-theme="light"] .sm-section-title { color: #9ca3af; }
 [data-theme="light"] .phase-subtitle { color: #9ca3af; }
 
-/* ── Theme & Language toggle buttons ─────────────────────────── */
+/* Theme & Language toggle buttons */
 .lang-toggle {
   width: 36px;
   height: 36px;
@@ -1616,9 +1594,9 @@ html.australia-mode body {
 /* The theme picker is a plain <select>, so the native dropdown does the work
    and only the sizing is ours: `.input` is full-width by default, which is
    wrong both in the page corner and in an options row. */
-/* The text column takes what is left and may shrink; a control too wide
-   for the row (the theme picker's "Thema van de room (…)") drops to its
-   own line instead of running past the card. */
+/* The text column takes what is left and may shrink. A control too wide for the
+   row (the theme picker's "Thema van de room (…)") drops to its own line
+   instead of running past the card. */
 .option-row > div:first-child { flex: 1 1 120px; min-width: 0; }
 .theme-select {
   width: auto;
@@ -1638,7 +1616,7 @@ html.australia-mode body {
   .index-page .hero { margin-top: 52px; }
 }
 
-/* ── Source links (index page corner) ────────────────────────────
+/* Source links (index page corner)
    Plain text in the muted colour, so it reads as page furniture and not
    as a control. The GitHub mark is inline SVG in currentColor, so it
    follows each theme. Same words in both languages, so no i18n keys. */
@@ -1671,11 +1649,10 @@ html.australia-mode body {
   .site-links { position: static; margin-top: 28px; justify-content: center; }
 }
 
-/* ── Theme gallery (index page) ──────────────────────────────────
-   One tile per theme group plus Random, built by js/theme.js. The tile
-   itself follows the current theme; the swatch inside always shows the
-   theme it stands for, in that theme's own colours, so the row reads as
-   a preview whichever theme is on. */
+/* Theme gallery (index page).
+   One tile per theme group plus Random, built by
+   js/theme.js. The tile itself follows the current theme. The swatch inside
+   always shows the colours of the theme it stands for. */
 .theme-gallery-section {
   position: relative;
   z-index: 1;
@@ -1787,7 +1764,7 @@ html.australia-mode body {
   .theme-swatch { height: 40px; }
 }
 
-/* ── Options Modal Uniform Buttons ───────────────────────────── */
+/* Options Modal Uniform Buttons */
 .options-list .btn,
 .options-list .lang-toggle {
   width: auto !important;
@@ -1803,9 +1780,7 @@ html.australia-mode body {
   gap: 6px !important;
 }
 
-/* ════════════════════════════════════════════════════════════════
-   PRESENTER SCREEN  —  read from across the room, no controls
-════════════════════════════════════════════════════════════════ */
+/* PRESENTER SCREEN, read from across the room */
 /* Cards shrink as the team grows, so a full sprint team still fits on screen
    without anyone having to scroll a projector. Set from presenter-page.js,
    which knows the head count. */
@@ -1921,13 +1896,11 @@ html.australia-mode body {
   color: var(--purple-200);
 }
 
-/* Three columns on purpose. The cards are what the room is looking at, so
-   they get the middle and all the width that is left. Participants sit in
-   their own column and scroll internally — in one stacked column a team of
-   fifteen would push the cards off the bottom of the screen.
-   People left, controls right: the same sides as the room page.
-   Both side columns keep a fixed width band, so nothing shifts or reflows
-   when the QR folds away or someone joins. */
+/* Three columns. The cards get the middle and all the width that is left.
+   Participants scroll inside their own column, because stacked above the cards
+   a team of fifteen would push them off the screen. People left, controls
+   right: the same sides as the room page. Both side columns keep a fixed width
+   band, so nothing shifts or reflows when the QR folds away or someone joins. */
 .presenter-main {
   flex: 1;
   min-height: 0;
@@ -1937,9 +1910,9 @@ html.australia-mode body {
   align-items: start;
 }
 
-/* Placed by hand rather than by source order: the participants panel is
-   hidden while the room is still empty, and auto-placement would then slide
-   the stage into its track and hand the cards' width to the controls. */
+/* Placed by hand, because the participants panel is hidden while the room is
+   still empty, and auto-placement would then slide the stage into its track and
+   hand the cards' width to the controls. */
 .presenter-people { grid-column: 1; grid-row: 1; }
 .presenter-stage  { grid-column: 2; grid-row: 1; }
 .presenter-side   { grid-column: 3; grid-row: 1; }
@@ -2046,7 +2019,7 @@ html.australia-mode body {
 }
 .presenter-empty-icon { font-size: 2.6rem; margin-bottom: 12px; }
 
-/* ── The table while voting ─────────────────────────────────────────
+/* The table while voting
    One seat per voter: a dashed slot that breathes while it waits, and a
    face-down card that drops in once they have voted. This is the generic
    back, in the theme's fill. A theme with a real card back (the card
@@ -2058,9 +2031,9 @@ html.australia-mode body {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  /* The results panel puts its 20px flex gap after the title's 12px
-     margin; here the two margins collapse into the larger one. 32px puts
-     the seats and the revealed cards at the same height. */
+  /* The results panel puts its 20px flex gap after the title's 12px margin.
+     Here the two margins collapse into the larger one. 32px puts the seats and
+     the revealed cards at the same height. */
   margin-top: 32px;
 }
 .waiting-seat {
@@ -2171,11 +2144,9 @@ html.australia-mode body {
   .presenter-side   { position: static; }
 }
 
-/* ── Collapsed ──────────────────────────────────────────────────
-   Last in the file on purpose: these have to beat the breakpoint rules
-   above, which set the expanded column widths. A `:has()` width swap is
-   the one kind that belongs here — the facilitator asked for it, so the
-   reflow is the point rather than a surprise. */
+/* Collapsed sidebar.
+   Keep this last in the file: these have to beat the breakpoint rules
+   above, which set the expanded column widths. */
 @media (min-width: 1251px) {
   .presenter-main:has(.presenter-side.hidden) {
     grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);

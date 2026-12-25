@@ -1,12 +1,12 @@
 /**
  * Release notes for a version bump, written for the people who use the app.
  *
- * Every merged feat/fix PR bumps the version, so a release is nearly always
- * one PR. Its note is that PR's title without the Conventional Commits
- * prefix, plus the opening paragraph of the PR's "What this changes"
- * section. chore/docs/ci/test/refactor/style/perf merges bump nothing and
- * get no release; if one rides along in a bump (two merges seconds apart
- * can share one), it is left out of the note.
+ * Every merged feat/fix PR bumps the version, so a release is nearly always one
+ * PR. Its note is that PR's title without the Conventional Commits prefix, plus
+ * the opening paragraph of the PR's "What this changes" section.
+ * chore/docs/ci/test/refactor/style/perf merges bump nothing and get no
+ * release. If one rides along in a bump (two merges seconds apart can share
+ * one), it is left out of the note.
  *
  * Usage (from the version-bump job, tags fetched, GH_TOKEN set):
  *   node .github/scripts/release-notes.js title|notes <tag> [previous-tag] [owner/repo]
@@ -20,11 +20,11 @@ const HEADER = /^(\w+)(?:\([^)]*\))?(!)?:\s*(.+)$/;
 const SHOWN = new Set(['feat', 'fix']);
 
 /**
- * One change from the first-parent history. A merge commit's subject is
- * "Merge pull request #N from …"; its body usually starts with the PR title,
- * but the merge dialog lets that be cleared (v1.22.0 shipped as "Maintenance
- * only" that way), so `prTitle(n)` is asked first when given. A direct push
- * is its own subject.
+ * One change from the first-parent history. A merge commit's subject is "Merge
+ * pull request #N from …". Its body usually starts with the PR title, but the
+ * merge dialog lets that be cleared (v1.22.0 shipped as "Maintenance only" that
+ * way), so `prTitle(n)` is asked first when given. A direct push is its own
+ * subject.
  * @returns {{ type: string, breaking: boolean, text: string, pr: number|null } | null}
  */
 export function parseCommit(subject, body = '', prTitle = () => '') {
@@ -64,7 +64,7 @@ export function summaryFromBody(body = '') {
 }
 
 /**
- * Markdown for the changes in one release. Only feat and fix are shown;
+ * Markdown for the changes in one release. Only feat and fix are shown.
  * `summaries` maps a PR number to its summary paragraph.
  */
 export function buildNotes(changes, { summaries = {}, compareUrl } = {}) {
@@ -79,7 +79,7 @@ export function buildNotes(changes, { summaries = {}, compareUrl } = {}) {
   return parts.join('\n\n') + '\n';
 }
 
-/** Release title: the tag, and the change when there is exactly one. */
+/** Release title: the tag, and the change when there is only one. */
 export function buildTitle(tag, changes) {
   const shown = changes.filter(c => c && SHOWN.has(c.type));
   return shown.length === 1 ? `${tag}: ${shown[0].text}` : tag;

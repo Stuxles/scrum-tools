@@ -5,14 +5,14 @@
 
 export const translations = {
   nl: {
-    // ── Header / General ──
+    // Header / General
     'lang-toggle': 'NL',
     'theme-toggle-title': 'Kies thema',
     'qr-btn-title': 'QR-code tonen / link delen',
     'deck-btn-title': 'Kaartdek wijzigen',
     'name-btn-title': 'Naam aanpassen',
 
-    // ── Landing Page (index.html) ──
+    // Landing Page (index.html)
     'hero-subtitle': 'Planning poker voor je team.',
     'tab-create': 'Maak Room',
     'tab-join': 'Join Room',
@@ -38,7 +38,7 @@ export const translations = {
     'placeholder-code': 'ABC123',
     'btn-join': 'Meedoen',
 
-    // ── Room Page (room.html) Modals ──
+    // Room Page (room.html) Modals
     'join-modal-title': 'Join de Room',
     'modal-join-btn': 'Meedoen',
     'modal-back-btn': '← Terug naar home',
@@ -83,7 +83,7 @@ export const translations = {
     'australia-btn-title': 'Australië-modus aan/uit',
     'options-version-label': 'Versie',
 
-    // ── Room Page UI ──
+    // Room Page UI
     'panel-title-participants': 'Deelnemers',
     'voting-phase-title': 'Kies je schatting',
     'voting-phase-subtitle': 'Selecteer een kaart. Je stem is pas zichtbaar na de reveal.',
@@ -91,6 +91,7 @@ export const translations = {
     'role-participant': 'Deelnemer',
     'role-spectator': 'Toeschouwer',
     'role-voter': 'Stemmer',
+    'name-anonymous': 'Anoniem',
     'join-as-spectator': 'Alleen meekijken, niet stemmen',
     'spectator-banner-title': 'Je kijkt mee als Toeschouwer',
     'spectator-banner-sub': 'Je stemt niet mee.',
@@ -132,7 +133,7 @@ export const translations = {
     'qr-placeholder': 'Laden…',
     'sm-copy-link-btn': 'Kopieer link',
 
-    // ── Dynamic & Toasts ──
+    // Dynamic & Toasts
     'toast-new-round': 'Nieuwe ronde gestart',
     'toast-total-disagreement': '🔥 Niemand is het eens. Niemand. Succes met de discussie.',
     'toast-jackpot': '🎰 De automaat zegt: {card}',
@@ -164,7 +165,7 @@ export const translations = {
     'toast-screens-full': 'Er kijken al te veel presentatieschermen naar deze room.',
     'toast-generic-error': 'Er ging iets mis. Probeer het opnieuw.',
 
-    // ── Stats & Dynamic texts ──
+    // Stats & Dynamic texts
     'stat-average': 'Gemiddelde',
     'stat-median': 'Mediaan',
     'stat-other': 'Overig',
@@ -226,14 +227,14 @@ export const translations = {
     'aria-vote-card': 'Stem {val}'
   },
   en: {
-    // ── Header / General ──
+    // Header / General
     'lang-toggle': 'EN',
     'theme-toggle-title': 'Choose theme',
     'qr-btn-title': 'Show QR code / share link',
     'deck-btn-title': 'Change card deck',
     'name-btn-title': 'Change name',
 
-    // ── Landing Page (index.html) ──
+    // Landing Page (index.html)
     'hero-subtitle': 'Planning poker for your team.',
     'tab-create': 'Create Room',
     'tab-join': 'Join Room',
@@ -259,7 +260,7 @@ export const translations = {
     'placeholder-code': 'ABC123',
     'btn-join': 'Join Room',
 
-    // ── Room Page (room.html) Modals ──
+    // Room Page (room.html) Modals
     'join-modal-title': 'Join the Room',
     'modal-join-btn': 'Join Room',
     'modal-back-btn': '← Back to home',
@@ -304,7 +305,7 @@ export const translations = {
     'australia-btn-title': 'Toggle Australia mode',
     'options-version-label': 'Version',
 
-    // ── Room Page UI ──
+    // Room Page UI
     'panel-title-participants': 'Participants',
     'voting-phase-title': 'Pick your estimate',
     'voting-phase-subtitle': 'Select a card. Your vote will only be visible after the reveal.',
@@ -312,6 +313,7 @@ export const translations = {
     'role-participant': 'Participant',
     'role-spectator': 'Spectator',
     'role-voter': 'Voter',
+    'name-anonymous': 'Anonymous',
     'join-as-spectator': 'Watch only, no voting',
     'spectator-banner-title': 'You are watching as Spectator',
     'spectator-banner-sub': 'You are not voting.',
@@ -351,7 +353,7 @@ export const translations = {
     'qr-placeholder': 'Loading…',
     'sm-copy-link-btn': 'Copy link',
 
-    // ── Dynamic & Toasts ──
+    // Dynamic & Toasts
     'toast-new-round': 'New round started',
     'toast-total-disagreement': '🔥 Nobody agrees. Nobody. Good luck with that.',
     'toast-jackpot': '🎰 The machine says: {card}',
@@ -383,7 +385,7 @@ export const translations = {
     'toast-screens-full': 'Too many presenter screens are already watching this room.',
     'toast-generic-error': 'Something went wrong. Please try again.',
 
-    // ── Stats & Dynamic texts ──
+    // Stats & Dynamic texts
     'stat-average': 'Average',
     'stat-median': 'Median',
     'stat-other': 'Other',
@@ -452,9 +454,9 @@ export function getLang() {
 }
 
 /**
- * A theme can reword a few strings: a `<theme>:<key>` entry wins over
- * `<key>` while that theme is on. Only Flow does this, for a little wink
- * in its tone; its dark variant speaks the same way (THEME_VOICE). Own-property lookups only, so a theme name like
+ * A theme can reword a few strings: a `<theme>:<key>` entry wins over `<key>`
+ * while that theme is on. Only Flow does this, and its dark variant uses the
+ * same texts (THEME_VOICE). Own-property lookups only, so a theme name like
  * 'constructor' can never reach the prototype.
  * @param {string} lang
  * @param {string} key
@@ -491,14 +493,9 @@ export function t(key, params = {}) {
 /**
  * Translate an incoming server error string into the viewer's language.
  *
- * The server speaks English everywhere now — logs, API bodies and these
- * messages — and this is the one seam where that meets the bilingual UI. The
- * match is on a substring rather than an error code, which is the weak point:
- * reword one of these sentences in `src/` without touching the arm that
- * catches it and the toast silently shows the raw English to a Dutch viewer,
- * with nothing failing anywhere. `tests/serverMessages.test.js` is what stops
- * that — it drives the real handlers and feeds what they actually emit
- * through here. Keep that test in step when adding a message.
+ * The match is on a substring, so rewording a message in `src/` can break it
+ * without an error. tests/serverMessages.test.js guards that. Add a case there
+ * for every new message.
  *
  * Anything unrecognised passes through untouched, which is also how
  * already-translated client strings survive the trip (every `toast()` goes
@@ -554,9 +551,8 @@ export function applyI18n() {
 
 /**
  * Initialize language toggle button and bind event listener.
- * @param {Function} [onLangChange] Optional callback triggered on language switch
  */
-export function initI18n(onLangChange) {
+export function initI18n() {
   applyI18n();
 
   const langBtn = document.getElementById('lang-toggle');
@@ -565,7 +561,6 @@ export function initI18n(onLangChange) {
       const nextLang = getLang() === 'nl' ? 'en' : 'nl';
       localStorage.setItem('scrum_lang', nextLang);
       applyI18n();
-      onLangChange?.();
       window.dispatchEvent(new CustomEvent('lang-changed', { detail: nextLang }));
     });
   }
@@ -574,7 +569,6 @@ export function initI18n(onLangChange) {
   // follows a language switch: the pages re-render on 'lang-changed'.
   window.addEventListener('theme-changed', () => {
     applyI18n();
-    onLangChange?.();
     window.dispatchEvent(new CustomEvent('lang-changed', { detail: getLang() }));
   });
 }

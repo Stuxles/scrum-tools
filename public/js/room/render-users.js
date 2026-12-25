@@ -1,24 +1,16 @@
+/** The participants list, with the host's kick and transfer buttons. */
+
 import { t } from '../utils/i18n.js';
 import { toast } from '../utils/toast.js';
 import { confirmDialog } from '../utils/modal.js';
 
 /**
- * Participants list renderer.
+ * Rows are updated in place, keyed by participant id. A room-state arrives on
+ * every vote from anyone, and rebuilding would close an expanded chip or pull a
+ * kick button away from under the mouse.
  *
- * Takes two separate capabilities rather than one `isMaster` flag, because the
- * two callers do not have the same rights. The server lets a presenter screen
- * kick (`canControlRoom()`), but `sm-transfer-master` insists the sender *is*
- * the host — a screen holds no seat, so it has nothing to hand over. One
- * boolean could only have been wrong in one direction or the other.
- *
- * Updates the rows in place instead of rebuilding the list. `room-state`
- * arrives on every vote, join, rename and reconnect from anyone, and throwing
- * the whole list away on each one cost more than the DOM work: the chip under
- * a hovered kick button disappeared mid-reach (the buttons are `:hover`-gated),
- * an expanded chip on a phone snapped shut, and on a presenter screen the
- * panel's `backdrop-filter` backdrop was invalidated several times a round for
- * nothing. Rows are keyed by participant id, so a vote now touches one chip's
- * text and leaves every other node — and its state — alone.
+ * `canKick` and `canTransfer` are separate because a presenter screen may kick,
+ * but has no host role to hand over.
  *
  * @param {HTMLElement}                       participantsList
  * @param {object}                            room
@@ -54,9 +46,9 @@ export function renderParticipants(participantsList, room, socket, caps = {}) {
 }
 
 /**
- * Build an empty row with its listeners attached once. Handlers deliberately
- * read the participant out of the row's own dataset rather than closing over
- * it, so a reused row never acts on the state it was created with.
+ * Build an empty row with its listeners attached once. Handlers read the
+ * participant from the row's dataset, so a reused row never acts on the state
+ * it was created with.
  *
  * @param {HTMLElement}                       participantsList
  * @param {import('socket.io-client').Socket} socket
@@ -76,9 +68,7 @@ function createRow(participantsList, socket) {
   const nameRow = document.createElement('div');
   nameRow.className = 'participant-name';
 
-  // Three spans rather than one innerHTML string: every update is then a
-  // textContent write, which needs no escaping and cannot reintroduce the
-  // markup-injection path a name interpolated into HTML always carries.
+  // Separate spans, so every update is a textContent write that needs no escaping.
   const nameText = document.createElement('span');
   nameText.className = 'participant-name-text';
   const youText = document.createElement('span');
@@ -173,9 +163,6 @@ function updateRow(li, p, room, isSelf, { canKick, canTransfer }) {
     p.isMaster ? t('role-master') : (p.isSpectator ? t('role-spectator') : t('role-participant')),
   );
 
-  // No special case for the host: they vote like everyone else now, and the
-  // crown next to their name already marks the role. Showing a screen icon
-  // here would hide whether they have actually voted.
   const status = li.querySelector('.participant-status');
   let statusClass;
   let statusText;
@@ -187,11 +174,11 @@ function updateRow(li, p, room, isSelf, { canKick, canTransfer }) {
   } else if (room.revealed && p.hasVoted) {
     statusClass = 'revealed-vote';
     statusText  = p.vote || '—';
-    statusTitle = t('participant-vote-title', { vote: p.vote }) || `Vote: ${p.vote}`;
+    statusTitle = t('participant-vote-title', { vote: p.vote });
   } else if (p.hasVoted) {
     statusClass = 'voted';
     statusText  = '✓';
-    statusTitle = t('participant-voted-title') || 'Voted';
+    statusTitle = t('participant-voted-title');
   } else {
     statusClass = 'not-voted';
     statusText  = '…';
@@ -216,9 +203,8 @@ function updateRow(li, p, room, isSelf, { canKick, canTransfer }) {
 }
 
 /**
- * Attach or detach a row action, keeping the button (and its one listener)
- * for the next time the capability comes back — the host role can change
- * mid-session, so this toggles rather than rebuilds.
+ * Attach or detach a row action, keeping the button (and its one listener) for
+ * when it is needed again. The host role can change mid-session.
  *
  * @param {HTMLElement}      li
  * @param {HTMLElement}      btn

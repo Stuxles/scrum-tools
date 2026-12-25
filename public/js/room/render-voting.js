@@ -1,3 +1,5 @@
+/** The voting phase: the card deck and the line that says what you picked. */
+
 import { t } from '../utils/i18n.js';
 
 /**
@@ -29,11 +31,8 @@ export function renderCardDeck(cardDeck, deck, myVote, revealed, socket, current
     });
   }
 
-  // Only rebuild when the deck itself changed. This runs on every
-  // `room-state`, so it used to throw your cards away and build new ones each
-  // time anyone else voted — a tap that landed in the same frame hit a node
-  // that was already detached, and the row visibly reflowed under your thumb
-  // mid-round. The deck only ever changes when the host changes it.
+  // Only rebuild when the deck itself changed. This runs on every room-state,
+  // and a tap would miss a card that was replaced in the same frame.
   const signature = JSON.stringify(deck);
   if (cardDeck.dataset.deck === signature && cardDeck.children.length === deck.length) {
     selectVoteCard(cardDeck, revealed ? null : myVote);
@@ -51,7 +50,7 @@ export function renderCardDeck(cardDeck, deck, myVote, revealed, socket, current
     const btn = document.createElement('button');
     btn.className = 'vote-card';
     btn.dataset.val = val;
-    btn.setAttribute('aria-label',   t('aria-vote-card', { val }) || `Stem ${val}`);
+    btn.setAttribute('aria-label',   t('aria-vote-card', { val }));
     btn.setAttribute('role',         'radio');
     btn.setAttribute('aria-checked', String(myVote === val));
     const span = document.createElement('span');
@@ -84,11 +83,22 @@ export function selectVoteCard(cardDeck, val) {
 }
 
 /**
- * Renders the voting phase view.
- *
- * Takes no `isMaster`: holding the host role no longer changes what you see
- * here. Presenting moved to its own page, so a host is an ordinary voter and
- * only spectators sit a round out.
+ * The line under the deck that says what you picked.
+ * @param {{ voteStatusBar: HTMLElement, voteStatusText: HTMLElement }} els
+ * @param {string|null} myVote
+ */
+export function renderVoteStatus({ voteStatusBar, voteStatusText }, myVote) {
+  if (myVote) {
+    voteStatusBar.className    = 'vote-status-bar voted-state';
+    voteStatusText.textContent = t('vote-status-picked', { card: `"${myVote}"` });
+  } else {
+    voteStatusBar.className    = 'vote-status-bar';
+    voteStatusText.textContent = t('vote-status-text-init');
+  }
+}
+
+/**
+ * Renders the voting phase view. The host sees the same as every other voter.
  *
  * @param {object}  ctx
  * @param {object}  room
@@ -98,7 +108,7 @@ export function selectVoteCard(cardDeck, val) {
 export function renderVoting(ctx, room, myVote, isSpectator = false) {
   const {
     votingPhase, resultsPhase, votingPhaseTitle, votingPhaseSub,
-    voteStatusBar, voteStatusText, cardDeck, deckWrapper,
+    voteStatusBar, cardDeck, deckWrapper,
     socket, currentRoom, onVote,
   } = ctx;
 
@@ -117,13 +127,7 @@ export function renderVoting(ctx, room, myVote, isSpectator = false) {
     deckWrapper?.classList.remove('hidden');
     voteStatusBar.classList.remove('hidden');
 
-    if (myVote) {
-      voteStatusBar.className    = 'vote-status-bar voted-state';
-      voteStatusText.textContent = t('vote-status-picked', { card: `"${myVote}"` });
-    } else {
-      voteStatusBar.className    = 'vote-status-bar';
-      voteStatusText.textContent = t('vote-status-text-init');
-    }
+    renderVoteStatus(ctx, myVote);
     votingPhaseTitle.textContent = t('voting-phase-title');
     votingPhaseSub.textContent   = t('voting-phase-subtitle');
 

@@ -5,14 +5,13 @@
  * that client in `room-joined`. The client stores it per room and replays it
  * on every subsequent join (page refresh, tab wake-up, socket reconnect).
  *
- * This is what identifies "the same person coming back" — NOT the display
- * name. Names are user-chosen, non-unique and freely spoofable, so matching
- * on them meant two people called "Jan" collided, and anyone could take over
- * the Scrum Master role by typing the SM's name. See docs/wiki/roles.md.
+ * This identifies someone coming back, not the display name. Names are not
+ * unique and anyone can type them, so matching on a name would mix up two
+ * people called "Jan" and let anyone take the Scrum Master role by typing the
+ * SM's name. See docs/wiki/roles.md.
  *
- * The token is a bearer secret in the same weak sense a session cookie is:
- * whoever holds it owns that seat. It is never included in `sanitizeRoom`
- * output, so it only ever travels to the one client that owns it.
+ * Like a session cookie, whoever holds the token owns that seat. It is never
+ * included in `sanitizeRoom` output, so only its owner receives it.
  */
 
 import { randomBytes } from 'crypto';

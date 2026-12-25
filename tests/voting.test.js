@@ -14,7 +14,7 @@ import { test, describe, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { initBroadcast } from '../src/utils/broadcast.js';
 import { rooms, deleteRoom } from '../src/store/rooms.js';
-import { handleVote, handleToggleSpectator } from '../src/socket/handlers/roomHandlers.js';
+import { handleVote, handleToggleSpectator } from '../src/socket/handlers/voteHandlers.js';
 
 /** Sockets the stub `io` knows, each recording the room states it was sent. */
 const sockets = new Map();
@@ -117,7 +117,7 @@ describe('Voting handlers', () => {
 
     test('clicking the same card again clears the vote', () => {
       // The card deck sends `null` when the selected card is clicked again
-      // (render-voting.js); every empty form must clear the same way.
+      // (render-voting.js). Every empty form must clear the same way.
       for (const empty of [null, '', undefined]) {
         const room = seedRoom();
         handleVote(a, { roomId: 'VOTE01', vote: '5' });

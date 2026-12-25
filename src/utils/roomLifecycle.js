@@ -1,0 +1,120 @@
+/** When a room is deleted: the 24h cleanup and the empty-room countdown. */
+
+import { rooms, deleteRoom, isConnected } from '../store/rooms.js';
+import { emitToSocket }      from './broadcast.js';
+import { info }              from './logger.js';
+import { ROOM_CLEANUP_INTERVAL_MS, RECONNECT_GRACE_PERIOD_MS, SCREEN_ONLY_ROOM_MS } from '../config.js';
+
+/**
+ * Tell any presenter screens still watching that the room is gone, then delete
+ * it. Participants need no signal, because a room is only removed once they
+ * have all disconnected. A display can still be attached when the 24h cleanup
+ * fires, and would keep showing the old room.
+ *
+ * @param {string} roomId
+ */
+export function closeRoom(roomId) {
+  const room = rooms[roomId];
+  if (!room) return;
+
+  for (const id of room.displays ?? []) {
+    emitToSocket(id, 'room-closed', { roomId });
+  }
+  deleteRoom(roomId);
+}
+
+/**
+ * Schedule automatic cleanup of a room after 24 hours.
+ * Stores timer on `room.cleanupTimer` to avoid memory leaks if room is deleted earlier.
+ *
+ * @param {string} roomId
+ */
+export function scheduleRoomCleanup(roomId) {
+  const room = rooms[roomId];
+  if (!room) return;
+  if (room.cleanupTimer) clearTimeout(room.cleanupTimer);
+
+  room.cleanupTimer = setTimeout(() => {
+    const r = rooms[roomId];
+    if (!r) return;
+    // Ignores displays: a room nobody has joined in 24 hours is done, even if a
+    // forgotten screen is still pointed at it.
+    if (Object.keys(r.participants).length > 0) {
+      info('cleanup', `Room ${roomId} still in use after 24h, extended.`);
+      scheduleRoomCleanup(roomId);
+      return;
+    }
+    closeRoom(roomId);
+    info('cleanup', `Room ${roomId} deleted after 24h of inactivity.`);
+  }, ROOM_CLEANUP_INTERVAL_MS);
+}
+
+/**
+ * @param {import('../store/rooms.js').Room} room
+ * @returns {boolean}
+ */
+export function hasConnectedParticipant(room) {
+  return Object.values(room.participants).some(isConnected);
+}
+
+/**
+ * When presenter screens alone stop keeping this room alive: SCREEN_ONLY_ROOM_MS
+ * after the last participant left, or after creation if nobody ever joined.
+ *
+ * @param {import('../store/rooms.js').Room} room
+ * @returns {number} epoch ms
+ */
+export function screenOnlyDeadline(room) {
+  return (room.lastParticipantAt ?? room.createdAt ?? 0) + SCREEN_ONLY_ROOM_MS;
+}
+
+/**
+ * Nobody is looking at this room: no connected participant, and no presenter
+ * screen that may still hold it. A screen alone only counts for
+ * SCREEN_ONLY_ROOM_MS, so a forgotten one does not keep the room in memory.
+ *
+ * @param {import('../store/rooms.js').Room} room
+ * @param {number} [now]
+ * @returns {boolean}
+ */
+export function isRoomUnattended(room, now = Date.now()) {
+  if (hasConnectedParticipant(room)) return false;
+  if (room.displays?.size && now < screenOnlyDeadline(room)) return false;
+  return true;
+}
+
+/**
+ * Arm the empty-room timer. It checks again when it fires, because a
+ * participant or screen may have come back in the meantime.
+ *
+ * Armed when the last connected participant leaves, and for a brand new room:
+ * creating one seats nobody, so a room no one ever joins has to expire too.
+ *
+ * When only screens hold the room, it re-arms for the rest of their window. A
+ * screen keeps the room alive for a while, never indefinitely, which is also
+ * why attaching one leaves this timer alone.
+ *
+ * @param {string} roomId
+ * @param {number} [delayMs]
+ */
+export function scheduleEmptyRoomCleanup(roomId, delayMs = RECONNECT_GRACE_PERIOD_MS) {
+  const room = rooms[roomId];
+  if (!room) return;
+  if (room.disconnectTimer) clearTimeout(room.disconnectTimer);
+
+  room.disconnectTimer = setTimeout(() => {
+    const r = rooms[roomId];
+    if (!r) return;
+    delete r.disconnectTimer;
+    if (hasConnectedParticipant(r)) return;
+
+    const now = Date.now();
+    if (!isRoomUnattended(r, now)) {
+      // Held by screens only, and their window is still open.
+      scheduleEmptyRoomCleanup(roomId, Math.max(1000, screenOnlyDeadline(r) - now));
+      return;
+    }
+    closeRoom(roomId);
+    info('cleanup', `Room ${roomId} deleted: nobody joined or connected within the grace window.`);
+  }, delayMs);
+}

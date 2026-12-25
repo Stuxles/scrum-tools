@@ -12,13 +12,13 @@
   <link rel="stylesheet" href="/themes.css" />
   <script>
     (function () {
-      // Copies of ORDER and RANDOM_POOL in js/theme.js; tests/theme.test.js
+      // Copies of ORDER and RANDOM_POOL in js/theme.js. tests/theme.test.js
       // keeps them in step. 'random' rolls once per browser session, so it
       // holds across pages and changes on the next visit.
       var THEMES = ['dark', 'light', 'flow', 'flow-dark', 'table', 'paper', 'blueprint'];
       var POOL = ['dark', 'flow', 'table', 'paper', 'blueprint'];
       // The screen wears the room's theme, as last seen in this tab (see
-      // wearRoomTheme in js/theme.js); before that, the start screen's pick.
+      // wearRoomTheme in js/theme.js). Before that, the start screen's pick.
       var id = (new URLSearchParams(location.search).get('id') || '').toUpperCase();
       var t = sessionStorage.getItem('scrumpoker_room_theme_' + id) || sessionStorage.getItem('scrumpoker_preview_theme')
         || localStorage.getItem('scrumpoker_theme') || localStorage.getItem('stuxpoker_theme') || 'dark';
@@ -67,8 +67,7 @@
         <!-- The two per-round actions live in the header, not in the sidebar:
              they are the controls that must stay put whether the sidebar is
              open, collapsed to a rail, or stacked away on a narrow screen. -->
-        <!-- Tracker quick actions after a reveal — the SM often runs the session
-             from this screen on their own laptop. See room/quick-actions.js. -->
+        <!-- Tracker quick actions after a reveal. See room/quick-actions.js. -->
         <div id="quick-actions" class="quick-actions presenter-quick-actions hidden" role="group"
           aria-label="Kopieer voor issue" data-i18n-title="qa-group-title"
           title="Kopieer de GitLab-commando's voor de gekozen kaart, om in het issue te plakken">
@@ -111,15 +110,15 @@
 
     <main class="presenter-main">
 
-      <!-- ── People: own column, so a long list never pushes the cards ── -->
-      <!-- Left, and controls right — the same sides as the room page, so the
-           host is not hunting for the buttons after switching screens. -->
+      <!-- People: own column, so a long list never pushes the cards -->
+      <!-- Participants left and controls right, the same sides as on the room
+           page. -->
       <aside class="presenter-people glass" id="presenter-participants-wrap">
         <h2 class="presenter-section-title" data-i18n="panel-title-participants">Deelnemers</h2>
         <ul class="participants-list" id="participants-list" role="list"></ul>
       </aside>
 
-      <!-- ── Stage: the thing everyone in the room is looking at ── -->
+      <!-- Stage: the thing everyone in the room is looking at -->
       <section class="presenter-stage" aria-live="polite">
 
         <!-- Progress in a panel of its own, above the cards. It stays after
@@ -152,8 +151,8 @@
 
         <div id="results-phase" class="results-section glass hidden">
           <h2 class="presenter-section-title" data-i18n="results-phase-title">Resultaten</h2>
-          <!-- The shared renderer writes the count here; the progress panel
-               above already shows it on this screen. -->
+          <!-- The shared renderer writes the count here, but the progress panel
+               above already shows it. -->
           <p class="hidden" id="results-subtitle"></p>
           <div class="results-cards-grid" id="results-cards-grid" role="list"></div>
           <div class="results-stats" id="results-stats" role="region" aria-label="Statistieken"></div>
@@ -161,14 +160,12 @@
 
       </section>
 
-      <!-- Just the invitation. Everything that is set once per session lives
-           in the options modal, and the per-round actions in the header — so
-           this whole column can fold away by hand when the cards want the
-           room. By hand, never by itself: what belongs on the screen is the
-           facilitator's call, not a head count's. -->
+      <!-- Only the invitation, so the facilitator can fold this column away.
+           Settings are in the options modal and the per-round actions in the
+           header. -->
       <aside class="presenter-side" id="presenter-side">
 
-        <!-- ── Invite ─────────────────────────────────────────────── -->
+        <!-- Invite -->
         <section class="presenter-invite glass" id="presenter-invite" aria-labelledby="presenter-invite-title">
           <h2 class="presenter-section-title" id="presenter-invite-title" data-i18n="presenter-join-title">Doe mee</h2>
           <div class="presenter-code" id="presenter-code">——</div>
@@ -180,10 +177,8 @@
       </aside>
     </main>
 
-    <!-- ── Options modal ──────────────────────────────────────── -->
-    <!-- Theme and language sit in the header; this covers the per-device
-         preferences that have nowhere else to live on a screen that never
-         joins a room. -->
+    <!-- Options modal -->
+    <!-- The per-device preferences of this screen. -->
     <div id="options-modal" class="modal-overlay hidden" role="dialog" aria-modal="true"
       aria-labelledby="options-modal-title">
       <div class="modal-box" style="max-width: 440px;">
@@ -204,8 +199,8 @@
             </button>
           </div>
 
-          <!-- Also room-wide, and changing it wipes every vote — which is
-               exactly why it does not sit next to the cards. -->
+          <!-- Also room-wide. Changing it wipes every vote, so it does not sit
+               next to the cards. -->
           <div class="option-row">
             <div>
               <div class="option-row-title" data-i18n="sm-section-deck">Kaartdek</div>
@@ -253,7 +248,7 @@
             </button>
           </div>
 
-          <!-- Quick-action template; see room/quick-actions.js -->
+          <!-- Quick-action template, see room/quick-actions.js -->
           <div class="option-row" id="options-row-qa">
             <div>
               <div class="option-row-title" data-i18n="qa-template-title">Tekst voor het issue</div>
@@ -292,7 +287,7 @@
       </div>
     </div>
 
-    <!-- ── Deck modal ─────────────────────────────────────────── -->
+    <!-- Deck modal -->
     <div id="deck-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="deck-modal-title">
       <div class="modal-box">
         <h2 class="modal-title" id="deck-modal-title" data-i18n="deck-modal-title">Kaartdek wijzigen</h2>

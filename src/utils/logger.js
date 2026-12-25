@@ -8,13 +8,13 @@
  *   2026-07-22 11:32:55.310 ERROR [handler:vote]     xyz789 TypeError: ...
  *
  * Environment variables:
- *   LOG_LEVEL  — debug | info (default) | warn | error | silent
- *   LOG_FORMAT — text (default) | json (single-line JSON for log aggregators)
- *   NO_COLOR   — non-empty value disables ANSI colors even on a TTY
+ *   LOG_LEVEL   debug | info (default) | warn | error | silent
+ *   LOG_FORMAT  text (default) | json (single-line JSON for log aggregators)
+ *   NO_COLOR    non-empty value disables ANSI colors even on a TTY
  */
 
 const LEVEL_WIDTH = 5;   // "DEBUG" and "ERROR" are the longest levels
-const TAG_WIDTH   = 18;  // fits "[transfer-master]"; longer tags simply overflow
+const TAG_WIDTH   = 18;  // fits "[transfer-master]", longer tags overflow
 
 const LEVEL_RANK = Object.freeze({
   debug:  10,

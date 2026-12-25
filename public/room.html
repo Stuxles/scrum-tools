@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/themes.css" />
   <script>
     (function () {
-      // Copies of ORDER and RANDOM_POOL in js/theme.js; tests/theme.test.js
+      // Copies of ORDER and RANDOM_POOL in js/theme.js. tests/theme.test.js
       // keeps them in step. 'random' rolls once per browser session, so it
       // holds across pages and changes on the next visit.
       var THEMES = ['dark', 'light', 'flow', 'flow-dark', 'table', 'paper', 'blueprint'];
@@ -53,7 +53,7 @@
   <!-- Toast -->
   <div id="toast-container" role="alert" aria-live="polite"></div>
 
-  <!-- ──────────────── JOIN MODAL ──────────────── -->
+  <!-- JOIN MODAL -->
   <div id="join-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="join-modal-title">
     <div class="modal-box">
       <div style="font-size:2.5rem;text-align:center;margin-bottom:12px">🃏</div>
@@ -79,7 +79,7 @@
     </div>
   </div>
 
-  <!-- ──────────────── NAME EDIT MODAL ──────────────── -->
+  <!-- NAME EDIT MODAL -->
   <div id="name-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="name-modal-title">
     <div class="modal-box">
       <h2 class="modal-title" id="name-modal-title" data-i18n="name-modal-title">Naam aanpassen</h2>
@@ -97,7 +97,7 @@
     </div>
   </div>
 
-  <!-- ──────────────── QR MODAL ──────────────── -->
+  <!-- QR MODAL -->
   <div id="qr-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
     <div class="modal-box" style="max-width:360px;">
       <h2 class="modal-title" id="qr-modal-title" style="text-align:center;" data-i18n="qr-modal-title">Uitnodigen</h2>
@@ -117,7 +117,7 @@
     </div>
   </div>
 
-  <!-- ──────────────── DECK EDIT MODAL (SM) ──────────────── -->
+  <!-- DECK EDIT MODAL (SM) -->
   <div id="deck-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="deck-modal-title">
     <div class="modal-box">
       <h2 class="modal-title" id="deck-modal-title" data-i18n="deck-modal-title">Kaartdek wijzigen</h2>
@@ -149,7 +149,7 @@
     </div>
   </div>
 
-  <!-- ──────────────── OPTIONS MODAL ──────────────── -->
+  <!-- OPTIONS MODAL -->
   <div id="options-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="options-modal-title">
     <div class="modal-box" style="max-width: 440px;">
       <h2 class="modal-title" id="options-modal-title" data-i18n="options-modal-title">Opties & Instellingen</h2>
@@ -230,7 +230,7 @@
           </button>
         </div>
 
-        <!-- 8. Quick-action template (host only; see room/quick-actions.js) -->
+        <!-- 8. Quick-action template (host only, see room/quick-actions.js) -->
         <div class="option-row hidden" id="options-row-qa">
           <div>
             <div class="option-row-title" data-i18n="qa-template-title">Tekst voor het issue</div>
@@ -269,12 +269,10 @@
     </div>
   </div>
 
-  <!-- ══════════════════════════════════════════════════════════
-       ROOM UI  (hidden until joined)
-  ══════════════════════════════════════════════════════════════ -->
+  <!-- ROOM UI  (hidden until joined) -->
   <div id="room-ui" class="room-page hidden">
 
-    <!-- ── Header ─────────────────────────────────────────────── -->
+    <!-- Header -->
     <header class="room-header" role="banner">
       <div class="header-brand">
         <span class="header-brand-icon" aria-hidden="true">🃏</span>
@@ -333,7 +331,7 @@
       </div>
     </header>
 
-    <!-- ── Body ───────────────────────────────────────────────── -->
+    <!-- Body -->
     <div class="room-body">
 
       <!-- LEFT: Participants -->
@@ -365,7 +363,7 @@
             </div>
           </div>
 
-          <!-- Deck + status bar — hidden for SM on the shared screen -->
+          <!-- Deck and status bar -->
           <div id="deck-wrapper">
             <div id="vote-status-bar" class="vote-status-bar" role="status">
               <span id="vote-status-text" data-i18n="vote-status-text-init">Nog niet gestemd</span>
@@ -424,9 +422,10 @@
           </div>
         </div>
 
-        <!-- Tracker quick actions — host only, after a reveal; see room/quick-actions.js.
-             Desktop only, like the rest of this sidebar: GitLab is updated from a laptop.
-             The template is edited in the options modal (#options-row-qa). -->
+        <!-- Tracker quick actions, for the host after a reveal. See
+             room/quick-actions.js. Desktop only, like the rest of this sidebar:
+             GitLab is updated from a laptop. The template is edited in the
+             options modal (#options-row-qa). -->
         <div id="quick-actions" class="quick-actions hidden" role="region" aria-labelledby="qa-title">
           <p class="sm-section-title" id="qa-title" data-i18n="qa-label">Voor het issue</p>
           <div class="quick-actions-joined" data-i18n-title="qa-group-title"

@@ -1,19 +1,16 @@
 import { randomBytes } from 'crypto';
 
 /**
- * Crockford's Base32 alphabet: excludes I, L, O, U to avoid visual confusion
- * with 1, 1, 0, and V — and to reduce the chance of spelling awkward words.
+ * Crockford's Base32 alphabet: excludes I, L, O, U because they look like 1, 1,
+ * 0 and V, and to spell fewer awkward words.
  * https://www.crockford.com/base32.html
  */
 const ROOM_ID_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const ROOM_ID_LENGTH = 6;
 
 /**
- * Generate a short, readable 6-character room ID from a curated 32-character
- * alphabet (32 = 2^5, so `byte % 32` is perfectly uniform over a random byte
- * with no modulo bias). Crypto-random, same security properties as the
- * previous uuid-based generator, with visually ambiguous characters removed
- * and roughly 64x more combinations (32^6 vs. the old hex-only 16^6).
+ * Generate a random 6-character room ID. The alphabet has 32 characters, so
+ * `byte % 32` is uniform.
  * @returns {string}
  */
 export function generateRoomId() {

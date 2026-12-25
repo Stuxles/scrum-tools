@@ -1,21 +1,12 @@
 /**
- * Scrum Poker — Server entrypoint
+ * Scrum Poker server entrypoint
  *
  * Responsibilities:
  *   - Start Express app (static files, JSON body, API routes)
  *   - Initialize Socket.IO server
  *   - Start HTTP server and log IP addresses
  *
- * All other logic resides in src/:
- *   src/config.js                        — port, CORS, deck definitions
- *   src/store/rooms.js                   — in-memory rooms + sanitizeRoom
- *   src/utils/broadcast.js               — broadcastRoomState, scheduleRoomCleanup
- *   src/utils/roomId.js                  — generateRoomId
- *   src/routes/api.js                    — REST: /api/rooms/:id, /api/rooms/:id/qr
- *   src/socket/index.js                  — Socket.IO connection bootstrapper
- *   src/socket/handlers/roomHandlers.js  — create-room, join-room, vote
- *   src/socket/handlers/smHandlers.js    — reveal, reset, change-deck, update-name
- *   src/socket/handlers/connectionHandlers.js — kick-user, disconnect
+ * All other logic is in src/, and docs/wiki/file-structure.md lists every file.
  */
 
 import express    from 'express';
@@ -31,14 +22,14 @@ import apiRouter                         from './src/routes/api.js';
 import { initSocketHandlers }            from './src/socket/index.js';
 import { info }                          from './src/utils/logger.js';
 
-// ─── Express ─────────────────────────────────────────────────────────────────
+// Express
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app       = express();
 const server    = http.createServer(app);
 
 app.disable('x-powered-by');
 
-// Off by default; see TRUST_PROXY in src/config.js before enabling.
+// Off by default. See TRUST_PROXY in src/config.js before enabling.
 if (TRUST_PROXY) app.set('trust proxy', TRUST_PROXY);
 
 app.use((_req, res, next) => {
@@ -62,9 +53,9 @@ app.use((req, res) => {
   res.redirect('/');
 });
 
-// ─── Socket.IO ───────────────────────────────────────────────────────────────
-// Own pages (and CORS_ORIGIN) only; see src/utils/requestOrigin.js for why
-// the real check is `allowRequest` and not the `cors` option.
+// Socket.IO, for our own pages (and CORS_ORIGIN) only.
+// See src/utils/requestOrigin.js for why the real check is `allowRequest` and
+// not the `cors` option.
 const io = new Server(server, {
   cors: { origin: CORS_ORIGIN, methods: ['GET', 'POST'] },
   allowRequest: originGuard({ allowed: CORS_ORIGIN, publicUrl: PUBLIC_URL, trustProxy: Boolean(TRUST_PROXY) }),
@@ -73,9 +64,8 @@ const io = new Server(server, {
 initBroadcast(io);
 initSocketHandlers(io);
 
-// Node is PID 1 in the container, where an unhandled SIGTERM is ignored: every
-// `docker stop` waited out its 10s and then killed. State is in memory only,
-// so there is nothing to flush.
+// Node is PID 1 in the container, where an unhandled SIGTERM is ignored and
+// `docker stop` waits out its 10s. Rooms live in memory, so there is nothing to flush.
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.on(signal, () => {
     info('server', `Shutting down (${signal})`);
@@ -83,12 +73,10 @@ for (const signal of ['SIGTERM', 'SIGINT']) {
   });
 }
 
-// ─── Start ───────────────────────────────────────────────────────────────────
+// Start
 server.listen(PORT, '0.0.0.0', () => {
-  // Report `trust proxy` explicitly: it is off unless TRUST_PROXY is set, and
-  // when it is off behind a reverse proxy every client presents as the proxy's
-  // IP, so they all share one REST rate-limit bucket. That is invisible from
-  // the outside — worth stating rather than leaving to be guessed.
+  // With `trust proxy` off behind a reverse proxy, every client shares the
+  // proxy's IP and so one REST rate limit. Nothing else shows that, so say it here.
   const proxyState = TRUST_PROXY
     ? `on (${TRUST_PROXY}) — req.ip comes from X-Forwarded-For`
     : 'off — req.ip is the direct connection (behind a proxy: the proxy IP)';
