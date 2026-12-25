@@ -49,6 +49,39 @@ export function deleteRoom(roomId) {
 }
 
 /**
+ * Drop the absent host's claim on the role.
+ * @param {Room} room
+ */
+export function clearMasterClaim(room) {
+  if (!room.masterGraceTimer) return;
+  clearTimeout(room.masterGraceTimer);
+  room.masterGraceTimer = null;
+}
+
+/**
+ * Give the Scrum Master role to a participant, or to nobody. Ends any claim
+ * the previous host still had, and moves the token along with the role.
+ * @param {Room} room
+ * @param {Participant|null} participant
+ */
+export function assignMaster(room, participant) {
+  clearMasterClaim(room);
+  room.masterId    = participant ? participant.id : null;
+  room.masterName  = participant ? participant.name : '';
+  room.masterToken = participant?.sessionToken || null;
+}
+
+/**
+ * Who takes over when the host is gone for good: the first participant who is
+ * still connected, or null.
+ * @param {Room} room
+ * @returns {Participant|null}
+ */
+export function findHeir(room) {
+  return Object.values(room.participants).find(p => p.connected !== false) ?? null;
+}
+
+/**
  * May this socket drive the room — reveal, reset, change the deck, set the
  * story title, kick someone?
  *

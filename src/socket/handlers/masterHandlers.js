@@ -1,6 +1,6 @@
 /** Who holds the Scrum Master role: claiming it, handing it over, and losing it by leaving. */
 
-import { rooms }              from '../../store/rooms.js';
+import { rooms, assignMaster, clearMasterClaim, findHeir } from '../../store/rooms.js';
 import { broadcastRoomState } from '../../utils/broadcast.js';
 import { normalizeRoomId }    from '../../utils/roomId.js';
 import { MASTER_GRACE_MS }    from '../../config.js';
@@ -16,14 +16,7 @@ export function handleClaimMaster(socket, { roomId } = {}) {
   const room = rooms[roomId];
   if (!room || !room.participants[socket.id]) return;
 
-  if (room.masterGraceTimer) {
-    clearTimeout(room.masterGraceTimer);
-    room.masterGraceTimer = null;
-  }
-
-  room.masterId    = socket.id;
-  room.masterName  = room.participants[socket.id].name;
-  room.masterToken = room.participants[socket.id].sessionToken || null;
+  assignMaster(room, room.participants[socket.id]);
   socket.emit('became-master', {});
   broadcastRoomState(roomId);
   info('claim-master', `${room.masterName} claimed SM in room ${roomId}`);
@@ -41,16 +34,9 @@ export function handleTransferMaster(io, socket, { roomId, targetId } = {}) {
   if (!room || room.masterId !== socket.id || !targetId || targetId === socket.id) return;
   if (!room.participants[targetId] || room.participants[targetId].connected === false) return;
 
-  if (room.masterGraceTimer) {
-    clearTimeout(room.masterGraceTimer);
-    room.masterGraceTimer = null;
-  }
-
   const fromName = room.participants[socket.id]?.name || socket.id;
   const toName   = room.participants[targetId].name   || targetId;
-  room.masterId    = targetId;
-  room.masterName  = room.participants[targetId].name;
-  room.masterToken = room.participants[targetId].sessionToken || null;
+  assignMaster(room, room.participants[targetId]);
   io.to(targetId).emit('became-master', {});
   broadcastRoomState(roomId);
   info('transfer-master', `SM transferred from ${fromName} to ${toName} in room ${roomId}`);
@@ -81,7 +67,7 @@ export function handleTransferMaster(io, socket, { roomId, targetId } = {}) {
 export function scheduleMasterHandover(io, roomId, masterSocketId) {
   const room = rooms[roomId];
   if (!room) return;
-  if (room.masterGraceTimer) clearTimeout(room.masterGraceTimer);
+  clearMasterClaim(room);
   room.masterGraceTimer = setTimeout(() => runMasterHandover(io, roomId, masterSocketId), MASTER_GRACE_MS);
 }
 
@@ -101,23 +87,20 @@ export function runMasterHandover(io, roomId, masterSocketId) {
   // Clear the handle first, on every path. A fired-but-still-set timer
   // reads as truthy forever, which permanently armed the reclaim branch
   // in handleJoinRoom and permanently disabled its auto-master fallback.
-  room.masterGraceTimer = null;
+  clearMasterClaim(room);
 
   if (room.masterId !== masterSocketId) return;
 
-  const rem = Object.entries(room.participants).filter(([, p]) => p.connected !== false);
-  if (rem.length === 0) {
+  const heir = findHeir(room);
+  if (!heir) {
     // Nobody to hand it to. Keep the claim open rather than dropping it: an
     // empty room is nobody's to run, and the host may still be mid-blip.
     scheduleMasterHandover(io, roomId, masterSocketId);
     return;
   }
 
-  const [newMasterId, newMaster] = rem[0];
-  room.masterId    = newMasterId;
-  room.masterName  = newMaster.name;
-  room.masterToken = newMaster.sessionToken || null;
-  io.to(newMasterId).emit('became-master', {});
+  assignMaster(room, heir);
+  io.to(heir.id).emit('became-master', {});
   broadcastRoomState(roomId);
-  info('master-grace', `Assigned new Scrum Master (${newMaster.name || newMasterId}) after ${MASTER_GRACE_MS / 1000}s timeout in room ${roomId}`);
+  info('master-grace', `Assigned new Scrum Master (${heir.name || heir.id}) after ${MASTER_GRACE_MS / 1000}s timeout in room ${roomId}`);
 }

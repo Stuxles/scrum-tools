@@ -1,4 +1,4 @@
-import { rooms, canControlRoom } from '../../store/rooms.js';
+import { rooms, canControlRoom, assignMaster, findHeir } from '../../store/rooms.js';
 import { broadcastRoomState, emitToSocket } from '../../utils/broadcast.js';
 import { hasConnectedParticipant, isRoomUnattended, scheduleEmptyRoomCleanup } from '../../utils/roomLifecycle.js';
 import { normalizeRoomId }    from '../../utils/roomId.js';
@@ -40,14 +40,8 @@ export function handleKickUser(io, socket, { roomId, targetId }) {
   // straight back on rejoin. A kick is deliberate and final, so unlike a
   // disconnect it gets no grace window: hand the role on right now.
   if (wasMaster) {
-    if (room.masterGraceTimer) {
-      clearTimeout(room.masterGraceTimer);
-      room.masterGraceTimer = null;
-    }
-    const heir = Object.values(room.participants).find(p => p.connected !== false);
-    room.masterId    = heir ? heir.id : null;
-    room.masterName  = heir ? heir.name : '';
-    room.masterToken = heir ? (heir.sessionToken || null) : null;
+    const heir = findHeir(room);
+    assignMaster(room, heir);
     if (heir) {
       io.to(heir.id).emit('became-master', {});
       info('kick', `SM ${targetName} kicked from ${roomId}; role handed to ${heir.name}`);
@@ -101,14 +95,8 @@ export function expireParticipantGrace(roomId, socketId) {
   // moment the room would otherwise be left hostless with nobody joining to
   // notice. Same rule as a kick: straight to the first connected survivor.
   if (wasMaster) {
-    if (room.masterGraceTimer) {
-      clearTimeout(room.masterGraceTimer);
-      room.masterGraceTimer = null;
-    }
-    const heir = Object.values(room.participants).find(q => q.connected !== false);
-    room.masterId    = heir ? heir.id : null;
-    room.masterName  = heir ? heir.name : '';
-    room.masterToken = heir ? (heir.sessionToken || null) : null;
+    const heir = findHeir(room);
+    assignMaster(room, heir);
     if (heir) {
       emitToSocket(heir.id, 'became-master');
       info('grace', `SM ${name} expired in ${roomId}; role handed to ${heir.name}`);
