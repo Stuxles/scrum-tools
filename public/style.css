@@ -79,6 +79,9 @@
   --bg-surface: #121215;
   --bg-raised:  #1a1a1f;
 
+  --text-500: #8f99a9;
+  --text-700: #7d8899;
+
   --accent-rgb: 47,179,165;
   --purple-900: #0c2d29;
   --purple-700: #15514a;
@@ -221,7 +224,7 @@ body {
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
-.input::placeholder { color: var(--text-500); }
+:is(.input, .story-title-input)::placeholder { color: var(--text-500); }
 .input:focus {
   border-color: var(--purple-400);
   box-shadow: 0 0 0 3px var(--accent-glow2);
@@ -266,9 +269,15 @@ label.field-label {
   pointer-events: auto;
   white-space: nowrap;
 }
-.toast-error   { background: rgba(248,113,113,0.2); border: 1px solid rgba(248,113,113,0.4); color: #fca5a5; }
-.toast-success { background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.3); color: #6ee7b7; }
-.toast-info    { background: rgba(var(--accent-rgb),0.2);  border: 1px solid rgba(var(--accent-rgb),0.35); color: var(--purple-200); }
+/* Opaque, because a toast can land on top of anything. */
+.toast-error, .toast-success, .toast-info {
+  background: color-mix(in srgb, var(--toast-tint) 18%, var(--bg-raised));
+  border: 1px solid color-mix(in srgb, var(--toast-tint) 45%, var(--bg-raised));
+  color: var(--text-100);
+}
+.toast-error   { --toast-tint: var(--red); }
+.toast-success { --toast-tint: var(--green); }
+.toast-info    { --toast-tint: var(--purple-500); }
 
 @keyframes toastIn  { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
 @keyframes toastOut { from { opacity:1; } to { opacity:0; transform:translateY(10px); } }
@@ -359,7 +368,7 @@ html, button, .vote-card { touch-action: manipulation; }
 .options-version {
   text-align: center;
   font-size: 0.72rem;
-  color: var(--text-700);
+  color: var(--text-500);
   margin-top: 14px;
 }
 
@@ -689,7 +698,13 @@ html.australia-mode body {
   border-radius: var(--r-md);
   transition: background 0.15s, opacity 0.15s;
 }
-.participant-item.is-away { opacity: 0.5; }
+/* An empty outline instead of fading the row, which made the name unreadable. */
+.participant-item.is-away .participant-avatar {
+  background: none;
+  border: 1.5px dashed currentColor;
+  color: var(--text-500);
+}
+.participant-item.is-away .participant-name-text { color: var(--text-500); }
 .participant-item:hover { background: var(--glass); }
 
 .participant-avatar {
@@ -734,7 +749,7 @@ html.australia-mode body {
 }
 .participant-status.not-voted {
   background: rgba(255,255,255,0.05);
-  color: var(--text-700);
+  color: var(--text-500);
 }
 .participant-status.revealed-vote {
   background: rgba(var(--accent-rgb),0.2);
@@ -1286,7 +1301,7 @@ html.australia-mode body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-700);
+  color: var(--text-500);
   font-size: 0.8rem;
   text-align: center;
 }
@@ -1388,8 +1403,8 @@ html.australia-mode body {
 
   /* A badge on the avatar, so it has to stay a circle: fixed width and height
      with no padding, or a two-character vote stretches it into an oval.
-     Translucent white with dark text instead of the desktop colour tints, so it
-     stays readable on top of the avatar. */
+     The theme's text colour with its page colour on top, instead of the desktop
+     tints, so it stays readable on the avatar in light and dark themes. */
   .participant-item .participant-status {
     position: absolute;
     right: -2px;
@@ -1408,7 +1423,7 @@ html.australia-mode body {
     line-height: 1;
     letter-spacing: -0.02em;
     overflow: hidden;
-    background: rgba(255,255,255,0.5);
+    background: color-mix(in srgb, var(--text-100) 80%, var(--bg-base));
     color: var(--bg-base);
     border: 2px solid var(--bg-surface);
   }
@@ -1463,8 +1478,12 @@ html.australia-mode body {
 
   --text-100: #111827;
   --text-300: #374151;
-  --text-500: #9ca3af;
-  --text-700: #e5e7eb;
+  --text-500: #5d6675;
+  --text-700: #616a78;
+
+  /* The dark theme's green and red are too light to read on white. */
+  --green: #046c4e;
+  --red:   #b42318;
 
   --accent-glow:  rgba(var(--accent-rgb),0.12);
   --accent-glow2: rgba(var(--accent-rgb),0.10);
@@ -1477,7 +1496,7 @@ html.australia-mode body {
   --purple-600: #115e59;
   --purple-500: #0f766e;
   --purple-400: #115e59;
-  --purple-300: #0f766e;
+  --purple-300: #115e59;
   --purple-200: #115e59;
   --purple-100: #ccfbf1;
   --indigo-500: #115e59;
@@ -1569,9 +1588,6 @@ html.australia-mode body {
   background: rgba(255,255,255,0.7);
   border-color: rgba(0,0,0,0.10);
 }
-[data-theme="light"] .panel-title { color: #9ca3af; }
-[data-theme="light"] .sm-section-title { color: #9ca3af; }
-[data-theme="light"] .phase-subtitle { color: #9ca3af; }
 
 /* Theme & Language toggle buttons */
 .lang-toggle {
@@ -2053,7 +2069,6 @@ html.australia-mode body {
   aspect-ratio: 5 / 7;
   border-radius: var(--t-card-radius, var(--r-lg));
   border: 2px dashed var(--text-700);
-  animation: seatWait 2.4s ease-in-out infinite;
 }
 /* Still thinking: three dots in the empty slot. */
 .waiting-seat:not(.is-voted) .waiting-card::before {
@@ -2093,7 +2108,6 @@ html.australia-mode body {
   color: var(--text-300);
 }
 .waiting-seat.is-voted .waiting-name { color: var(--text-100); }
-@keyframes seatWait { 50% { opacity: 0.45; } }
 @keyframes seatDrop {
   from { opacity: 0; transform: translateY(-28px) rotate(-6deg) scale(0.9); }
   to   { opacity: 1; transform: none; }
@@ -2101,7 +2115,7 @@ html.australia-mode body {
 /* !important because each theme brings its own arrival (themes.css),
    and those selectors outrank this one. */
 @media (prefers-reduced-motion: reduce) {
-  .waiting-card, .waiting-seat.is-voted .waiting-card { animation: none !important; }
+  .waiting-seat.is-voted .waiting-card { animation: none !important; }
 }
 .presenter-empty-text { color: var(--text-300); font-size: 1.05rem; }
 

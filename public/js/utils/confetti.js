@@ -4,7 +4,8 @@
  * prefers-reduced-motion, because the toast already carries the message.
  */
 
-const COLORS = ['#a78bfa', '#818cf8', '#34d399', '#fbbf24', '#f472b6', '#60a5fa'];
+// Theme tokens, so the confetti matches whatever theme is on screen.
+const COLORS = ['--purple-500', '--purple-300', '--green', '--amber', '--red', '--blue'].map(v => `var(${v})`);
 const CHAOS_EMOJI = ['🔥', '💬', '🤯', '😬', '🤷'];
 const PARTICLE_COUNT = 48;
 // Fewer, because a glyph is a great deal more pixels than an 8x14 rectangle.
