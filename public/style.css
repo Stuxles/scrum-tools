@@ -1403,8 +1403,8 @@ html.australia-mode body {
 
   /* A badge on the avatar, so it has to stay a circle: fixed width and height
      with no padding, or a two-character vote stretches it into an oval.
-     Translucent white with dark text instead of the desktop colour tints, so it
-     stays readable on top of the avatar. */
+     The theme's text colour with its page colour on top, instead of the desktop
+     tints, so it stays readable on the avatar in light and dark themes. */
   .participant-item .participant-status {
     position: absolute;
     right: -2px;
@@ -1423,7 +1423,7 @@ html.australia-mode body {
     line-height: 1;
     letter-spacing: -0.02em;
     overflow: hidden;
-    background: rgba(255,255,255,0.5);
+    background: color-mix(in srgb, var(--text-100) 80%, var(--bg-base));
     color: var(--bg-base);
     border: 2px solid var(--bg-surface);
   }
