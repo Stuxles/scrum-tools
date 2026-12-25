@@ -1,4 +1,4 @@
-import { rooms, canControlRoom, assignMaster, findHeir, isConnected } from '../../store/rooms.js';
+import { rooms, canControlRoom, assignMaster, clearParticipantGrace, findHeir, isConnected } from '../../store/rooms.js';
 import { broadcastRoomState, emitToSocket } from '../../utils/broadcast.js';
 import { hasConnectedParticipant, isRoomUnattended, scheduleEmptyRoomCleanup } from '../../utils/roomLifecycle.js';
 import { normalizeRoomId }    from '../../utils/roomId.js';
@@ -26,10 +26,7 @@ export function handleKickUser(io, socket, { roomId, targetId }) {
   } else {
     io.to(targetId).emit('kicked', {});
   }
-  if (room.participantGraceTimers?.[targetId]) {
-    clearTimeout(room.participantGraceTimers[targetId]);
-    delete room.participantGraceTimers[targetId];
-  }
+  clearParticipantGrace(room, targetId);
   const targetName = room.participants[targetId].name || targetId;
   const wasMaster  = room.masterId === targetId;
   delete room.participants[targetId];
@@ -81,12 +78,7 @@ export function expireParticipantGrace(roomId, socketId) {
   const wasMaster = room.masterId === socketId;
 
   delete room.participants[socketId];
-  if (room.participantGraceTimers) {
-    // Normally this *is* the timer firing; cleared for a direct call, which
-    // would otherwise leave it pending for the rest of the window.
-    clearTimeout(room.participantGraceTimers[socketId]);
-    delete room.participantGraceTimers[socketId];
-  }
+  clearParticipantGrace(room, socketId);
 
   // This is where an absent host's claim finally runs out, so it is also
   // where the role has to move on. `handleJoinRoom` no longer hands the seat
@@ -149,7 +141,7 @@ export function handleDisconnect(io, socket) {
     participant.disconnectedAt = Date.now();
 
     if (!room.participantGraceTimers) room.participantGraceTimers = {};
-    if (room.participantGraceTimers[socket.id]) clearTimeout(room.participantGraceTimers[socket.id]);
+    clearParticipantGrace(room, socket.id);
     room.participantGraceTimers[socket.id] = setTimeout(
       () => expireParticipantGrace(roomId, socket.id),
       PARTICIPANT_GRACE_MS,

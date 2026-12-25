@@ -74,6 +74,17 @@ export function startNewRound(room) {
 }
 
 /**
+ * Cancel the countdown that would remove an absent participant's seat.
+ * @param {Room} room
+ * @param {string} socketId
+ */
+export function clearParticipantGrace(room, socketId) {
+  if (!room.participantGraceTimers?.[socketId]) return;
+  clearTimeout(room.participantGraceTimers[socketId]);
+  delete room.participantGraceTimers[socketId];
+}
+
+/**
  * Drop the absent host's claim on the role.
  * @param {Room} room
  */
