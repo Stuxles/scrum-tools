@@ -124,7 +124,7 @@ export function initRoomPage(socket, urlRoomId) {
     smQrImg, smQrPlaceholder, smQrUrl, smCopyLinkBtn,
     qrModal, qrModalImg, qrModalUrl, qrCopyBtn, qrCloseBtn,
     headerQrBtn, mobileQrBtn,
-  }, socket, urlRoomId);
+  }, urlRoomId);
 
   const quickActions = initQuickActions();
 
@@ -315,7 +315,7 @@ export function initRoomPage(socket, urlRoomId) {
       if (optionsRowSpectator) optionsRowSpectator.classList.remove('hidden');
       if (optionsRoleText) optionsRoleText.textContent = isSpec ? t('role-spectator') : t('role-voter');
       if (optionsRoleIcon) optionsRoleIcon.textContent = isSpec ? '👁️' : '🃏';
-      if (optionsCurrentRole) optionsCurrentRole.textContent = isSpec ? (t('role-spectator') || 'Toeschouwer') : (t('role-voter') || 'Stemmer');
+      if (optionsCurrentRole) optionsCurrentRole.textContent = isSpec ? t('role-spectator') : t('role-voter');
       const roleLabel = isSpec ? t('role-spectator') : t('role-voter');
       if (roleLabel) {
         optionsRoleBtn.title = roleLabel;
@@ -380,12 +380,10 @@ export function initRoomPage(socket, urlRoomId) {
       quickActions.reset();
 
       // Sync myVote from server state
-      const me2 = room.participants.find(p => p.id === socket.id);
-      const isSpec2 = me2 ? Boolean(me2.isSpectator) : false;
-      if (me2 && me2.vote != null) myVote = me2.vote;
-      else if (!me2 || !me2.hasVoted) myVote = null;
+      if (me?.vote != null) myVote = me.vote;
+      else if (!me?.hasVoted) myVote = null;
 
-      renderVoting(votingCtx, room, myVote, isSpec2);
+      renderVoting(votingCtx, room, myVote, isSpec);
     }
 
     // SM progress bar
@@ -396,7 +394,7 @@ export function initRoomPage(socket, urlRoomId) {
       const pct    = total > 0 ? Math.round((voted / total) * 100) : 0;
       smProgressFill.style.width = `${pct}%`;
       smProgressText.textContent = t('progress-text', { voted, total });
-      if (room.revealed || (voted === 0 && !room.revealed)) isRevealing = false;
+      if (room.revealed || voted === 0) isRevealing = false;
       smRevealBtn.disabled       = room.revealed || isRevealing || voted === 0;
       mobileRevealBtn.disabled   = smRevealBtn.disabled;
       smRevealBtn.classList.toggle('is-ready', !room.revealed && total > 0 && voted === total);
@@ -412,7 +410,6 @@ export function initRoomPage(socket, urlRoomId) {
     applyRoomState(room); // loads the QR once, via showSMControls, if isM
     window._isInScrumRoom = true;
     window._scrumSocket   = socket;
-    window._scrumRoomId   = urlRoomId;
     requestWakeLock();
   });
 
@@ -514,7 +511,6 @@ export function initRoomPage(socket, urlRoomId) {
     }
     setSpectatorPref(urlRoomId, Boolean(isSpectator));
     window._scrumSocket = socket;
-    window._scrumRoomId = urlRoomId;
     socket.emit('join-room', {
       roomId:       urlRoomId,
       name,
@@ -540,7 +536,7 @@ export function initRoomPage(socket, urlRoomId) {
   }
   if (headerLeaveBtn) {
     headerLeaveBtn.addEventListener('click', async () => {
-      if (await confirmDialog(t('confirm-leave-room') || 'Weet je zeker dat je deze room wilt verlaten?', { danger: true })) {
+      if (await confirmDialog(t('confirm-leave-room'), { danger: true })) {
         socket.disconnect();
         window.location.href = '/';
       }
@@ -549,7 +545,7 @@ export function initRoomPage(socket, urlRoomId) {
   if (btnClaimSm) {
     btnClaimSm.addEventListener('click', async () => {
       if (!currentRoom) return;
-      if (await confirmDialog(t('confirm-claim-sm') || 'Wil je de rol van Scrum Master overnemen?')) {
+      if (await confirmDialog(t('confirm-claim-sm'))) {
         if (optionsModal) closeModal(optionsModal);
         socket.emit('claim-master', { roomId: currentRoom.id });
       }

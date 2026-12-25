@@ -187,11 +187,11 @@ function updateRow(li, p, room, isSelf, { canKick, canTransfer }) {
   } else if (room.revealed && p.hasVoted) {
     statusClass = 'revealed-vote';
     statusText  = p.vote || '—';
-    statusTitle = t('participant-vote-title', { vote: p.vote }) || `Vote: ${p.vote}`;
+    statusTitle = t('participant-vote-title', { vote: p.vote });
   } else if (p.hasVoted) {
     statusClass = 'voted';
     statusText  = '✓';
-    statusTitle = t('participant-voted-title') || 'Voted';
+    statusTitle = t('participant-voted-title');
   } else {
     statusClass = 'not-voted';
     statusText  = '…';

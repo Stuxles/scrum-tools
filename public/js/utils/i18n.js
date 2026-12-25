@@ -554,9 +554,8 @@ export function applyI18n() {
 
 /**
  * Initialize language toggle button and bind event listener.
- * @param {Function} [onLangChange] Optional callback triggered on language switch
  */
-export function initI18n(onLangChange) {
+export function initI18n() {
   applyI18n();
 
   const langBtn = document.getElementById('lang-toggle');
@@ -565,7 +564,6 @@ export function initI18n(onLangChange) {
       const nextLang = getLang() === 'nl' ? 'en' : 'nl';
       localStorage.setItem('scrum_lang', nextLang);
       applyI18n();
-      onLangChange?.();
       window.dispatchEvent(new CustomEvent('lang-changed', { detail: nextLang }));
     });
   }
@@ -574,7 +572,6 @@ export function initI18n(onLangChange) {
   // follows a language switch: the pages re-render on 'lang-changed'.
   window.addEventListener('theme-changed', () => {
     applyI18n();
-    onLangChange?.();
     window.dispatchEvent(new CustomEvent('lang-changed', { detail: getLang() }));
   });
 }

@@ -2,9 +2,8 @@
  * QR code sidebar widget and share modal.
  *
  * @param {object}                            els      DOM element references
- * @param {import('socket.io-client').Socket} socket   (unused here, kept for consistency)
  * @param {string}                            roomId
- * @returns {{ loadQR: Function, openQrModal: Function, getQrUrl: Function }}
+ * @returns {{ loadQR: () => Promise<void> }}
  */
 
 import { toast }           from '../utils/toast.js';
@@ -24,7 +23,7 @@ export async function fetchQr(roomId) {
   return res.json();
 }
 
-export function initQrModule(els, _socket, roomId) {
+export function initQrModule(els, roomId) {
   const {
     smQrImg, smQrPlaceholder, smQrUrl, smCopyLinkBtn,
     qrModal, qrModalImg, qrModalUrl, qrCopyBtn, qrCloseBtn,
@@ -85,9 +84,5 @@ export function initQrModule(els, _socket, roomId) {
   smCopyLinkBtn.addEventListener('click', copyLink);
   qrCopyBtn.addEventListener('click',    copyLink);
 
-  return {
-    loadQR,
-    openQrModal,
-    getQrUrl: () => qrUrl,
-  };
+  return { loadQR };
 }

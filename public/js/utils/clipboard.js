@@ -6,9 +6,8 @@ import { t } from './i18n.js';
  *
  * @param {string}   text
  * @param {Function} onSuccess  Called with no args on success.
- * @param {Function} onFallback Called with no args when prompt is shown.
  */
-export async function copyToClipboard(text, onSuccess, onFallback) {
+export async function copyToClipboard(text, onSuccess) {
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
@@ -27,8 +26,7 @@ export async function copyToClipboard(text, onSuccess, onFallback) {
       document.execCommand('copy');
       onSuccess?.();
     } catch {
-      prompt(t('prompt-copy-manual') || 'Kopieer handmatig:', text);
-      onFallback?.();
+      prompt(t('prompt-copy-manual'), text);
     }
     ta.remove();
   }
