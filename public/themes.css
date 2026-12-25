@@ -87,7 +87,7 @@
   background: var(--bg-raised);
   color: var(--text-500);
 }
-:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.option-row, .create-mode-option) {
+:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .create-mode-option {
   background: var(--t-field);
 }
 
@@ -925,7 +925,7 @@
 /* The coral full stop. */
 [data-theme|="flow"] :is(.hero-title, .phase-title)::after { content: '.'; color: #ea515c; }
 [data-theme|="flow"] .header-brand { font-weight: 700; color: #ffffff; }
-[data-theme|="flow"] :is(.panel-title, .sm-section-title, .presenter-section-title, .stat-label, label.field-label, .theme-gallery-title) {
+[data-theme|="flow"] :is(.panel-title, .sm-section-title, .presenter-section-title, .stat-label, .field-label, .theme-gallery-title) {
   font-weight: 600;
   letter-spacing: 0.14em;
   color: #6b7079;
@@ -953,7 +953,7 @@
    the seats already read as a flow waiting to join. A seat that has voted
    lights its connector turquoise and shows the dark card with the coral
    bar, the same as a picked card on the phone. */
-[data-theme|="flow"] .waiting-grid { position: relative; padding-bottom: 16px; row-gap: 26px; }
+[data-theme|="flow"] .waiting-grid { position: relative; padding-bottom: 16px; --row: 26px; }
 [data-theme|="flow"] .waiting-grid::after {
   content: '';
   position: absolute;
@@ -1044,7 +1044,7 @@
    stop short instead of crossing the names below them. */
 [data-theme|="flow"] .results-cards-grid {
   position: relative;
-  row-gap: 22px;
+  --row: 22px;
   padding-bottom: 16px;
 }
 [data-theme|="flow"] .results-cards-grid::after {
@@ -1241,7 +1241,7 @@
 }
 [data-theme="flow-dark"] .room-header { --t-on-fill: #1f2226; }
 [data-theme="flow-dark"] .mobile-sm-bar:not(.hidden) { border-top-color: #474c55; background: #333840; }
-[data-theme="flow-dark"] :is(.panel-title, .sm-section-title, .presenter-section-title, .stat-label, label.field-label, .theme-gallery-title) { color: #b4b8bf; }
+[data-theme="flow-dark"] :is(.panel-title, .sm-section-title, .presenter-section-title, .stat-label, .field-label, .theme-gallery-title) { color: #b4b8bf; }
 [data-theme="flow-dark"] .presenter-code { color: #ffffff; }
 [data-theme="flow-dark"] .create-mode-option:has(input:checked) { border-color: #ffffff; background: #40454e; }
 [data-theme="flow-dark"] .create-mode-option input { accent-color: #ffffff; }

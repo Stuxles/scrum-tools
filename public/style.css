@@ -151,6 +151,7 @@ body {
   transition: all 0.2s ease;
   white-space: nowrap;
   user-select: none;
+  justify-content: center;
 }
 .btn:active { transform: scale(0.96); }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -207,7 +208,7 @@ body {
   border-radius: var(--r-lg);
 }
 
-.btn-full { width: 100%; justify-content: center; }
+.btn-full { width: 100%; }
 
 /* Inputs */
 .input {
@@ -236,7 +237,7 @@ select.input option { background: var(--bg-raised); color: var(--text-100); }
 select.input optgroup { background: var(--bg-raised); color: var(--text-500); font-style: normal; }
 
 /* Labels */
-label.field-label {
+.field-label {
   display: block;
   font-size: 0.8rem;
   font-weight: 600;
@@ -336,22 +337,16 @@ html, button, .vote-card { touch-action: manipulation; }
 }
 
 /* Options Modal Rows */
+.options-list { margin-bottom: 16px; }
 .option-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255,255,255,0.04);
-  padding: 12px 16px;
-  border-radius: var(--r-md);
-  border: 1px solid var(--glass-border);
-  transition: background 0.2s;
+  padding: 12px 0;
 }
-[data-theme="light"] .option-row {
-  background: rgba(0,0,0,0.03);
-  border-color: rgba(0,0,0,0.08);
-}
+.option-row:not(:first-child) { border-top: 1px solid var(--glass-border); }
 .option-row-title {
   font-weight: 600;
   font-size: 0.95rem;
@@ -462,15 +457,17 @@ html.australia-mode body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 24px;
+  /* From the top, not centred: the tabs differ in height, and the page would
+     jump on every switch. */
+  padding: clamp(24px, 4vh, 72px) 24px 24px;
   z-index: 1;
 }
+.index-page main { width: 100%; max-width: 480px; }
 
 /* Hero */
 .hero {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
   position: relative;
   z-index: 1;
 }
@@ -505,8 +502,6 @@ html.australia-mode body {
 
 /* Card container */
 .index-card {
-  width: 100%;
-  max-width: 480px;
   border-radius: var(--r-xl);
   overflow: hidden;
 }
@@ -820,12 +815,23 @@ html.australia-mode body {
   margin-top: 4px;
 }
 
+/* Rows of cards: the deck, the seats and the results. The cards flow like words
+   in a centred text, because only text can be balanced: nine cards wrap as 5
+   and 4, not as 8 and a stray one. --row defaults to --gap. */
+.card-deck, .results-cards-grid, .waiting-grid {
+  --gap: 12px;
+  text-align: center;
+  text-wrap: balance;
+  margin-top: calc(-1 * var(--row, var(--gap)));
+}
+:is(.card-deck, .results-cards-grid, .waiting-grid) > * {
+  display: inline-flex;
+  vertical-align: top;
+  margin: var(--row, var(--gap)) calc(var(--gap) / 2) 0;
+}
+
 /* Card Deck */
 .card-deck {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
   max-width: 720px;
   width: 100%;
 }
@@ -838,7 +844,6 @@ html.australia-mode body {
   border-radius: 12px;
   border: 2px solid var(--glass-border);
   background: rgba(255,255,255,0.04);
-  display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.3rem;
@@ -1040,15 +1045,10 @@ html.australia-mode body {
   gap: 24px;
 }
 
-.results-cards-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  justify-content: center;
-}
-
+/* One width for every card, whatever the name, so the rows line up. */
+.results-cards-grid { --gap: 10px; --row: 16px; }
 .result-card {
-  display: flex;
+  width: 80px;
   flex-direction: column;
   align-items: center;
   gap: 8px;
@@ -1095,7 +1095,7 @@ html.australia-mode body {
   font-size: 0.78rem;
   color: var(--text-500);
   text-align: center;
-  max-width: 80px;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1138,7 +1138,7 @@ html.australia-mode body {
   font-size: 0.75rem;
   overflow-wrap: anywhere;
 }
-.quick-actions-editor { display: flex; flex-direction: column; gap: 8px; margin-top: -4px; }
+.quick-actions-editor { display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; }
 .quick-actions-editor .input {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.8rem;
@@ -1182,6 +1182,13 @@ html.australia-mode body {
   margin-bottom: 8px;
   font-weight: 600;
 }
+/* Too narrow for one line: the distribution goes below the numbers, and the
+   divider in front of it goes away. */
+.results-section { container-type: inline-size; }
+@container (max-width: 620px) {
+  .vote-distribution { flex-basis: 100%; }
+  .stat-divider:has(+ .vote-distribution) { display: none; }
+}
 .dist-bars { display: flex; flex-direction: column; gap: 6px; }
 .dist-row {
   display: flex;
@@ -1223,7 +1230,7 @@ html.australia-mode body {
   flex-direction: column;
   overflow-y: auto;
   padding: 20px 16px;
-  gap: 16px;
+  gap: 24px;
 }
 
 .sm-section-title {
@@ -1232,7 +1239,7 @@ html.australia-mode body {
   color: var(--text-500);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
 
 .sm-actions { display: flex; flex-direction: column; gap: 10px; }
@@ -1376,7 +1383,7 @@ html.australia-mode body {
   body:has(.mobile-sm-bar:not(.hidden)) :is(.voting-area, .participants-list) { padding-bottom: 88px; scroll-padding-bottom: 88px; }
   /* The bar has its own invite button. */
   body:has(.mobile-sm-bar:not(.hidden)) #header-qr-btn { display: none; }
-  .mobile-sm-bar .btn { justify-content: center; padding: 10px 12px; font-size: 0.85rem; white-space: nowrap; }
+  .mobile-sm-bar .btn { padding: 10px 12px; font-size: 0.85rem; white-space: nowrap; }
   .mobile-sm-bar .btn-icon { flex: 0 0 auto; width: 42px; padding: 10px 0; }
 }
 
@@ -1466,8 +1473,8 @@ html.australia-mode body {
   .room-name-display { max-width: 80px; font-size: 0.85rem; }
 
   .voting-area { padding: 16px 12px; gap: 20px; }
-  .card-deck { gap: 8px; }
-  .vote-card { --card-w: clamp(46px, calc((100vw - 64px) / 5), 60px); --card-h: 84px; font-size: 1.1rem; border-radius: 10px; }
+  .card-deck { --gap: 8px; }
+  .vote-card { --card-w: clamp(46px, calc((100vw - 68px) / 5), 60px); --card-h: 84px; font-size: 1.1rem; border-radius: 10px; }
 
   #deck-wrapper { gap: 14px; margin-top: 14px; }
   body:has(.mobile-sm-bar:not(.hidden)) .participants-list { padding-bottom: 8px; }
@@ -1483,6 +1490,8 @@ html.australia-mode body {
   .mobile-sm-bar:not(.hidden) { gap: 6px; padding-inline: 8px; }
   .mobile-sm-bar .btn { padding-inline: 8px; }
   .modal-box { padding: 24px 20px; }
+  .tab-bar { grid-auto-columns: auto; }
+  .tab-btn { padding-inline: 4px; }
 }
 /* A small phone: lower cards, so more of the deck shows without scrolling. */
 @media (max-width: 700px) and (max-height: 700px) {
@@ -1497,7 +1506,7 @@ html.australia-mode body {
   .voting-area { padding-top: 12px; gap: 14px; }
   #deck-wrapper { gap: 10px; margin-top: 10px; }
   .vote-status-bar { padding: 6px 16px; }
-  .card-deck { gap: 8px; }
+  .card-deck { --gap: 8px; }
   .vote-card { --card-w: 52px; --card-h: 66px; font-size: 1.1rem; }
 }
 
@@ -1679,6 +1688,7 @@ html.australia-mode body {
    it replaced, so on a phone the row reaches the centred hero logo. Give the
    hero the height of the row to start below. */
 @media (max-width: 560px) {
+  .index-page { padding-top: 24px; }
   .index-page .hero { margin-top: 52px; }
 }
 
@@ -1709,9 +1719,9 @@ html.australia-mode body {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* On a phone the corner sits on top of the form, so the links follow
-   the card instead. */
-@media (max-width: 560px) {
+/* On a narrow screen the corner sits on top of the page, so the links follow
+   the content instead. */
+@media (max-width: 800px) {
   .site-links { position: static; margin-top: 28px; justify-content: center; }
 }
 
@@ -1722,9 +1732,7 @@ html.australia-mode body {
 .theme-gallery-section {
   position: relative;
   z-index: 1;
-  width: 100%;
-  max-width: 480px;
-  margin: -16px auto 20px;
+  margin-top: 32px;
 }
 .theme-gallery-head {
   display: flex;
@@ -1852,9 +1860,9 @@ html.australia-mode body {
    which knows the head count. */
 /* One card size for the seats while voting and the cards at the reveal, so
    a card turns over where it lay instead of growing or shrinking. */
-.presenter-page :is(.results-cards-grid, .waiting-grid) { gap: 20px; --card-w: clamp(84px, 7vw, 200px); }
-.presenter-page :is(.results-cards-grid, .waiting-grid)[data-size="md"] { gap: 16px; --card-w: clamp(68px, 5.2vw, 150px); }
-.presenter-page :is(.results-cards-grid, .waiting-grid)[data-size="sm"] { gap: 12px; --card-w: clamp(54px, 4vw, 116px); }
+.presenter-page :is(.results-cards-grid, .waiting-grid) { --gap: 14px; --row: 20px; --card-w: clamp(84px, 7vw, 200px); }
+.presenter-page :is(.results-cards-grid, .waiting-grid)[data-size="md"] { --gap: 10px; --row: 16px; --card-w: clamp(68px, 5.2vw, 150px); }
+.presenter-page :is(.results-cards-grid, .waiting-grid)[data-size="sm"] { --gap: 8px; --row: 12px; --card-w: clamp(54px, 4vw, 116px); }
 
 .presenter-page .result-card-face {
   width: var(--card-w);
@@ -1864,8 +1872,8 @@ html.australia-mode body {
 }
 .presenter-page .result-card-name {
   font-size: clamp(0.75rem, calc(var(--card-w) * 0.11), 0.95rem);
-  max-width: calc(var(--card-w) * 1.15);
 }
+.presenter-page :is(.result-card, .waiting-seat) { width: calc(var(--card-w) * 1.15); }
 .presenter-page .results-stats    { padding: 24px 32px; gap: 40px; }
 .presenter-page .stat-value       { font-size: 2.4rem; }
 .presenter-page .stat-label       { font-size: 0.85rem; }
@@ -1931,7 +1939,9 @@ html.australia-mode body {
 .presenter-header-action .btn-glyph { font-size: 1.15rem; }
 @media (max-width: 700px) {
   .presenter-header-action .btn-text { display: none; }
-  .presenter-header-action { padding: 10px 14px; }
+  .presenter-header-action { padding: 10px; }
+  .presenter-header-right { gap: 6px; }
+  .presenter-quick-actions .quick-actions-select { width: 3.6em; padding-left: 8px; }
 }
 
 .presenter-story-add {
@@ -2085,6 +2095,12 @@ html.australia-mode body {
 }
 .presenter-empty-icon { font-size: 2.6rem; margin-bottom: 12px; }
 
+/* The rows have padding of their own. Pull them out so the avatars line up with
+   the heading, and the names get that room. */
+@media (min-width: 701px) {
+  .presenter-people .participants-list { margin-inline: -14px; }
+}
+
 /* The table while voting
    One seat per voter: a dashed slot that breathes while it waits, and a
    face-down card that drops in once they have voted. This is the generic
@@ -2094,16 +2110,12 @@ html.australia-mode body {
 .presenter-table { border-radius: var(--r-lg); padding: 20px 24px 28px; }
 /* Card size and gaps come from the results grid's rule above. */
 .waiting-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
   /* The results panel puts its 20px flex gap after the title's 12px margin.
      Here the two margins collapse into the larger one. 32px puts the seats and
      the revealed cards at the same height. */
-  margin-top: 32px;
+  margin-top: calc(32px - var(--row));
 }
 .waiting-seat {
-  display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
@@ -2141,10 +2153,8 @@ html.australia-mode body {
   border: 2px solid rgba(255,255,255,0.35);
   border-radius: calc(var(--t-card-radius, var(--r-lg)) * 0.6);
 }
-/* Sized like the names under the revealed cards, so a seat is as wide as
-   the card that replaces it. */
 .waiting-name {
-  max-width: calc(var(--card-w) * 1.15);
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
