@@ -4,6 +4,8 @@ Planning poker for a team in one room, on a call, or both. Put the session on a 
 
 The interface is in Dutch and English. It starts in Dutch, and the NL/EN button switches it without a reload.
 
+![The presenter screen after a reveal: six cards, the average, the median and the spread, with a QR code for latecomers](docs/images/presenter-results.webp)
+
 ## How a session goes
 
 1. Open the start page on the laptop that is connected to the big screen and create a room. You land on the **presenter screen**, which shows a large QR code.
@@ -14,6 +16,10 @@ The interface is in Dutch and English. It starts in Dutch, and the NL/EN button 
 The presenter screen runs the session but is not a participant. It has no vote and does not count towards the average. If you run the session, you still vote on your own phone like everyone else.
 
 Without a big screen, choose **On this device** when you create the room. The first person to join is then the host and gets the same controls. To add a screen to an existing room, use the **Present** tab with the room code. A room can have several screens.
+
+| The presenter screen, before the first vote | Voting on a phone | After the reveal |
+| :---: | :---: | :---: |
+| <img src="docs/images/presenter-lobby.webp" width="480" alt="Presenter screen with a large QR code and the room code"> | <img src="docs/images/phone-voting.webp" width="180" alt="Phone with the Fibonacci deck and the 5 picked"> | <img src="docs/images/phone-results.webp" width="180" alt="Phone with everyone's cards, the average and the median"> |
 
 ## What it does
 
@@ -47,7 +53,11 @@ Without a big screen, choose **On this device** when you create the room. The fi
 
 ### Themes
 
-There are seven: Classic and Flow (each in light and dark), Card table, Paper and Blueprint. Random picks one for you. Participants see the theme of the presenter screen unless they choose their own.
+There are seven: Classic and Flow (each in light and dark), Card table, Paper and Blueprint. Random picks one for you. Participants see the theme of the presenter screen unless they choose their own. The screenshots above use Card table.
+
+| Flow | Paper | Blueprint |
+| :---: | :---: | :---: |
+| ![Presenter screen in the Flow theme](docs/images/theme-flow.webp) | ![Presenter screen in the Paper theme](docs/images/theme-paper.webp) | ![Presenter screen in the Blueprint theme](docs/images/theme-blueprint.webp) |
 
 ## Run it with Docker
 

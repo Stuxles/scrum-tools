@@ -135,6 +135,17 @@ window, text and side columns included. Measured in headless Chrome from
   jumps when the first participant arrives. Only worth addressing if that
   empty strip actually bothers someone.
 
+### 7. Room page on large screens: what is still open
+**Priority: low.** The room page grows in four steps from 1600×800 up
+(`--zoom` in `public/style.css`). Measured in headless Chrome only.
+
+- **Twelve people on Full HD.** In a 1920×950 window the bottom of the
+  distribution is about 70 px below the fold after the reveal. Six people fit.
+- **Host panel on Full HD.** The whole QR code and the link need a scroll in
+  that same window. Reveal and new round stay in view.
+- **Not tested** in Safari or Firefox, or on a physical large screen. The size
+  relies on CSS `zoom`, which Firefox supports from version 126.
+
 ---
 
 ## ✅ Done
