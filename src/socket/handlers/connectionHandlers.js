@@ -32,20 +32,11 @@ export function handleKickUser(io, socket, { roomId, targetId }) {
   const wasMaster  = room.masterId === targetId;
   delete room.participants[targetId];
 
-  // A kick is final, so unlike a disconnect there is no grace window: hand the
-  // role on now, or the kicked host would get it straight back by rejoining.
-  if (wasMaster) {
-    const heir = findHeir(room);
-    assignMaster(room, heir);
-    if (heir) {
-      io.to(heir.id).emit('became-master', {});
-      info('kick', `SM ${targetName} kicked from ${roomId}; role handed to ${heir.name}`);
-    } else {
-      info('kick', `SM ${targetName} kicked from ${roomId}; nobody left to hand the role to`);
-    }
-  } else {
-    info('kick', `${targetName} kicked from ${roomId}`);
-  }
+  // A kick is final, so unlike a disconnect there is no grace window, or the
+  // kicked host would get the role straight back by rejoining. Only a screen can
+  // kick the host, and that screen runs the room, so nobody inherits the role.
+  if (wasMaster) assignMaster(room, null);
+  info('kick', `${wasMaster ? 'SM ' : ''}${targetName} kicked from ${roomId}`);
 
   // A screen can kick the last connected participant. That starts the same
   // countdown as the last one leaving, or the screen would hold the room
@@ -111,6 +102,8 @@ export function handleDisconnect(io, socket) {
       // Never restart a running countdown, or screens coming and going would
       // push deletion back forever.
       if (isRoomUnattended(room) && !room.disconnectTimer) scheduleEmptyRoomCleanup(roomId);
+      // Without a screen the room needs a host again. The delay leaves time for a reload.
+      if (!room.displays.size && !room.masterId) scheduleMasterHandover(io, roomId, null);
     }
 
     const participant = room.participants[socket.id];

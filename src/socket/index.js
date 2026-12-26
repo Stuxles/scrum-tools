@@ -6,7 +6,7 @@
 import { handleCreateRoom, handleJoinRoom, handleWatchRoom, handleUpdateName } from './handlers/roomHandlers.js';
 import { handleVote, handleToggleSpectator } from './handlers/voteHandlers.js';
 import { handleClaimMaster, handleTransferMaster } from './handlers/masterHandlers.js';
-import { handleReveal, handleReset, handleChangeDeck, handleUpdateStoryTitle, handleToggleAutoReveal, handleSetRoomTheme } from './handlers/smHandlers.js';
+import { handleReveal, handleReset, handleUndoReset, handleChangeDeck, handleUpdateStoryTitle, handleToggleAutoReveal, handleSetRoomTheme } from './handlers/smHandlers.js';
 import { handleKickUser, handleDisconnect }              from './handlers/connectionHandlers.js';
 import { debug, warn, error as logError }                from '../utils/logger.js';
 import { SOCKET_RATE_LIMIT_MAX, SOCKET_RATE_LIMIT_WINDOW_MS } from '../config.js';
@@ -55,6 +55,7 @@ export function initSocketHandlers(io) {
     // SM-only events
     on('reveal',             (data) => handleReveal(socket, data));
     on('reset',              (data) => handleReset(socket, data));
+    on('undo-reset',         (data) => handleUndoReset(socket, data));
     on('change-deck',        (data) => handleChangeDeck(socket, data));
     on('update-name',        (data) => handleUpdateName(socket, data));
     on('update-story-title', (data) => handleUpdateStoryTitle(socket, data));

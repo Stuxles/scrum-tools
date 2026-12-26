@@ -18,7 +18,7 @@ import { fetchQr }            from '../room/qr-module.js';
 import { initQuickActions }   from '../room/quick-actions.js';
 import { eligibleVoters, isLobby } from '../utils/stats.js';
 import { openModal, closeModal } from '../utils/modal.js';
-import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts } from '../room/shared-controls.js';
+import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts, initUndoRound, showNextStep } from '../room/shared-controls.js';
 
 export function initPresenterPage(socket, urlRoomId) {
   if (!urlRoomId) {
@@ -60,6 +60,7 @@ export function initPresenterPage(socket, urlRoomId) {
   const resultsSubtitle = document.getElementById('results-subtitle');
   const resultsCardsGrid = document.getElementById('results-cards-grid');
   const resultsStats    = document.getElementById('results-stats');
+  const offlineBar      = document.getElementById('presenter-offline');
   const closedOverlay   = document.getElementById('presenter-closed');
   const optionsBtn      = document.getElementById('presenter-options-btn');
   const optionsModal    = document.getElementById('options-modal');
@@ -69,6 +70,7 @@ export function initPresenterPage(socket, urlRoomId) {
 
   let currentRoom = null;
   let inLobby     = true;
+  let isOnline    = true;
   const quickActions = initQuickActions();
 
   // Plenty of teams never name the ticket, so the field stays collapsed until
@@ -81,7 +83,6 @@ export function initPresenterPage(socket, urlRoomId) {
   function renderStoryVisibility() {
     const show = storyOpen || Boolean((currentRoom?.storyTitle || '').trim());
     storyWrap.classList.toggle('hidden', !show);
-    storyAddBtn.classList.toggle('hidden', show);
   }
 
   // QR
@@ -121,11 +122,13 @@ export function initPresenterPage(socket, urlRoomId) {
 
   // Controls
   const emitRoom = (event, extra = {}) => {
-    if (currentRoom) socket.emit(event, { roomId: currentRoom.id, ...extra });
+    if (currentRoom && isOnline) socket.emit(event, { roomId: currentRoom.id, ...extra });
   };
 
   revealBtn.addEventListener('click', () => emitRoom('reveal'));
   resetBtn.addEventListener('click',  () => emitRoom('reset'));
+
+  initUndoRound({ socket, onUndo: () => emitRoom('undo-reset') });
 
   // Unlike the other options this one belongs to the room, so it renders from
   // room state.
@@ -148,8 +151,13 @@ export function initPresenterPage(socket, urlRoomId) {
     storyInput.blur();
     toast(storyInput.value.trim() ? t('story-saved') : t('story-cleared'), 'success');
   });
-  storyInput.addEventListener('blur', saveStory);
+  storyInput.addEventListener('blur', () => {
+    saveStory();
+    storyOpen = Boolean(storyInput.value.trim()); // left empty: give the cards their room back
+    renderStoryVisibility();
+  });
   storyAddBtn.addEventListener('click', () => {
+    closeModal(optionsModal);
     storyOpen = true;
     renderStoryVisibility();
     storyInput.focus();
@@ -273,7 +281,8 @@ export function initPresenterPage(socket, urlRoomId) {
     progressText.textContent = t('progress-text', { voted: countedDone, total: counted.length });
     progressWrap.classList.toggle('hidden', !hasPeople);
 
-    revealBtn.disabled = room.revealed || voted === 0;
+    revealBtn.disabled = !isOnline || room.revealed || voted === 0;
+    showNextStep(revealBtn, resetBtn, room.revealed);
 
     tableWrap.classList.toggle('hidden', !hasPeople || room.revealed);
     if (!room.revealed) {
@@ -334,10 +343,20 @@ export function initPresenterPage(socket, urlRoomId) {
   // Re-attach on every established connection, the same way the room page
   // re-joins: `connect` covers socket.io's own reconnect as well as a manual
   // one, where the manager-level `reconnect` event covers only the former.
-  // A lost connection is the one state the count's marker reports.
   const onlineIndicator = onlineCount.closest('.online-indicator');
-  socket.on('disconnect', () => onlineIndicator?.classList.add('is-offline'));
-  socket.on('connect', () => onlineIndicator?.classList.remove('is-offline'));
+  // Nothing that needs the server responds while it is out of reach. What the
+  // screen shows stays readable.
+  function setOnline(online) {
+    isOnline = online;
+    onlineIndicator?.classList.toggle('is-offline', !online);
+    offlineBar.classList.toggle('hidden', online);
+    for (const btn of [resetBtn, autoRevealBtn, deckBtn, storyAddBtn]) btn.disabled = !online;
+    storyWrap.inert = participantsList.inert = !online;
+    if (currentRoom) renderRoom(currentRoom);
+  }
+  socket.on('disconnect', () => setOnline(false));
+  socket.on('connect_error', () => { if (isOnline) setOnline(false); });
+  socket.on('connect', () => setOnline(true));
   socket.on('connect', watch);
   if (socket.connected) watch();
 

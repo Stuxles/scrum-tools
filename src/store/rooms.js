@@ -6,13 +6,14 @@
  *             deckType: string, deck: string[], revealed: boolean, theme: string,
  *             participants: Record<string,Participant>, displays: Set<string>,
  *             createdAt: number, lastParticipantAt?: number,
+ *             round?: number, previousRound?: { revealed: boolean, results: object[]|null }|null,
  *             disconnectTimer?: ReturnType<typeof setTimeout>,
  *             cleanupTimer?: ReturnType<typeof setTimeout>,
  *             masterGraceTimer?: ReturnType<typeof setTimeout>,
  *             participantGraceTimers?: Record<string, ReturnType<typeof setTimeout>> }} Room
  *
  * @typedef {{ id: string, name: string, vote: string|null, hasVoted: boolean,
- *             sessionToken?: string, connected?: boolean,
+ *             previousVote?: string|null, sessionToken?: string, connected?: boolean,
  *             disconnectedAt?: number|null }} Participant
  *
  * `sessionToken` is a per-client secret. It is left out of `sanitizeRoom`
@@ -66,9 +67,47 @@ export function clearVote(participant) {
  * @param {Room} room
  */
 export function startNewRound(room) {
-  room.revealed = false;
-  room.results  = null;
+  room.revealed      = false;
+  room.results       = null;
+  room.previousRound = null;
+  room.round         = (room.round ?? 0) + 1;
   Object.values(room.participants).forEach(clearVote);
+}
+
+/**
+ * Start a new round that undoNewRound() can take back. The votes are kept on the
+ * seats, because a seat moves to another socket id when someone reconnects.
+ * @param {Room} room
+ * @returns {boolean} false when nothing had happened yet in this round, so a
+ *   second press cannot overwrite the round worth restoring.
+ */
+export function startUndoableRound(room) {
+  const seats = Object.values(room.participants);
+  if (!room.revealed && !seats.some(p => p.hasVoted)) return false;
+
+  const previousRound = { revealed: room.revealed, results: room.results ?? null };
+  for (const p of seats) p.previousVote = p.vote;
+  startNewRound(room);
+  room.previousRound = previousRound;
+  return true;
+}
+
+/**
+ * Take the new round back. After an accidental reset halfway a round, a card
+ * picked since then is the newer answer to the same question, so it stays.
+ * @param {Room} room
+ */
+export function undoNewRound(room) {
+  const { revealed, results } = room.previousRound;
+  for (const p of Object.values(room.participants)) {
+    if (p.isSpectator || (!revealed && p.hasVoted)) continue;
+    p.vote     = p.previousVote ?? null;
+    p.hasVoted = p.vote !== null;
+  }
+  room.revealed      = revealed;
+  room.results       = results;
+  room.round        -= 1;
+  room.previousRound = null;
 }
 
 /**
@@ -107,11 +146,13 @@ export function assignMaster(room, participant) {
 
 /**
  * Who takes over when the host is gone for good: the first participant who is
- * still connected, or null.
+ * still connected, or null. Nobody while a presenter screen is attached, because
+ * the screen runs the room and a phone would get controls it did not ask for.
  * @param {Room} room
  * @returns {Participant|null}
  */
 export function findHeir(room) {
+  if (room.displays?.size) return null;
   return Object.values(room.participants).find(isConnected) ?? null;
 }
 
@@ -151,6 +192,9 @@ export function sanitizeRoom(room, viewerSocketId = null) {
     deck:       room.deck,
     revealed:   room.revealed,
     autoReveal: Boolean(room.autoReveal),
+    canUndo:    Boolean(room.previousRound),
+    // Tells a client whether a card picked while offline still belongs here.
+    round:      room.round ?? 0,
     storyTitle: room.storyTitle || '',
     // The facilitator's look, which participants get unless they picked their
     // own (see set-room-theme).

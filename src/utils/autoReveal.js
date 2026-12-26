@@ -31,6 +31,7 @@ export function countVoters(room) {
  */
 export function revealRoom(room) {
   room.revealed = true;
+  room.previousRound = null; // undoing now would throw these results away
   room.results  = votersIn(room).map(p => ({
     id: p.id, name: p.name, vote: p.vote, hasVoted: p.hasVoted, isSpectator: false, connected: true,
   }));

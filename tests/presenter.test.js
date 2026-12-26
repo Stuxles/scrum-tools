@@ -4,9 +4,10 @@ import { useSocketServer, waitForConnect, onceEvent, waitForRoomState } from './
 import { closeRoom, isRoomUnattended, scheduleEmptyRoomCleanup } from '../src/utils/roomLifecycle.js';
 import { MAX_DISPLAYS_PER_ROOM, SCREEN_ONLY_ROOM_MS, RECONNECT_GRACE_PERIOD_MS } from '../src/config.js';
 import { rooms, deleteRoom } from '../src/store/rooms.js';
+import { runMasterHandover } from '../src/socket/handlers/masterHandlers.js';
 
 describe('Presenter screens (displays are not participants)', () => {
-  const { createClient } = useSocketServer();
+  const { createClient, io } = useSocketServer();
 
   /** Create a room (no display name) and return its id. */
   async function makeRoom(client, roomName = 'Test room') {
@@ -84,7 +85,21 @@ describe('Presenter screens (displays are not participants)', () => {
     assert.match(err.message, /does not exist/);
   });
 
-  test('the first participant to join becomes host, not the creator', async () => {
+  test('without a screen the first participant to join becomes host, not the creator', async () => {
+    const creator = createClient();
+    await waitForConnect(creator);
+    const roomId = await makeRoom(creator);
+
+    const alice = createClient();
+    await waitForConnect(alice);
+    alice.emit('join-room', { roomId, name: 'Alice' });
+    const joined = await onceEvent(alice, 'room-joined');
+
+    assert.strictEqual(joined.isMaster, true, 'first joiner picks up the vacant host role');
+    assert.strictEqual(rooms[roomId].masterId, alice.id);
+  });
+
+  test('with a screen nobody becomes host by joining, but anyone can still claim the role', async () => {
     const creator = createClient();
     await waitForConnect(creator);
     const roomId = await makeRoom(creator);
@@ -98,8 +113,45 @@ describe('Presenter screens (displays are not participants)', () => {
     await waitForConnect(alice);
     alice.emit('join-room', { roomId, name: 'Alice' });
     const joined = await onceEvent(alice, 'room-joined');
+    assert.strictEqual(joined.isMaster, false, 'the screen runs the room');
+    assert.strictEqual(rooms[roomId].masterId, null);
 
-    assert.strictEqual(joined.isMaster, true, 'first joiner picks up the vacant host role');
+    alice.emit('claim-master', { roomId });
+    await onceEvent(alice, 'became-master');
+    assert.strictEqual(rooms[roomId].masterId, alice.id);
+  });
+
+  test('a room without a host gets one when its last screen stays away', async () => {
+    const creator = createClient();
+    await waitForConnect(creator);
+    const roomId = await makeRoom(creator);
+
+    const screen = createClient();
+    await waitForConnect(screen);
+    screen.emit('watch-room', { roomId });
+    await onceEvent(screen, 'room-watched');
+    const alice = createClient();
+    await waitForConnect(alice);
+    alice.emit('join-room', { roomId, name: 'Alice' });
+    await onceEvent(alice, 'room-joined');
+
+    screen.disconnect();
+    await new Promise(r => setTimeout(r, 120));
+    assert.ok(rooms[roomId].masterGraceTimer, 'the screen gets time to come back');
+    assert.strictEqual(rooms[roomId].masterId, null, 'so nobody is promoted yet');
+
+    // A reload brings it back and closes the window.
+    const reloaded = createClient();
+    await waitForConnect(reloaded);
+    reloaded.emit('watch-room', { roomId });
+    await onceEvent(reloaded, 'room-watched');
+    assert.strictEqual(rooms[roomId].masterGraceTimer, null);
+
+    reloaded.disconnect();
+    await new Promise(r => setTimeout(r, 120));
+    const promoted = onceEvent(alice, 'became-master');
+    runMasterHandover(io, roomId, null);
+    await promoted;
     assert.strictEqual(rooms[roomId].masterId, alice.id);
   });
 
@@ -127,7 +179,7 @@ describe('Presenter screens (displays are not participants)', () => {
     assert.strictEqual(aliceHidden.vote, null, 'but not what she voted');
 
     const revealedOnScreen = waitForRoomState(screen, (r) => r.revealed);
-    alice.emit('reveal', { roomId });
+    screen.emit('reveal', { roomId });
     const shown = await revealedOnScreen;
 
     assert.strictEqual(shown.participants.find(p => p.name === 'Alice').vote, '5');
@@ -328,10 +380,24 @@ describe('Presenter screens (displays are not participants)', () => {
     bob.emit('vote', { roomId, vote: '5' });
     bob.emit('reveal', { roomId });
     bob.emit('change-deck', { roomId, deckType: 'tshirt' });
+    bob.emit('reset', { roomId });
     await new Promise(r => setTimeout(r, 120));
 
     assert.strictEqual(rooms[roomId].revealed, false, 'a plain participant may not reveal');
     assert.strictEqual(rooms[roomId].deckType, 'standard', 'nor change the deck');
+    assert.strictEqual(rooms[roomId].participants[bob.id].vote, '5', 'nor wipe a round that is still open');
+
+    alice.emit('reveal', { roomId });
+    await waitForRoomState(bob, (r) => r.revealed);
+    const next = waitForRoomState(alice, (r) => !r.revealed);
+    creator.emit('reset', { roomId });
+    bob.emit('update-name', { roomId, name: 'Bobby' });
+    await waitForRoomState(alice, (r) => r.participants.some(p => p.name === 'Bobby'));
+    assert.strictEqual(rooms[roomId].revealed, true, 'someone outside the room may not either');
+
+    bob.emit('reset', { roomId });
+    await next;
+    assert.strictEqual(rooms[roomId].participants[bob.id].hasVoted, false, 'after the reveal anyone may move on');
   });
 
   test('opening a screen never disturbs the seats already in the room', async () => {

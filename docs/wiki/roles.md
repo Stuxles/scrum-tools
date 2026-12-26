@@ -10,7 +10,8 @@ Scrum Poker separates three things that used to be bundled into one role: **who 
 | :--- | :---: | :---: | :---: | :---: |
 | **Select / Deselect Estimation Cards** | ✅ Yes | ✅ Yes | ❌ (View only) | ❌ Not a person |
 | **Reveal All Votes (`reveal`)** | ✅ Yes | ❌ No | ❌ No | ✅ Yes |
-| **Start New Round (`reset`)** | ✅ Yes | ❌ No | ❌ No | ✅ Yes |
+| **Start New Round (`reset`)** | ✅ Yes | ✅ After the reveal | ✅ After the reveal | ✅ Yes |
+| **Undo a New Round (`undo-reset`)** | ✅ Yes | ❌ No | ❌ No | ✅ Yes |
 | **Update Current Ticket / Story Title** | ✅ Yes (Live input) | ❌ Read-only banner | ❌ Read-only banner | ✅ Yes (Live input) |
 | **Change Card Deck (`change-deck`)** | ✅ Yes | ❌ No | ❌ No | ✅ Yes |
 | **Toggle Auto-Reveal** | ✅ Yes | ❌ No | ❌ No | ✅ Yes |
@@ -100,7 +101,11 @@ The server uses the same `eligibleVoters()` for the auto-reveal condition and th
 
 `create-room` takes no display name — creating a room is setting up the presenter screen, and a screen is not a person. The room starts with `masterId: null`.
 
-The **first client to `join-room`** claims the vacant role, which is the branch `handleJoinRoom` already had for a room without a host. So the usual flow needs no extra step: put the room on the big screen, scan the QR with your phone, and your phone is the host.
+**With a presenter screen attached, nobody becomes host by joining.** The screen already runs the session, and the first phone to scan the QR code would otherwise get controls over everyone without asking. Someone who wants to run it from their phone takes the role in the options modal (`claim-master`).
+
+**Without a screen**, the first client to `join-room` gets the vacant role.
+
+When the last screen leaves a room that has no host, `scheduleMasterHandover` waits 30 seconds, long enough for a reload, and then gives the role to someone who is present.
 
 ---
 
@@ -120,6 +125,6 @@ Reclaim is gated on a **per-session reconnect token** (`src/utils/sessionToken.j
 
 The room code remains the outer access boundary: anyone who has it can join and can take the role openly via `claim-master`. What the token removes is *silent* impersonation of a specific existing participant.
 
-If the grace timer expires without a reclaim, the role falls to the first remaining connected participant. If nobody is connected, the claim stays open until the host's own seat expires; only then can the next joiner take the role.
+If the grace timer expires without a reclaim, the role falls to the first remaining connected participant, or to nobody while a presenter screen is attached. If nobody is connected, the claim stays open until the host's own seat expires; only then can the next joiner take the role.
 
 The same token model applies to **any** participant reconnecting, not just the SM — see [Personal Reconnect Grace](./lifecycle.md#-personal-reconnect-grace-for-any-participant-participant_grace_ms) in the lifecycle doc, including the forced-eviction behavior for the connection-race case.

@@ -197,7 +197,7 @@ describe('Regressions from the codebase review', () => {
       assert.ok(rooms[his].participants[bob.id], 'Bob keeps his seat');
     });
 
-    test('hands the role straight to someone still connected', async () => {
+    test('takes the role away without promoting a phone: the screen runs the room', async () => {
       const alice  = createClient();
       const bob    = createClient();
       const screen = createClient();
@@ -212,14 +212,14 @@ describe('Regressions from the codebase review', () => {
       screen.emit('watch-room', { roomId });
       await onceEvent(screen, 'room-watched');
 
-      const promoted = onceEvent(bob, 'became-master');
+      const kicked = onceEvent(alice, 'kicked');
       screen.emit('kick-user', { roomId, targetId: rooms[roomId].masterId });
-      await promoted;
+      await kicked;
 
       const room = rooms[roomId];
-      assert.ok(room.participants[room.masterId], 'masterId points at a real participant');
-      assert.equal(room.participants[room.masterId].name, 'Bob');
-      assert.equal(room.masterToken, room.participants[room.masterId].sessionToken);
+      assert.equal(room.masterId, null);
+      assert.equal(room.masterToken, null);
+      assert.ok(room.participants[bob.id], 'Bob keeps his seat');
     });
 
     test('leaves no host behind when the kicked host was the last one there', async () => {
@@ -259,17 +259,17 @@ describe('Regressions from the codebase review', () => {
       screen.emit('watch-room', { roomId });
       await onceEvent(screen, 'room-watched');
 
-      const promoted = onceEvent(bob, 'became-master');
+      const kicked = onceEvent(alice, 'kicked');
       screen.emit('kick-user', { roomId, targetId: rooms[roomId].masterId });
-      await promoted;
+      await kicked;
 
       // Alice comes back through the same link, replaying the token she holds.
       const rejoin = createClient();
       await waitForConnect(rejoin);
       const back = await joinedRoom(rejoin, roomId, 'Alice', { sessionToken: first.sessionToken });
 
-      assert.equal(back.isMaster, false, 'the role stays with Bob');
-      assert.equal(rooms[roomId].participants[rooms[roomId].masterId].name, 'Bob');
+      assert.equal(back.isMaster, false);
+      assert.equal(rooms[roomId].masterId, null);
     });
   });
   // Capacity ceilings

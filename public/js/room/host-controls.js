@@ -5,7 +5,7 @@ import { t }               from '../utils/i18n.js';
 import { eligibleVoters }  from '../utils/stats.js';
 import { toast }           from '../utils/toast.js';
 import { initQrModule }    from './qr-module.js';
-import { initDeckModal, initFacilitatorShortcuts, getDeckLabel } from './shared-controls.js';
+import { initDeckModal, initFacilitatorShortcuts, initUndoRound, getDeckLabel, showNextStep } from './shared-controls.js';
 
 /**
  * @param {object} opts
@@ -23,6 +23,8 @@ export function initHostControls({ socket, roomId, getRoom, isHost, onVotesClear
   const headerDeckBtn   = document.getElementById('header-deck-btn');
   const revealBtn       = document.getElementById('sm-reveal-btn');
   const mobileRevealBtn = document.getElementById('mobile-reveal-btn');
+  const resetBtn        = document.getElementById('sm-reset-btn');
+  const mobileResetBtn  = document.getElementById('mobile-reset-btn');
   const autoRevealChk   = document.getElementById('sm-auto-reveal-chk');
   const currentDeck     = document.getElementById('sm-current-deck');
   const progressFill    = document.getElementById('sm-progress-fill');
@@ -49,7 +51,6 @@ export function initHostControls({ socket, roomId, getRoom, isHost, onVotesClear
     isRevealing = false;
     onVotesCleared();
     socket.emit('reset', { roomId: room.id });
-    toast(t('toast-new-round'), 'success');
   }
 
   function toggleAutoReveal() {
@@ -70,12 +71,14 @@ export function initHostControls({ socket, roomId, getRoom, isHost, onVotesClear
 
   revealBtn.addEventListener('click', reveal);
   mobileRevealBtn.addEventListener('click', reveal);
-  document.getElementById('sm-reset-btn').addEventListener('click', startNewRound);
-  document.getElementById('mobile-reset-btn').addEventListener('click', startNewRound);
+  resetBtn.addEventListener('click', startNewRound);
+  mobileResetBtn.addEventListener('click', startNewRound);
   autoRevealChk.addEventListener('change', toggleAutoReveal);
   document.getElementById('sm-change-deck-btn').addEventListener('click', deckModal.open);
   headerDeckBtn.addEventListener('click', deckModal.open);
   document.getElementById('mobile-deck-btn').addEventListener('click', deckModal.open);
+
+  initUndoRound({ socket, onUndo: () => socket.emit('undo-reset', { roomId }) });
 
   initFacilitatorShortcuts({
     canAct:   () => Boolean(isHost() && getRoom()),
@@ -105,6 +108,8 @@ export function initHostControls({ socket, roomId, getRoom, isHost, onVotesClear
     revealBtn.disabled       = room.revealed || isRevealing || voted === 0;
     mobileRevealBtn.disabled = revealBtn.disabled;
     revealBtn.classList.toggle('is-ready', !room.revealed && total > 0 && voted === total);
+    showNextStep(revealBtn, resetBtn, room.revealed);
+    showNextStep(mobileRevealBtn, mobileResetBtn, room.revealed);
   }
 
   function render(room, isMaster) {

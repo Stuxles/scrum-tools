@@ -179,11 +179,11 @@
         <div class="option-row hidden" id="options-row-claim-sm">
           <div>
             <div class="option-row-title" data-i18n="options-label-claim">Scrum Master</div>
-            <div class="option-row-sub" data-i18n="options-sub-claim">Neem de bediening over</div>
+            <div class="option-row-sub" id="claim-sm-sub" data-i18n="options-sub-claim">Neem de bediening over</div>
           </div>
           <button class="btn btn-secondary btn-sm claim-sm-btn" id="btn-claim-sm" title="Scrum Master worden" data-i18n-title="claim-sm-title">
             <span aria-hidden="true">👑</span>
-            <span style="font-weight:600;" data-i18n="claim-sm-btn-text">Overnemen</span>
+            <span style="font-weight:600;" id="claim-sm-text" data-i18n="claim-sm-btn-text">Overnemen</span>
           </button>
         </div>
 
@@ -373,6 +373,8 @@
           <div class="results-stats" id="results-stats" role="region" aria-label="Statistieken" data-i18n-aria-label="aria-stats">
             <!-- Filled by JS -->
           </div>
+          <!-- For everyone but the host, who has it in the controls. -->
+          <button class="btn btn-primary next-round-btn hidden" id="next-round-btn" data-i18n="next-round-btn">Volgende ronde</button>
         </div>
 
       </main>

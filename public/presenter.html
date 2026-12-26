@@ -98,10 +98,10 @@
       </div>
     </header>
 
-    <!-- Opt-in: plenty of teams never name the ticket, so this stays out of
-         the way until someone asks for it. -->
-    <button class="presenter-story-add" id="presenter-story-add" data-i18n="story-add">+ Actueel issue</button>
+    <div class="presenter-offline hidden" id="presenter-offline" role="alert" data-i18n="toast-disconnect">Verbinding weg. We proberen opnieuw te verbinden…</div>
 
+    <!-- Opt-in: plenty of teams never name the ticket, so this only shows once
+         someone opens it from the options modal. -->
     <div class="presenter-story hidden" id="presenter-story">
       <span class="story-banner-label" id="story-label" data-i18n="story-label">Actueel issue:</span>
       <input type="text" id="presenter-story-input" aria-labelledby="story-label" class="input presenter-story-input"
@@ -209,6 +209,14 @@
             </div>
             <button class="btn btn-secondary btn-sm" id="presenter-deck-btn"
               data-i18n="sm-change-deck-btn">Kaartdek wijzigen</button>
+          </div>
+
+          <div class="option-row">
+            <div>
+              <div class="option-row-title" data-i18n="story-option-title">Actueel issue</div>
+              <div class="option-row-sub" data-i18n="story-option-sub">Zet boven de kaarten waar jullie over stemmen</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="presenter-story-add" data-i18n="story-add">Invullen</button>
           </div>
 
           <div class="option-row">
