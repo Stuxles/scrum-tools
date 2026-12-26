@@ -422,6 +422,7 @@
    you have to read. Shadows are flat, and the cards sit a little
    crooked, like they were dropped on a desk. */
 [data-theme="paper"] {
+  color-scheme: light;
   --bg-base:    #f4efe3;
   --bg-surface: #ece5d4;
   --bg-raised:  #fffdf7;
@@ -812,6 +813,7 @@
    starting "flow-". The dark variant only re-points tokens and the few literal
    colours (FLOW DARK, below). */
 [data-theme|="flow"] {
+  color-scheme: light;
   --bg-base:    #f4f6f8;
   --bg-surface: #eaebed;
   --bg-raised:  #ffffff;
@@ -924,6 +926,9 @@
 
 /* Pill buttons, at every size. */
 [data-theme|="flow"] :is(.btn, .reveal-btn, .theme-select, .lang-toggle) { border-radius: 50px; }
+/* "Copy for issue" and its picker are one pill. */
+[data-theme|="flow"] .quick-actions .quick-actions-select { border-radius: 50px 0 0 50px; padding-left: 16px; }
+[data-theme|="flow"] .quick-actions :is(#qa-copy-btn, .presenter-header-action) { border-radius: 0 50px 50px 0; }
 [data-theme|="flow"] .btn { font-weight: 700; }
 [data-theme|="flow"] .btn-primary,
 [data-theme|="flow"] .reveal-btn { border: 2px solid var(--t-fill); }

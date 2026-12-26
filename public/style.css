@@ -4,6 +4,9 @@
 
 /* Tokens */
 :root {
+  /* Native parts: checkboxes, the list of a select, scrollbars. */
+  color-scheme: dark;
+
   /* Background layers */
   --bg-base:    #07070f;
   --bg-surface: #0d0d1a;
@@ -265,7 +268,7 @@ body {
 }
 .input-lg { padding: 14px 18px; border-radius: var(--r-lg); }
 
-select.input { cursor: pointer; }
+select.input { cursor: pointer; text-overflow: ellipsis; }
 select.input option { background: var(--bg-raised); color: var(--text-100); }
 /* The group label ("Klassiek" in the theme picker) is painted by the
    browser's default white otherwise, with this page's light text on it. */
@@ -511,7 +514,8 @@ h2[tabindex="-1"]:focus { outline: none; }
   border-color: var(--purple-400);
   background: rgba(var(--accent-rgb),0.12);
 }
-.create-mode-option input { margin-top: 3px; width: 16px; height: 16px; cursor: pointer; flex: 0 0 auto; }
+:is([type="radio"], [type="checkbox"]) { width: 16px; height: 16px; flex: none; cursor: pointer; accent-color: var(--purple-500); }
+.create-mode-option input { margin-top: 3px; }
 .create-mode-title { display: flex; align-items: center; gap: 8px; font-size: var(--fs-body); font-weight: 600; color: var(--text-100); }
 .create-mode-sub   { display: block; font-size: var(--fs-caption); color: var(--text-500); margin-top: 2px; }
 
@@ -568,6 +572,7 @@ html.australia-mode body {
   font-size: 2.2rem;
   margin-bottom: 20px;
 }
+.hero-logo svg { width: 1em; height: 1em; }
 
 .hero-title {
   font-size: clamp(2rem, 5vw, 3rem);
@@ -676,7 +681,8 @@ html.australia-mode body {
   color: var(--text-100);
   white-space: nowrap;
 }
-.header-brand-icon { font-size: 1.4rem; }
+.header-brand-icon { flex: none; width: 1.4rem; height: 1.4rem; color: var(--purple-300); }
+.modal-brand-icon { display: block; width: 2.5rem; height: 2.5rem; margin: 0 auto 12px; color: var(--purple-300); }
 
 .header-room-info {
   display: flex;
@@ -1260,8 +1266,7 @@ html.australia-mode body {
 }
 .quick-actions-joined .btn,
 .presenter-quick-actions .presenter-header-action {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
 }
 .quick-actions-template {
   display: block;
@@ -1386,7 +1391,6 @@ html.australia-mode body {
   cursor: pointer;
   user-select: none;
 }
-.sm-auto-reveal input { cursor: pointer; accent-color: var(--purple-500); }
 .sm-auto-reveal:hover { color: var(--text-100); }
 
 .reveal-btn {
@@ -1659,6 +1663,7 @@ html.australia-mode body {
 /* LIGHT MODE
    Activated by data-theme="light" on <html> */
 [data-theme="light"] {
+  color-scheme: light;
   --bg-base:    #f4f5fb;
   --bg-surface: #eceef8;
   --bg-raised:  #ffffff;
@@ -2024,7 +2029,7 @@ html.australia-mode body {
   flex-wrap: wrap;
 }
 .presenter-headline { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.presenter-headline .header-brand-icon { font-size: 1.8rem; }
+.presenter-headline .header-brand-icon { width: 1.8rem; height: 1.8rem; }
 .presenter-room-name {
   font-size: clamp(1.6rem, 3.2vw, 2.6rem);
   font-weight: 700;
