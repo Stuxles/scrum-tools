@@ -54,6 +54,9 @@
   <!-- Toast -->
   <div id="toast-container" role="alert" aria-live="polite"></div>
 
+  <!-- What a screen reader hears at a reveal and at a new round. -->
+  <p class="sr-only" id="round-announcement" role="status"></p>
+
   <!-- JOIN MODAL -->
   <div id="join-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="join-modal-title">
     <div class="modal-box">
@@ -61,7 +64,7 @@
       <h2 class="modal-title" id="join-modal-title" style="text-align:center;" data-i18n="join-modal-title">Meedoen aan de room</h2>
       <p class="modal-subtitle" id="join-modal-room" style="text-align:center;"></p>
 
-      <div class="field">
+      <div class="field" id="join-modal-field">
         <label class="field-label" for="modal-name" data-i18n="label-name">Jouw naam</label>
         <input class="input input-lg" id="modal-name" type="text" placeholder="Bijv. Alice" data-i18n-placeholder="placeholder-name" maxlength="40"
           autocomplete="nickname" autofocus />
@@ -73,7 +76,7 @@
 
       <div class="modal-actions" style="flex-direction:column;">
         <button class="btn btn-primary btn-lg btn-full" id="modal-join-btn" data-i18n="modal-join-btn">Meedoen</button>
-        <a href="/" class="btn btn-secondary btn-full" style="justify-content:center;text-decoration:none;"
+        <a href="/" class="btn btn-secondary btn-full" id="modal-back-btn" style="justify-content:center;text-decoration:none;"
           data-i18n="modal-back-btn">← Terug naar start</a>
       </div>
     </div>
@@ -153,7 +156,8 @@
       <h2 class="modal-title" id="options-modal-title" data-i18n="options-modal-title">Instellingen</h2>
 
       <div class="options-list">
-        <!-- 1. Jouw Naam aanpassen -->
+        <h3 class="options-group" data-i18n="options-group-you">Jij</h3>
+        <!-- Jouw Naam aanpassen -->
         <div class="option-row">
           <div>
             <div class="option-row-title" data-i18n="options-label-name">Jouw naam</div>
@@ -163,7 +167,7 @@
             data-i18n="qa-edit-btn">Wijzig</button>
         </div>
 
-        <!-- 2. Rol: Stemmer of Toeschouwer -->
+        <!-- Rol: Stemmer of Toeschouwer -->
         <div class="option-row" id="options-row-spectator">
           <div>
             <div class="option-row-title" data-i18n="options-label-role">Jouw rol</div>
@@ -175,7 +179,7 @@
           </button>
         </div>
 
-        <!-- 3. Scrum Master overnemen (Alleen zichtbaar als je geen SM bent) -->
+        <!-- Scrum Master overnemen (Alleen zichtbaar als je geen SM bent) -->
         <div class="option-row hidden" id="options-row-claim-sm">
           <div>
             <div class="option-row-title" data-i18n="options-label-claim">Scrum Master</div>
@@ -187,7 +191,8 @@
           </button>
         </div>
 
-        <!-- 4. Taal wisselen -->
+        <h3 class="options-group" data-i18n="options-group-device">Op dit apparaat</h3>
+        <!-- Taal wisselen -->
         <div class="option-row">
           <div>
             <div class="option-row-title" data-i18n="options-label-lang">Taal / Language</div>
@@ -196,7 +201,7 @@
           <button class="btn btn-secondary btn-sm lang-toggle" id="lang-toggle" title="Wissel taal">NL</button>
         </div>
 
-        <!-- 5. Thema Lichte / Donkere modus -->
+        <!-- Thema Lichte / Donkere modus -->
         <div class="option-row">
           <div>
             <div class="option-row-title" data-i18n="options-label-theme">Thema</div>
@@ -205,29 +210,7 @@
           <select class="input theme-select" id="theme-select" data-i18n-title="theme-toggle-title" title="Kies thema"></select>
         </div>
 
-        <!-- 6. Confetti bij unanieme stem ("no fun mode" toggle) -->
-        <div class="option-row">
-          <div>
-            <div class="option-row-title" data-i18n="options-label-confetti">Confetti</div>
-            <div class="option-row-sub" data-i18n="options-sub-confetti">Feestje bij unanieme stem</div>
-          </div>
-          <button class="btn btn-secondary btn-sm" id="confetti-toggle" title="Confetti aan/uit" data-i18n-title="confetti-btn-title">
-            <span id="confetti-label" data-i18n="confetti-on">Aan</span>
-          </button>
-        </div>
-
-        <!-- 7. Onenigheid-alarm (opt-in, staat standaard uit) -->
-        <div class="option-row">
-          <div>
-            <div class="option-row-title" data-i18n="options-label-chaos">Onenigheid-alarm</div>
-            <div class="option-row-sub" data-i18n="options-sub-chaos">Kabaal als niemand het eens is</div>
-          </div>
-          <button class="btn btn-secondary btn-sm" id="chaos-toggle" title="Onenigheid-alarm aan/uit" data-i18n-title="chaos-btn-title">
-            <span id="chaos-label" data-i18n="confetti-off">Uit</span>
-          </button>
-        </div>
-
-        <!-- 8. Quick-action template (host only, see room/quick-actions.js) -->
+        <!-- Quick-action template (host only, see room/quick-actions.js) -->
         <div class="option-row hidden" id="options-row-qa">
           <div>
             <div class="option-row-title" data-i18n="qa-template-title">Tekst voor het issue</div>
@@ -246,7 +229,30 @@
           </div>
         </div>
 
-        <!-- 9. Australië-modus (alles ondersteboven) -->
+        <h3 class="options-group" data-i18n="options-group-extras">Voor de lol</h3>
+        <!-- Confetti bij unanieme stem ("no fun mode" toggle) -->
+        <div class="option-row">
+          <div>
+            <div class="option-row-title" data-i18n="options-label-confetti">Confetti</div>
+            <div class="option-row-sub" data-i18n="options-sub-confetti">Feestje bij unanieme stem</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="confetti-toggle" title="Confetti aan/uit" data-i18n-title="confetti-btn-title">
+            <span id="confetti-label" data-i18n="confetti-on">Aan</span>
+          </button>
+        </div>
+
+        <!-- Onenigheid-alarm (opt-in, staat standaard uit) -->
+        <div class="option-row">
+          <div>
+            <div class="option-row-title" data-i18n="options-label-chaos">Onenigheid-alarm</div>
+            <div class="option-row-sub" data-i18n="options-sub-chaos">Kabaal als niemand het eens is</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="chaos-toggle" title="Onenigheid-alarm aan/uit" data-i18n-title="chaos-btn-title">
+            <span id="chaos-label" data-i18n="confetti-off">Uit</span>
+          </button>
+        </div>
+
+        <!-- Australië-modus (alles ondersteboven) -->
         <div class="option-row">
           <div>
             <div class="option-row-title" data-i18n="options-label-australia">Australië-modus</div>
@@ -345,7 +351,7 @@
         <!-- VOTING PHASE -->
         <div id="voting-phase">
           <div style="text-align:center;">
-            <h2 class="phase-title" id="voting-phase-title" data-i18n="voting-phase-title">Kies je schatting</h2>
+            <h2 class="phase-title" id="voting-phase-title" tabindex="-1" data-i18n="voting-phase-title">Kies je schatting</h2>
             <p class="phase-subtitle" id="voting-phase-subtitle" data-i18n="voting-phase-subtitle">Anderen zien je stem pas na de reveal.</p>
             <!-- For a spectator, in place of the deck -->
             <button class="btn btn-primary hidden" id="btn-switch-to-voter" data-i18n="btn-switch-to-voter">Meestemmen</button>
@@ -364,9 +370,16 @@
         <!-- RESULTS PHASE -->
         <div id="results-phase" class="results-section hidden">
           <div style="text-align:center;">
-            <h2 class="phase-title" data-i18n="results-phase-title">Resultaten</h2>
+            <h2 class="phase-title" id="results-phase-title" tabindex="-1" data-i18n="results-phase-title">Resultaten</h2>
             <p class="phase-subtitle" id="results-subtitle"></p>
+            <p class="results-verdict" id="results-verdict"></p>
           </div>
+
+          <!-- For someone whose card was still missing at the reveal. -->
+          <details class="late-vote hidden" id="late-vote">
+            <summary class="btn btn-secondary" data-i18n="late-vote-btn">Alsnog stemmen</summary>
+            <div class="card-deck" id="late-vote-deck" role="group" aria-label="Alsnog stemmen" data-i18n-aria-label="late-vote-btn"></div>
+          </details>
 
           <div class="results-cards-grid" id="results-cards-grid" role="list"></div>
 
@@ -397,11 +410,11 @@
         <div>
           <p class="sm-section-title" data-i18n="sm-section-actions">Acties</p>
           <div class="sm-actions">
-            <button class="reveal-btn" id="sm-reveal-btn" data-i18n="sm-reveal-btn">
+            <button class="reveal-btn" id="sm-reveal-btn" title="Reveal (sneltoets: R)" data-i18n-title="shortcut-reveal-title" aria-keyshortcuts="R" data-i18n="sm-reveal-btn">
               Reveal
             </button>
-            <button class="btn btn-secondary btn-full" id="sm-reset-btn"
-              data-i18n="sm-reset-btn">
+            <button class="btn btn-secondary btn-full" id="sm-reset-btn" title="Nieuwe ronde (sneltoets: N)"
+              data-i18n-title="shortcut-reset-title" aria-keyshortcuts="N" data-i18n="sm-reset-btn">
               Nieuwe ronde
             </button>
             <label class="sm-auto-reveal" for="sm-auto-reveal-chk" title="Onthul automatisch zodra iedereen gestemd heeft"

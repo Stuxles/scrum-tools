@@ -91,6 +91,7 @@ scrum-poker-collab/
             ├── 📄 modal.js               # Modal focus trap, Escape, focus restore, themed `confirmDialog()`
             ├── 📄 quickActions.js        # Pure quick-action helpers: suggested card, `{value}` template fill
             ├── 📄 toast.js               # Non-blocking animated floating toast notification system (`toast(msg, type)`)
+            ├── 📄 roomCode.js            # `normalizeRoomCode`: uppercase, O → 0, I/L → 1. Shared with the server
             └── 📄 stats.js               # Pure vote-statistics calculation (`computeVoteStats`), no DOM dependency
 ```
 

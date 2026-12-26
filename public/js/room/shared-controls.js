@@ -195,6 +195,11 @@ export function initUndoRound({ socket, onUndo }) {
   socket.on('room-state', ({ room }) => { if (!room.canUndo) shown?.remove(); });
 }
 
+/** Reveal says how many are in, as long as someone is missing. */
+export function revealLabel(voted, total) {
+  return voted > 0 && voted < total ? t('sm-reveal-partial', { voted, total }) : t('sm-reveal-label');
+}
+
 /**
  * After the reveal a new round is the only step left, so that button takes the
  * accent colour and Reveal steps aside.

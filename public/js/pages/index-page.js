@@ -9,6 +9,7 @@ import { toast }                    from '../utils/toast.js';
 import { getSavedName, saveName }   from '../utils/preferences.js';
 import { t }                        from '../utils/i18n.js';
 import { roomThemeKey }             from '../theme.js';
+import { normalizeRoomCode }        from '../utils/roomCode.js';
 import { parseCardList, MIN_CUSTOM_CARDS } from '../utils/customDeck.js';
 
 export function initIndexPage(socket, urlRoomId) {
@@ -173,12 +174,15 @@ export function initIndexPage(socket, urlRoomId) {
     btn.disabled    = true;
     btn.textContent = t('btn-continuing');
     try {
-      const res  = await fetch(`/api/rooms/${encodeURIComponent(code)}`);
-      const data = await res.json();
-      if (!data.exists) throw new Error('not found');
-      window.location.href = url;
+      const res = await fetch(`/api/rooms/${encodeURIComponent(code)}`);
+      if (res.ok) { window.location.href = url; return; }
+      fail(t(res.status === 404 ? 'toast-room-not-found' : 'toast-server-offline', { id: code }));
     } catch {
-      toast(t('toast-room-not-found', { id: code }), 'error');
+      fail(t('toast-server-offline'));
+    }
+
+    function fail(message) {
+      toast(message, 'error');
       btn.disabled    = false;
       btn.textContent = t(btnKey);
       input.focus();
@@ -188,7 +192,7 @@ export function initIndexPage(socket, urlRoomId) {
   // Join room
   function doJoin() {
     const name = joinName.value.trim();
-    const code = joinCodeInput.value.trim().toUpperCase();
+    const code = normalizeRoomCode(joinCodeInput.value);
 
     if (!name) { toast(t('toast-enter-name'), 'error'); joinName.focus();      return; }
     if (!code) { toast(t('toast-enter-code'), 'error'); joinCodeInput.focus(); return; }
@@ -200,11 +204,11 @@ export function initIndexPage(socket, urlRoomId) {
   joinBtn.addEventListener('click', doJoin);
   joinCodeInput.addEventListener('keydown', e => { if (e.key === 'Enter') doJoin(); });
   joinName.addEventListener('keydown',      e => { if (e.key === 'Enter') doJoin(); });
-  joinCodeInput.addEventListener('input',   () => { joinCodeInput.value = joinCodeInput.value.toUpperCase(); });
+  joinCodeInput.addEventListener('input',   () => { joinCodeInput.value = normalizeRoomCode(joinCodeInput.value); });
 
   // Present an existing room
   function doPresent() {
-    const code = presentCode.value.trim().toUpperCase();
+    const code = normalizeRoomCode(presentCode.value);
     if (!code) { toast(t('toast-enter-code'), 'error'); presentCode.focus(); return; }
     openRoom({ code, btn: presentBtn, btnKey: 'btn-present', input: presentCode, url: `/presenter.html?id=${encodeURIComponent(code)}` });
   }
@@ -218,7 +222,7 @@ export function initIndexPage(socket, urlRoomId) {
     roomNameInput.focus();
   });
   presentCode.addEventListener('keydown', e => { if (e.key === 'Enter') doPresent(); });
-  presentCode.addEventListener('input',   () => { presentCode.value = presentCode.value.toUpperCase(); });
+  presentCode.addEventListener('input',   () => { presentCode.value = normalizeRoomCode(presentCode.value); });
 
   // Voting elsewhere makes this screen a presenter display. Voting here seats
   // you straight away: the room page skips the join modal because it already

@@ -37,6 +37,10 @@ describe('normalizeRoomId', () => {
     assert.strictEqual(normalizeRoomId('  ab12cd  '), 'AB12CD');
   });
 
+  test('reads letters that codes never contain as the digits they look like', () => {
+    assert.strictEqual(normalizeRoomId('oil7ab'), '0117AB');
+  });
+
   test('handles missing/non-string input', () => {
     assert.strictEqual(normalizeRoomId(undefined), '');
     assert.strictEqual(normalizeRoomId(null), '');

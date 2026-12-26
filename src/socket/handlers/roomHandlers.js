@@ -187,6 +187,10 @@ function moveSeat(io, room, seat, socketId) {
   delete room.participants[oldId];
   room.participants[socketId] = { ...seat, id: socketId };
   if (room.masterId === oldId) room.masterId = socketId;
+  // The results too, or a late vote would show up as an extra person.
+  for (const p of [...(room.results ?? []), ...(room.previousRound?.results ?? [])]) {
+    if (p.id === oldId) p.id = socketId;
+  }
 }
 
 /**
@@ -215,6 +219,22 @@ function takeMasterRoleIfFree(room, socketId, name, token) {
     room.masterId   = socketId;
     room.masterName = name;
   }
+}
+
+/**
+ * Two people called Jan become "Jan" and "Jan 2", because on screen nobody could
+ * tell them apart. Names still prove nothing, see docs/wiki/roles.md.
+ *
+ * @param {import('../../store/rooms.js').Room} room
+ * @param {string} name
+ * @param {string} socketId  The seat the name is for.
+ * @returns {string}
+ */
+function uniqueName(room, name, socketId) {
+  const taken = new Set(Object.values(room.participants).filter(p => p.id !== socketId).map(p => p.name.toLowerCase()));
+  let unique = name;
+  for (let n = 2; taken.has(unique.toLowerCase()); n++) unique = `${name.slice(0, 36)} ${n}`;
+  return unique;
 }
 
 /**
@@ -284,6 +304,7 @@ export function handleJoinRoom(io, socket, { roomId, name, isSpectator, sessionT
     info('reconnect', `${name} is back in room ${roomId} (vote/role restored)`);
   }
 
+  name = uniqueName(room, name, socket.id);
   takeMasterRoleIfFree(room, socket.id, name, token);
   const seat     = takeSeat(room, socket.id, { name, isSpectator, token });
   const isMaster = room.masterId === socket.id;
@@ -305,6 +326,7 @@ export function handleUpdateName(socket, { roomId, name }) {
 
   name = cleanText(name, 40, '');
   if (!name) return;
+  name = uniqueName(room, name, socket.id);
 
   // Keep masterName in sync when the SM renames themselves
   if (room.masterId === socket.id) room.masterName = name;

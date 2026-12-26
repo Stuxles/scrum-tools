@@ -69,6 +69,24 @@ export function computeVoteStats(participants) {
 }
 
 /**
+ * How far the estimates are apart, in steps of the deck, so it works for T-shirt
+ * sizes too. Null with fewer than two estimates.
+ *
+ * @param {string[]} votes
+ * @param {string[]} cards  The estimates in the deck, see estimateCards().
+ * @returns {{ low: string, high: string, steps: number }|null}
+ */
+export function voteSpread(votes, cards) {
+  const isNumeric = cards.every(c => !Number.isNaN(Number(c)));
+  const order     = isNumeric ? [...cards].sort((a, b) => a - b) : cards; // a custom deck comes in any order
+  const picked    = votes.map(v => order.indexOf(v)).filter(i => i !== -1);
+  if (picked.length < 2) return null;
+  const low  = Math.min(...picked);
+  const high = Math.max(...picked);
+  return { low: order[low], high: order[high], steps: high - low };
+}
+
+/**
  * True when every eligible voter voted and they all picked the same card
  * (numeric or not, e.g. all "❓" counts as consensus too). Requires at least 2
  * voters.

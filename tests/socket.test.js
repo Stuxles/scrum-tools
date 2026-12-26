@@ -435,7 +435,7 @@ describe('Socket.IO Real-time End-to-End Tests', () => {
     assert.strictEqual(firstJanKicked, false, 'the first Jan must not be kicked out by a namesake');
     assert.strictEqual(janA.connected, true, 'the first Jan stays connected');
 
-    const jans = Object.values(rooms[roomId].participants).filter(p => p.name === 'Jan');
+    const jans = Object.values(rooms[roomId].participants).filter(p => ['Jan', 'Jan 2'].includes(p.name));
     assert.strictEqual(jans.length, 2, 'both Jans have their own seat');
     assert.strictEqual(rooms[roomId].participants[janA.id].vote, '5', "the first Jan keeps their own vote");
     assert.strictEqual(rooms[roomId].participants[janB.id].vote, null, 'the second Jan does not inherit a vote');

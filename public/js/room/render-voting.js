@@ -113,8 +113,10 @@ export function renderVoting(ctx, room, myVote, isSpectator = false) {
   } = ctx;
 
   const switchToVoterBtn = document.getElementById('btn-switch-to-voter');
+  const hadFocus = resultsPhase.contains(document.activeElement);
   votingPhase.classList.remove('hidden');
   resultsPhase.classList.add('hidden');
+  if (hadFocus) votingPhaseTitle.focus({ preventScroll: true });
 
   if (isSpectator) {
     switchToVoterBtn?.classList.remove('hidden');

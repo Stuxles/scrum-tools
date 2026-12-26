@@ -2,7 +2,8 @@
 
 import { escHtml } from '../utils/escHtml.js';
 import { t }       from '../utils/i18n.js';
-import { computeVoteStats, eligibleVoters } from '../utils/stats.js';
+import { computeVoteStats, eligibleVoters, voteSpread } from '../utils/stats.js';
+import { estimateCards } from '../utils/quickActions.js';
 
 /**
  * Cards are updated in place, keyed by participant id. A room-state arrives on
@@ -12,16 +13,19 @@ import { computeVoteStats, eligibleVoters } from '../utils/stats.js';
  * this is the first render of a reveal: only then do the cards flip.
  *
  * @param {object} ctx  Elements: votingPhase, resultsPhase, resultsSubtitle,
- *                      resultsCardsGrid, resultsStats
+ *                      resultsVerdict, resultsCardsGrid, resultsStats
  * @param {object} room
  */
 export function renderResults(ctx, room) {
-  const { votingPhase, resultsPhase, resultsSubtitle, resultsCardsGrid, resultsStats } = ctx;
+  const { votingPhase, resultsPhase, resultsSubtitle, resultsVerdict, resultsCardsGrid, resultsStats } = ctx;
 
   const isNewReveal = resultsPhase.classList.contains('hidden');
 
+  // Hiding the card you just pressed would drop the keyboard back to the top of the page.
+  const hadFocus = votingPhase.contains(document.activeElement);
   votingPhase.classList.add('hidden');
   resultsPhase.classList.remove('hidden');
+  if (hadFocus) resultsPhase.querySelector('h2').focus({ preventScroll: true });
 
   // The same people the progress bar counted, so the two cannot disagree.
   const eligible = eligibleVoters(room.participants);
@@ -30,8 +34,17 @@ export function renderResults(ctx, room) {
   resultsSubtitle.textContent = t('progress-text', { voted: voters.length, total: eligible.length });
 
   setCardCount(eligible.length);
-  renderCards(resultsCardsGrid, eligible, isNewReveal);
+  const spread = voteSpread(voters.map(p => p.vote), estimateCards(room.deck));
+  resultsVerdict.textContent = verdict(spread);
+  renderCards(resultsCardsGrid, eligible, isNewReveal, spread);
   renderStats(resultsStats, room);
+}
+
+/** Neighbouring cards are as good as agreement, further apart is worth a talk. */
+function verdict(spread) {
+  if (!spread) return '';
+  const key = ['verdict-same', 'verdict-close'][spread.steps] ?? 'verdict-spread';
+  return t(key, { low: spread.low, high: spread.high });
 }
 
 /**
@@ -57,8 +70,11 @@ export function cardSizeFor(count) {
  * @param {HTMLElement}   grid
  * @param {Array<object>} eligible
  * @param {boolean}       animate
+ * @param {{ low: string, high: string, steps: number }|null} spread
  */
-function renderCards(grid, eligible, animate) {
+function renderCards(grid, eligible, animate, spread) {
+  const isApart = spread?.steps >= 2;
+
   /** @type {Map<string, HTMLElement>} */
   const existing = new Map();
   for (const card of grid.children) existing.set(card.dataset.id, card);
@@ -85,6 +101,8 @@ function renderCards(grid, eligible, animate) {
 
     card.dataset.id = p.id;
     card.style.setProperty('--card-index', String(index));
+    card.classList.toggle('is-lowest',  isApart && p.vote === spread.low);
+    card.classList.toggle('is-highest', isApart && p.vote === spread.high);
 
     const face = card.children[0];
     const want = p.hasVoted ? 'result-card-face' : 'result-card-face no-vote';
@@ -110,12 +128,14 @@ function renderCards(grid, eligible, animate) {
   for (const card of existing.values()) card.remove();
 
   // The cards survive between rounds, so restart the animation: drop the class,
-  // force a style flush, add it back. Leaving it on is harmless, and lets a card
-  // that appears mid-reveal flip in too.
+  // force a style flush, add it back. It stays on, so a card that appears
+  // mid-reveal flips in too, until the theme changes: each theme has its own
+  // flip, and a new animation would start over.
   if (animate) {
     grid.classList.remove('is-flipping-in');
     void grid.offsetWidth;
     grid.classList.add('is-flipping-in');
+    window.addEventListener('theme-changed', () => grid.classList.remove('is-flipping-in'), { once: true });
   }
 }
 

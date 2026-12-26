@@ -143,7 +143,7 @@ body {
   .results-cards-grid.is-flipping-in .result-card,
   .results-cards-grid.is-flipping-in ~ .results-stats :is(*, .dist-bar-fill),
   .participant-status.revealed-vote,
-  .quick-actions, .next-round-btn { animation: none !important; }
+  .quick-actions, .results-verdict, .next-round-btn { animation: none !important; }
 }
 
 /* Glass Panel */
@@ -372,7 +372,29 @@ html, button, .vote-card { touch-action: manipulation; }
   margin-top: 20px;
 }
 
+/* Off screen, for a screen reader only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Focused by script when the phase changes, not a control. */
+h2[tabindex="-1"]:focus { outline: none; }
+
 /* Options Modal Rows */
+.options-group {
+  margin-top: 20px;
+  padding-bottom: 4px;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  color: var(--text-500);
+  text-transform: uppercase;
+  letter-spacing: var(--caps-spacing);
+}
+.options-group:first-child { margin-top: 0; }
 .options-list { margin-bottom: 16px; }
 .option-row {
   display: flex;
@@ -1087,7 +1109,26 @@ html.australia-mode body {
   animation: barGrow 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--reveal-time) + 100ms) backwards;
 }
 .participant-status.revealed-vote,
-.quick-actions { animation: fadeIn 0.25s ease var(--reveal-time) backwards; }
+.quick-actions,
+.results-verdict { animation: fadeIn 0.25s ease var(--reveal-time) backwards; }
+.results-verdict { font-weight: 600; color: var(--text-100); }
+.results-verdict:empty { display: none; }
+.phase-subtitle + .results-verdict { margin-top: 8px; }
+.presenter-results-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; }
+
+/* Who is asked to explain: a ring and an arrow, so it does not depend on colour. */
+.result-card:is(.is-lowest, .is-highest) .result-card-face {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+.results-cards-grid.is-flipping-in .result-card:is(.is-lowest, .is-highest) .result-card-name::before { animation: fadeIn 0.25s ease var(--reveal-time) backwards; }
+.result-card.is-lowest  .result-card-name::before { content: '↓ '; content: '↓ ' / ''; }
+.result-card.is-highest .result-card-name::before { content: '↑ '; content: '↑ ' / ''; }
+
+.late-vote { text-align: center; }
+.late-vote > summary { display: inline-flex; list-style: none; }
+.late-vote > summary::-webkit-details-marker { display: none; }
+.late-vote > .card-deck { margin-top: 16px; }
 /* Stays in sight while the results scroll. `visibility` in the keyframe keeps a
    late tap on a card from landing here before the results are in. */
 .next-round-btn {
