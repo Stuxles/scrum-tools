@@ -55,10 +55,9 @@ export function renderCardDeck(cardDeck, deck, myVote, revealed, onVote) {
     span.textContent = val;
     btn.appendChild(span);
     if (Object.hasOwn(SPECIAL_CARDS, val)) {
-      const meaning = document.createElement('small');
-      meaning.textContent = t(SPECIAL_CARDS[val]);
-      btn.appendChild(meaning);
-      btn.setAttribute('aria-label', t('aria-vote-special', { val, meaning: meaning.textContent }));
+      const meaning = t(SPECIAL_CARDS[val]);
+      btn.title = meaning;
+      btn.setAttribute('aria-label', t('aria-vote-special', { val, meaning }));
     } else {
       btn.setAttribute('aria-label', t('aria-vote-card', { val }));
     }

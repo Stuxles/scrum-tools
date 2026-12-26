@@ -159,14 +159,14 @@ participant list, the stats block, the header and the QR panel. At
   names are larger where there is room.
 - **QR codes** are dark on light in every theme, with the standard margin of 4.
 - **Forms** say what is wrong under the field.
-- **Cards without a number** say what they mean, controls use line icons
+- **Cards without a number** say what they mean on hover and to a screen reader, controls use line icons
   (`public/icons.svg`), and the row buttons in the participants list are one tab
   stop, with the arrow keys to move between them.
 
 ### After the reveal, and clearer joining (December 2026)
 
 - **Does the team agree?** One line with the results: all the same, close
-  together, or "from 3 to 12, ask the lowest and the highest to explain". The
+  together, or "from 3 to 12, talk it over?". The
   distance is counted in steps of the deck (`voteSpread` in
   `public/js/utils/stats.js`), so it works for T-shirt sizes too. The lowest
   and highest cards get a ring and an arrow.

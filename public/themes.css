@@ -1277,9 +1277,3 @@
 
 /* The red text on its own red tint falls short on this grey. */
 [data-theme="flow-dark"] .btn-danger { color: #ff9ca2; }
-
-/* The meaning of a card without a number goes where these print their lower mark. */
-[data-theme="table"] .vote-card:has(small)::after { content: none; }
-[data-theme="blueprint"] .vote-card small { bottom: 10px; }
-[data-theme="blueprint"] .vote-card:has(small)::before { visibility: hidden; }
-[data-theme="blueprint"] .vote-card:has(small) span { translate: 0 -11px; }
