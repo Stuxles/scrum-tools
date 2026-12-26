@@ -18,7 +18,7 @@ import { fetchQr }            from '../room/qr-module.js';
 import { initQuickActions }   from '../room/quick-actions.js';
 import { eligibleVoters, isLobby } from '../utils/stats.js';
 import { openModal, closeModal } from '../utils/modal.js';
-import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts, initUndoRound, showNextStep } from '../room/shared-controls.js';
+import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts, initUndoRound, revealLabel, showNextStep } from '../room/shared-controls.js';
 
 export function initPresenterPage(socket, urlRoomId) {
   if (!urlRoomId) {
@@ -41,6 +41,7 @@ export function initPresenterPage(socket, urlRoomId) {
   const storyClearBtn   = document.getElementById('presenter-story-clear');
   const revealBtn       = document.getElementById('presenter-reveal-btn');
   const resetBtn        = document.getElementById('presenter-reset-btn');
+  const revealText      = revealBtn.querySelector('.btn-text');
   const autoRevealBtn   = document.getElementById('presenter-auto-reveal-btn');
   const autoRevealLabel = document.getElementById('auto-reveal-label');
   const currentDeck     = document.getElementById('presenter-current-deck');
@@ -58,6 +59,7 @@ export function initPresenterPage(socket, urlRoomId) {
   const tableWrap       = document.getElementById('presenter-table');
   const waitingGrid     = document.getElementById('waiting-grid');
   const resultsSubtitle = document.getElementById('results-subtitle');
+  const resultsVerdict  = document.getElementById('results-verdict');
   const resultsCardsGrid = document.getElementById('results-cards-grid');
   const resultsStats    = document.getElementById('results-stats');
   const offlineBar      = document.getElementById('presenter-offline');
@@ -282,6 +284,7 @@ export function initPresenterPage(socket, urlRoomId) {
     progressWrap.classList.toggle('hidden', !hasPeople);
 
     revealBtn.disabled = !isOnline || room.revealed || voted === 0;
+    revealText.textContent = revealLabel(voted, voters.length);
     showNextStep(revealBtn, resetBtn, room.revealed);
 
     tableWrap.classList.toggle('hidden', !hasPeople || room.revealed);
@@ -296,7 +299,7 @@ export function initPresenterPage(socket, urlRoomId) {
       const round       = room.results ? { ...room, participants: room.results } : room;
       const roundVoters = eligibleVoters(round.participants);
       resultsCardsGrid.dataset.size = cardSizeFor(roundVoters.length);
-      renderResults({ votingPhase, resultsPhase, resultsSubtitle, resultsCardsGrid, resultsStats }, round);
+      renderResults({ votingPhase, resultsPhase, resultsSubtitle, resultsVerdict, resultsCardsGrid, resultsStats }, round);
       // A screen drives the room (canControlRoom), so it gets the copy too.
       quickActions.render(round, true);
 

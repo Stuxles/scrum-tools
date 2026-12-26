@@ -33,6 +33,8 @@ Someone is part of the round unless:
 - they are a **spectator** — they opted out; or
 - they are **offline and have not voted**. Their seat is held for the grace window (a locked phone should not cost you your place), but a round cannot wait on someone who is not there. Before this rule, one dropped connection stalled auto-reveal and pinned the progress bar for the full ten minutes.
 
+A card that was still missing at the reveal can be added afterwards (`addLateVote()` in `voteHandlers.js`): the phone offers it under the results heading. A card that is already on the table can no longer be changed.
+
 Someone who voted and *then* dropped off still counts: their vote is in the round, so dropping them would change the tally.
 
 ---
@@ -121,7 +123,7 @@ Reclaim is gated on a **per-session reconnect token** (`src/utils/sessionToken.j
 - A client with no (or an unrecognised) token is simply a new participant: it never inherits a seat, a vote or the master role.
 - `room.masterName` still exists, but for display and logging only — it grants nothing.
 
-**Why not names:** display names are user-chosen and non-unique. Matching on them meant two people called "Jan" were treated as one person (the second joiner evicted the first and inherited their vote), and anyone could take the Scrum Master role by simply typing the SM's name during the grace window.
+**Why not names:** display names are user-chosen. A second "Jan" is shown as "Jan 2" (`uniqueName()` in `roomHandlers.js`), but that is only to tell them apart on screen. Matching on them meant two people called "Jan" were treated as one person (the second joiner evicted the first and inherited their vote), and anyone could take the Scrum Master role by simply typing the SM's name during the grace window.
 
 The room code remains the outer access boundary: anyone who has it can join and can take the role openly via `claim-master`. What the token removes is *silent* impersonation of a specific existing participant.
 

@@ -22,12 +22,4 @@ export function generateRoomId() {
   return id;
 }
 
-/**
- * Normalize a client-supplied room ID to the canonical stored form
- * (trimmed, uppercase). Non-string input coerces to an empty string.
- * @param {unknown} id
- * @returns {string}
- */
-export function normalizeRoomId(id) {
-  return String(id || '').trim().toUpperCase();
-}
+export { normalizeRoomCode as normalizeRoomId } from '../../public/js/utils/roomCode.js';

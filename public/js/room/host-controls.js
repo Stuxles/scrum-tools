@@ -5,7 +5,7 @@ import { t }               from '../utils/i18n.js';
 import { eligibleVoters }  from '../utils/stats.js';
 import { toast }           from '../utils/toast.js';
 import { initQrModule }    from './qr-module.js';
-import { initDeckModal, initFacilitatorShortcuts, initUndoRound, getDeckLabel, showNextStep } from './shared-controls.js';
+import { initDeckModal, initFacilitatorShortcuts, initUndoRound, getDeckLabel, revealLabel, showNextStep } from './shared-controls.js';
 
 /**
  * @param {object} opts
@@ -107,6 +107,7 @@ export function initHostControls({ socket, roomId, getRoom, isHost, onVotesClear
     if (room.revealed || voted === 0) isRevealing = false;
     revealBtn.disabled       = room.revealed || isRevealing || voted === 0;
     mobileRevealBtn.disabled = revealBtn.disabled;
+    revealBtn.textContent = mobileRevealBtn.textContent = revealLabel(voted, total);
     revealBtn.classList.toggle('is-ready', !room.revealed && total > 0 && voted === total);
     showNextStep(revealBtn, resetBtn, room.revealed);
     showNextStep(mobileRevealBtn, mobileResetBtn, room.revealed);

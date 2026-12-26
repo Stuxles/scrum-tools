@@ -81,11 +81,11 @@ describe('REST API Routes (/api & /health)', () => {
   });
 
   test('GET /api/rooms/:id/qr colours the code for each picker theme and falls back to dark', async () => {
-    rooms['QRTHEME'] = { id: 'QRTHEME', name: 'QR Theme', participants: {} };
+    rooms['QRTHEM'] = { id: 'QRTHEM', name: 'QR Theme', participants: {} };
     // A fixed host, so the encoded link is the same every call and only the
     // colours can tell two codes apart.
     const qrFor = async (theme) =>
-      (await request(app).get(`/api/rooms/QRTHEME/qr?theme=${theme}`).set('Host', 'poker.example.com')).body.qr;
+      (await request(app).get(`/api/rooms/QRTHEM/qr?theme=${theme}`).set('Host', 'poker.example.com')).body.qr;
 
     const dark = await qrFor('dark');
     const seen = new Set([dark]);

@@ -15,7 +15,7 @@ import { initJoinFlow }       from './join-flow.js';
 import { initQuickActions }   from './quick-actions.js';
 import { renderResults }      from './render-results.js';
 import { renderParticipants } from './render-users.js';
-import { renderVoting, renderVoteStatus, selectVoteCard } from './render-voting.js';
+import { renderCardDeck, renderVoting, renderVoteStatus, selectVoteCard } from './render-voting.js';
 import { initRoomOptions }    from './room-options.js';
 import { initSharedOptions, maybeCelebrateReveal } from './shared-controls.js';
 import { spinDeck }           from './slot-machine.js';
@@ -45,6 +45,9 @@ export function initRoomPage(socket, urlRoomId) {
   const onlineIndicator  = headerOnline.closest('.online-indicator');
   const participantsList = document.getElementById('participants-list');
   const cardDeck         = document.getElementById('card-deck');
+  const lateVote         = document.getElementById('late-vote');
+  const lateVoteDeck     = document.getElementById('late-vote-deck');
+  const announcement     = document.getElementById('round-announcement');
   const nextRoundBtn     = document.getElementById('next-round-btn');
 
   const votingEls = {
@@ -61,6 +64,7 @@ export function initRoomPage(socket, urlRoomId) {
     votingPhase:      votingEls.votingPhase,
     resultsPhase:     votingEls.resultsPhase,
     resultsSubtitle:  document.getElementById('results-subtitle'),
+    resultsVerdict:   document.getElementById('results-verdict'),
     resultsCardsGrid: document.getElementById('results-cards-grid'),
     resultsStats:     document.getElementById('results-stats'),
   };
@@ -93,8 +97,9 @@ export function initRoomPage(socket, urlRoomId) {
     if (me) isMaster = me.isMaster;
 
     if (unconfirmed && (unconfirmed.round !== room.round || me?.isSpectator || (me?.vote ?? null) === unconfirmed.card)) unconfirmed = null;
-    // The cards were turned while this one was still on its way.
-    if (unconfirmed && room.revealed) {
+    // The cards were turned while this one was still on its way. A first vote
+    // still counts then, a changed one does not.
+    if (unconfirmed && room.revealed && (me?.hasVoted || unconfirmed.card === null)) {
       if (unconfirmed.card !== null) toast(t('toast-vote-too-late'), 'error', 6000);
       unconfirmed = null;
     }
@@ -105,16 +110,20 @@ export function initRoomPage(socket, urlRoomId) {
     storyTitle.render(room, isMaster);
     renderParticipants(participantsList, room, socket, { canKick: isMaster, canTransfer: isMaster });
 
-    if (room.revealed) renderReveal(room);
+    if (room.revealed) renderReveal(room, me);
     else renderRound(room, me);
   }
 
-  function renderReveal(room) {
+  function renderReveal(room, me) {
     // The round as it stood at the reveal, not the live seats.
     const round = room.results ? { ...room, participants: room.results } : room;
     renderResults(resultsEls, round);
     quickActions.render(round, isMaster);
     nextRoundBtn.classList.toggle('hidden', isMaster);
+
+    lateVote.classList.toggle('hidden', !me || me.hasVoted || me.isSpectator);
+    renderCardDeck(lateVoteDeck, room.deck, unconfirmed?.card ?? null, false, onVote);
+    announce(`${t('announce-reveal')} ${resultsEls.resultsSubtitle.textContent}. ${resultsEls.resultsVerdict.textContent}`);
 
     if (!hasCelebrated) {
       maybeCelebrateReveal(round);
@@ -123,7 +132,9 @@ export function initRoomPage(socket, urlRoomId) {
   }
 
   function renderRound(room, me) {
+    if (hasCelebrated) announce(t('toast-new-round'));
     hasCelebrated = false;
+    lateVote.open = false;
     quickActions.reset();
 
     if (unconfirmed) myVote = unconfirmed.card;
@@ -131,6 +142,11 @@ export function initRoomPage(socket, urlRoomId) {
     else if (!me?.hasVoted) myVote = null;
 
     renderVoting({ ...votingEls, onVote, isWaiting: isWaiting() }, room, myVote, Boolean(me?.isSpectator));
+  }
+
+  /** Rewriting the same text could be read out again on every room-state. */
+  function announce(text) {
+    if (announcement.textContent !== text) announcement.textContent = text;
   }
 
   const isWaiting = () => !hasSeat && unconfirmed !== null;
@@ -145,7 +161,7 @@ export function initRoomPage(socket, urlRoomId) {
     myVote      = card;
     unconfirmed = { card, round: currentRoom.round };
     sendVote();
-    selectVoteCard(cardDeck, card);
+    selectVoteCard(currentRoom.revealed ? lateVoteDeck : cardDeck, card);
     renderVoteStatus(votingEls, card, isWaiting());
   }
 

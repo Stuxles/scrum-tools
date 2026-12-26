@@ -33,7 +33,7 @@ function participant(id, extra = {}) {
 /** A room with voters `a` and `b`, and the master `sm` watching as a spectator. */
 function seedRoom({ autoReveal = false, revealed = false } = {}) {
   const room = {
-    id: 'VOTE01',
+    id: 'V0TE01',
     name: 'Voting',
     masterId: 'sm',
     deckType: 'fibonacci',
@@ -72,7 +72,7 @@ describe('Voting handlers', () => {
   describe('handleVote', () => {
     test('records a card that is in the deck', () => {
       const room = seedRoom();
-      handleVote(a, { roomId: 'VOTE01', vote: '5' });
+      handleVote(a, { roomId: 'V0TE01', vote: '5' });
       assert.equal(room.participants.a.vote, '5');
       assert.equal(room.participants.a.hasVoted, true);
       assert.equal(roomStatesSentTo(a), 1);
@@ -80,14 +80,14 @@ describe('Voting handlers', () => {
 
     test('accepts a lowercase room code', () => {
       const room = seedRoom();
-      handleVote(a, { roomId: 'vote01', vote: '3' });
+      handleVote(a, { roomId: 'v0te01', vote: '3' });
       assert.equal(room.participants.a.vote, '3');
     });
 
     test('ignores a card that is not in the deck, and broadcasts nothing', () => {
       const room = seedRoom();
-      handleVote(a, { roomId: 'VOTE01', vote: '13' });
-      handleVote(a, { roomId: 'VOTE01', vote: '☕' });
+      handleVote(a, { roomId: 'V0TE01', vote: '13' });
+      handleVote(a, { roomId: 'V0TE01', vote: '☕' });
       assert.equal(room.participants.a.vote, null);
       assert.equal(room.participants.a.hasVoted, false);
       assert.equal(roomStatesSentTo(a), 0);
@@ -95,8 +95,8 @@ describe('Voting handlers', () => {
 
     test('a card not in the deck leaves an earlier vote standing', () => {
       const room = seedRoom();
-      handleVote(a, { roomId: 'VOTE01', vote: '8' });
-      handleVote(a, { roomId: 'VOTE01', vote: '21' });
+      handleVote(a, { roomId: 'V0TE01', vote: '8' });
+      handleVote(a, { roomId: 'V0TE01', vote: '21' });
       assert.equal(room.participants.a.vote, '8');
       assert.equal(room.participants.a.hasVoted, true);
     });
@@ -107,8 +107,8 @@ describe('Voting handlers', () => {
       room.participants.a.hasVoted = true;
       room.revealed = true;
 
-      handleVote(a, { roomId: 'VOTE01', vote: '8' });
-      handleVote(a, { roomId: 'VOTE01', vote: null });
+      handleVote(a, { roomId: 'V0TE01', vote: '8' });
+      handleVote(a, { roomId: 'V0TE01', vote: null });
 
       assert.equal(room.participants.a.vote, '3');
       assert.equal(room.participants.a.hasVoted, true);
@@ -120,8 +120,8 @@ describe('Voting handlers', () => {
       // (render-voting.js). Every empty form must clear the same way.
       for (const empty of [null, '', undefined]) {
         const room = seedRoom();
-        handleVote(a, { roomId: 'VOTE01', vote: '5' });
-        handleVote(a, { roomId: 'VOTE01', vote: empty });
+        handleVote(a, { roomId: 'V0TE01', vote: '5' });
+        handleVote(a, { roomId: 'V0TE01', vote: empty });
         assert.equal(room.participants.a.vote, null, `clear with ${JSON.stringify(empty)}`);
         assert.equal(room.participants.a.hasVoted, false, `clear with ${JSON.stringify(empty)}`);
       }
@@ -130,7 +130,7 @@ describe('Voting handlers', () => {
     test('voting as a spectator makes you a voter again', () => {
       const room = seedRoom();
       room.participants.a.isSpectator = true;
-      handleVote(a, { roomId: 'VOTE01', vote: '2' });
+      handleVote(a, { roomId: 'V0TE01', vote: '2' });
       assert.equal(room.participants.a.isSpectator, false);
       assert.equal(room.participants.a.hasVoted, true);
     });
@@ -138,7 +138,7 @@ describe('Voting handlers', () => {
     test('ignores a socket that is not in the room, or an unknown room', () => {
       const room = seedRoom();
       const stranger = fakeSocket('stranger');
-      handleVote(stranger, { roomId: 'VOTE01', vote: '5' });
+      handleVote(stranger, { roomId: 'V0TE01', vote: '5' });
       handleVote(a, { roomId: 'NOPE99', vote: '5' });
       assert.equal(room.participants.stranger, undefined);
       assert.equal(room.participants.a.hasVoted, false);
@@ -146,24 +146,24 @@ describe('Voting handlers', () => {
 
     test('the last vote reveals the room when auto-reveal is on', () => {
       const room = seedRoom({ autoReveal: true });
-      handleVote(a, { roomId: 'VOTE01', vote: '3' });
+      handleVote(a, { roomId: 'V0TE01', vote: '3' });
       assert.equal(room.revealed, false, 'one of two voters is not complete');
-      handleVote(b, { roomId: 'VOTE01', vote: '5' });
+      handleVote(b, { roomId: 'V0TE01', vote: '5' });
       assert.equal(room.revealed, true);
       assert.deepEqual(room.results.map(r => [r.id, r.vote]), [['a', '3'], ['b', '5']]);
     });
 
     test('the last vote does not reveal when auto-reveal is off', () => {
       const room = seedRoom();
-      handleVote(a, { roomId: 'VOTE01', vote: '3' });
-      handleVote(b, { roomId: 'VOTE01', vote: '5' });
+      handleVote(a, { roomId: 'V0TE01', vote: '3' });
+      handleVote(b, { roomId: 'V0TE01', vote: '5' });
       assert.equal(room.revealed, false);
     });
 
     test('an offline voter who has not voted does not hold up auto-reveal', () => {
       const room = seedRoom({ autoReveal: true });
       room.participants.b.connected = false;
-      handleVote(a, { roomId: 'VOTE01', vote: '3' });
+      handleVote(a, { roomId: 'V0TE01', vote: '3' });
       assert.equal(room.revealed, true);
     });
   });
@@ -171,8 +171,8 @@ describe('Voting handlers', () => {
   describe('handleToggleSpectator', () => {
     test('switching to spectator clears the vote', () => {
       const room = seedRoom();
-      handleVote(a, { roomId: 'VOTE01', vote: '8' });
-      handleToggleSpectator(a, { roomId: 'VOTE01', isSpectator: true });
+      handleVote(a, { roomId: 'V0TE01', vote: '8' });
+      handleToggleSpectator(a, { roomId: 'V0TE01', isSpectator: true });
       assert.equal(room.participants.a.isSpectator, true);
       assert.equal(room.participants.a.vote, null);
       assert.equal(room.participants.a.hasVoted, false);
@@ -180,18 +180,18 @@ describe('Voting handlers', () => {
 
     test('switching back to voter starts without a vote', () => {
       const room = seedRoom();
-      handleToggleSpectator(a, { roomId: 'VOTE01', isSpectator: true });
-      handleToggleSpectator(a, { roomId: 'VOTE01', isSpectator: false });
+      handleToggleSpectator(a, { roomId: 'V0TE01', isSpectator: true });
+      handleToggleSpectator(a, { roomId: 'V0TE01', isSpectator: false });
       assert.equal(room.participants.a.isSpectator, false);
       assert.equal(room.participants.a.hasVoted, false);
     });
 
     test('the remaining voters may be complete because of it: auto-reveal fires', () => {
       const room = seedRoom({ autoReveal: true });
-      handleVote(a, { roomId: 'VOTE01', vote: '5' });
+      handleVote(a, { roomId: 'V0TE01', vote: '5' });
       assert.equal(room.revealed, false, 'b has not voted yet');
 
-      handleToggleSpectator(b, { roomId: 'VOTE01', isSpectator: true });
+      handleToggleSpectator(b, { roomId: 'V0TE01', isSpectator: true });
 
       assert.equal(room.revealed, true);
       assert.deepEqual(room.results.map(r => r.id), ['a'], 'the new spectator is not in the results');
@@ -199,33 +199,33 @@ describe('Voting handlers', () => {
 
     test('no reveal when the remaining voters are complete but auto-reveal is off', () => {
       const room = seedRoom();
-      handleVote(a, { roomId: 'VOTE01', vote: '5' });
-      handleToggleSpectator(b, { roomId: 'VOTE01', isSpectator: true });
+      handleVote(a, { roomId: 'V0TE01', vote: '5' });
+      handleToggleSpectator(b, { roomId: 'V0TE01', isSpectator: true });
       assert.equal(room.revealed, false);
     });
 
     test('no reveal when the last voter leaves for spectator: nobody voted', () => {
       const room = seedRoom({ autoReveal: true });
-      handleToggleSpectator(a, { roomId: 'VOTE01', isSpectator: true });
-      handleToggleSpectator(b, { roomId: 'VOTE01', isSpectator: true });
+      handleToggleSpectator(a, { roomId: 'V0TE01', isSpectator: true });
+      handleToggleSpectator(b, { roomId: 'V0TE01', isSpectator: true });
       assert.equal(room.revealed, false);
     });
 
     test('switching to voter never reveals, even with auto-reveal on', () => {
       const room = seedRoom({ autoReveal: true });
       room.participants.b.isSpectator = true;
-      handleVote(a, { roomId: 'VOTE01', vote: '5' });
+      handleVote(a, { roomId: 'V0TE01', vote: '5' });
       assert.equal(room.revealed, true, 'a alone completes the round');
 
       const fresh = seedRoom({ autoReveal: true });
       fresh.participants.b.isSpectator = true;
-      handleToggleSpectator(b, { roomId: 'VOTE01', isSpectator: false });
+      handleToggleSpectator(b, { roomId: 'V0TE01', isSpectator: false });
       assert.equal(fresh.revealed, false);
     });
 
     test('broadcasts the new state to everyone in the room', () => {
       seedRoom();
-      handleToggleSpectator(a, { roomId: 'VOTE01', isSpectator: true });
+      handleToggleSpectator(a, { roomId: 'V0TE01', isSpectator: true });
       assert.equal(roomStatesSentTo(a), 1);
       assert.equal(roomStatesSentTo(b), 1);
     });

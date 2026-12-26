@@ -25,21 +25,6 @@ anything. A team that estimates 10 stories has nothing to show afterwards.
 - Watch out: keeping history in memory per room means it disappears on a
   restart (see #5).
 
-### 2. Consensus and outlier indication
-**Value: high.** The stats show average/median/distribution, but not the thing
-a facilitator actually needs: *is there disagreement?*
-
-- Say it outright: "everyone agrees" versus "wide spread — discuss this".
-- Mark the min/max outliers in the results grid.
-- Note: the i18n keys `stat-consensus`, `stat-most-picked` and
-  `stat-total-votes` were once meant for this but never used; they have since
-  been cleaned up and will have to be added again if this gets built.
-- Partly covered at the extremes already: a round where every voter picked a
-  different card toasts "everybody picked a different card" on reveal
-  (`isTotalDisagreement` in `public/js/utils/stats.js`, behind its own
-  opt-in setting in the options modal). What is still open is the middle ground — a measured
-  spread in the stats panel — and the outlier marks in the grid.
-
 ### 3. Per-round timer
 **Value: medium.** The classic planning-poker feature for keeping discussions
 short.
@@ -166,6 +151,24 @@ participant list, the stats block, the header and the QR panel. At
 ---
 
 ## ✅ Done
+
+### After the reveal, and clearer joining (December 2026)
+
+- **Does the team agree?** One line with the results: all the same, close
+  together, or "from 3 to 12, ask the lowest and the highest to explain". The
+  distance is counted in steps of the deck (`voteSpread` in
+  `public/js/utils/stats.js`), so it works for T-shirt sizes too. The lowest
+  and highest cards get a ring and an arrow.
+- **Revealing too early is no longer final.** The button reads "Reveal (4/6)"
+  while someone is missing, and a missing card can still be added afterwards.
+  A card on the table cannot be changed.
+- **Joining explains itself.** An old QR code says the room is gone, a failing
+  server is no longer reported as a wrong code, and O, I and L in a code are
+  read as 0 and 1.
+- **Screen readers** hear the reveal and the new round, and keyboard focus moves
+  to the new heading.
+- **Settings in groups**, a number behind duplicate names, the shortcuts R and N
+  in the button titles, and no second flip on a theme change.
 
 ### GitLab quick actions after a round (December 2026)
 

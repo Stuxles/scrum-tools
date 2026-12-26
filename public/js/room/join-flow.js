@@ -37,19 +37,30 @@ export function initJoinFlow(socket, roomId) {
     emitJoin(getSavedName() || t('name-anonymous'), getSpectatorPref(roomId));
   }
 
+  /** An old link or QR code: say so instead of asking for a name first. */
+  function showClosed() {
+    const title = document.getElementById('join-modal-title');
+    title.dataset.i18n     = 'presenter-closed';
+    roomLabel.dataset.i18n = 'join-closed-sub';
+    title.textContent      = t('presenter-closed');
+    roomLabel.textContent  = t('join-closed-sub');
+    document.getElementById('join-modal-field').classList.add('hidden');
+    joinBtn.classList.add('hidden');
+    const backBtn = document.getElementById('modal-back-btn');
+    backBtn.classList.replace('btn-secondary', 'btn-primary');
+    backBtn.focus();
+  }
+
   // `?autojoin=1` comes from the start page, by creating a room to play on this
   // device or by joining with a code: the name was asked there. It is in the URL
   // and not stored, so it cannot skip the modal on a later visit.
   const wantsAutoJoin = new URLSearchParams(window.location.search).get('autojoin') === '1';
 
   fetch(`/api/rooms/${roomId}`)
-    .then(r => r.json())
-    .then(data => {
-      if (!data.exists) {
-        toast(t('toast-room-not-found', { id: roomId }), 'error');
-        setTimeout(() => { window.location.href = '/'; }, 2500);
-        return;
-      }
+    .then(async (r) => {
+      if (r.status === 404) { showClosed(); return; }
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = await r.json();
       applyRoomTheme(data.theme, roomId);
       roomLabel.textContent = `📍 ${data.name || roomId}`;
       spectatorChk.checked  = getSpectatorPref(roomId);
@@ -64,6 +75,7 @@ export function initJoinFlow(socket, roomId) {
       (nameInput.value ? joinBtn : nameInput).focus();
     })
     .catch(() => {
+      toast(t('toast-server-offline'), 'error');
       nameInput.value = getSavedName();
     });
 

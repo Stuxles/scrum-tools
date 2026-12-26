@@ -11,6 +11,7 @@ import { initIndexPage }    from './pages/index-page.js';
 import { initPresenterPage } from './pages/presenter-page.js';
 import { initRoomPage }     from './room/room-page.js';
 import { applyAustraliaMode, getAustraliaModeEnabled } from './utils/preferences.js';
+import { normalizeRoomCode } from './utils/roomCode.js';
 import { initModalA11y } from './utils/modal.js';
 
 // Boot
@@ -21,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
   applyAustraliaMode(getAustraliaModeEnabled());
 
   const urlParams       = new URLSearchParams(window.location.search);
-  const urlRoomId       = (urlParams.get('id') || '').toUpperCase();
+  const urlRoomId       = normalizeRoomCode(urlParams.get('id'));
   const path            = window.location.pathname;
   const isPresenterPage = path.includes('presenter.html');
   const isRoomPage      = path.includes('room.html');
