@@ -35,6 +35,8 @@ export function initRoomPage(socket, urlRoomId) {
   let isMaster      = false;
   let myVote        = null;
   let isJoined      = false;
+  let hasSeat       = false; // false from a disconnect until the server has us back
+  let unconfirmed   = null;  // { card, round }: picked, but not yet seen in a room-state
   let hasCelebrated = false; // one attempt per reveal
 
   const headerRoomName   = document.getElementById('header-room-name');
@@ -73,7 +75,7 @@ export function initRoomPage(socket, urlRoomId) {
     roomId:         urlRoomId,
     getRoom,
     isHost:         () => isMaster,
-    onVotesCleared: () => { myVote = null; },
+    onVotesCleared: () => { myVote = null; unconfirmed = null; },
   });
   const joinFlow      = initJoinFlow(socket, urlRoomId);
 
@@ -89,6 +91,13 @@ export function initRoomPage(socket, urlRoomId) {
 
     const me = room.participants.find(p => p.id === socket.id);
     if (me) isMaster = me.isMaster;
+
+    if (unconfirmed && (unconfirmed.round !== room.round || me?.isSpectator || (me?.vote ?? null) === unconfirmed.card)) unconfirmed = null;
+    // The cards were turned while this one was still on its way.
+    if (unconfirmed && room.revealed) {
+      if (unconfirmed.card !== null) toast(t('toast-vote-too-late'), 'error', 6000);
+      unconfirmed = null;
+    }
 
     roomOptions.render(me, isMaster);
     quickActions.setHost(isMaster);
@@ -117,25 +126,38 @@ export function initRoomPage(socket, urlRoomId) {
     hasCelebrated = false;
     quickActions.reset();
 
-    if (me?.vote != null) myVote = me.vote;
+    if (unconfirmed) myVote = unconfirmed.card;
+    else if (me?.vote != null) myVote = me.vote;
     else if (!me?.hasVoted) myVote = null;
 
-    renderVoting({ ...votingEls, socket, currentRoom: room, onVote }, room, myVote, Boolean(me?.isSpectator));
+    renderVoting({ ...votingEls, onVote, isWaiting: isWaiting() }, room, myVote, Boolean(me?.isSpectator));
+  }
+
+  const isWaiting = () => !hasSeat && unconfirmed !== null;
+
+  function sendVote() {
+    // Without a seat the server drops it, so room-joined sends it again.
+    if (hasSeat && unconfirmed) socket.emit('vote', { roomId: urlRoomId, vote: unconfirmed.card });
   }
 
   function onVote(card) {
-    myVote = card;
+    if (!currentRoom) return;
+    myVote      = card;
+    unconfirmed = { card, round: currentRoom.round };
+    sendVote();
     selectVoteCard(cardDeck, card);
-    renderVoteStatus(votingEls, card);
+    renderVoteStatus(votingEls, card, isWaiting());
   }
 
   // Socket events
   socket.on('room-joined', ({ room, isMaster: joinedAsMaster, sessionToken }) => {
     isMaster = joinedAsMaster;
+    hasSeat  = true;
     setSessionToken(urlRoomId, sessionToken);
     document.getElementById('join-modal').classList.add('hidden');
     document.getElementById('room-ui').classList.remove('hidden');
     applyRoomState(room);
+    sendVote();
     isJoined = true;
     requestWakeLock();
   });
@@ -156,14 +178,24 @@ export function initRoomPage(socket, urlRoomId) {
   // which shares the reconnect token. The host did not remove anyone.
   socket.on('kicked', ({ reason } = {}) => {
     isJoined    = false;
+    hasSeat     = false;
     currentRoom = null;
     const moved = reason === 'superseded';
     toast(t(moved ? 'toast-superseded' : 'toast-kicked'), moved ? 'info' : 'error');
     setTimeout(() => { window.location.href = '/'; }, 2000);
   });
 
-  socket.on('error', ({ message }) => toast(message, 'error'));
+  socket.on('error', ({ message }) => {
+    toast(message, 'error');
+    // The vote may be what was refused: show what the server has.
+    if (hasSeat && unconfirmed) {
+      unconfirmed = null;
+      applyRoomState(currentRoom);
+    }
+  });
   socket.on('disconnect', () => {
+    hasSeat = false;
+    if (unconfirmed) renderVoteStatus(votingEls, myVote, true);
     onlineIndicator?.classList.add('is-offline');
     toast(t('toast-disconnect'), 'error');
   });

@@ -6,7 +6,7 @@
  *             deckType: string, deck: string[], revealed: boolean, theme: string,
  *             participants: Record<string,Participant>, displays: Set<string>,
  *             createdAt: number, lastParticipantAt?: number,
- *             previousRound?: { revealed: boolean, results: object[]|null }|null,
+ *             round?: number, previousRound?: { revealed: boolean, results: object[]|null }|null,
  *             disconnectTimer?: ReturnType<typeof setTimeout>,
  *             cleanupTimer?: ReturnType<typeof setTimeout>,
  *             masterGraceTimer?: ReturnType<typeof setTimeout>,
@@ -70,6 +70,7 @@ export function startNewRound(room) {
   room.revealed      = false;
   room.results       = null;
   room.previousRound = null;
+  room.round         = (room.round ?? 0) + 1;
   Object.values(room.participants).forEach(clearVote);
 }
 
@@ -105,6 +106,7 @@ export function undoNewRound(room) {
   }
   room.revealed      = revealed;
   room.results       = results;
+  room.round        -= 1;
   room.previousRound = null;
 }
 
@@ -191,6 +193,8 @@ export function sanitizeRoom(room, viewerSocketId = null) {
     revealed:   room.revealed,
     autoReveal: Boolean(room.autoReveal),
     canUndo:    Boolean(room.previousRound),
+    // Tells a client whether a card picked while offline still belongs here.
+    round:      room.round ?? 0,
     storyTitle: room.storyTitle || '',
     // The facilitator's look, which participants get unless they picked their
     // own (see set-room-theme).

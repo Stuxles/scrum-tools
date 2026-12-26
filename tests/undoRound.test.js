@@ -44,6 +44,7 @@ describe('Undoing a new round', () => {
     const started = onceEvent(s.screen, 'round-started');
     s.bob.emit('reset', { roomId: s.roomId });
     assert.deepStrictEqual(await started, { by: 'Bob' });
+    assert.strictEqual(rooms[s.roomId].round, 1);
 
     // A card for the next round, and a second press that must not replace what can be undone.
     await vote(s.alice, s.roomId, '3');
@@ -55,6 +56,7 @@ describe('Undoing a new round', () => {
     assert.deepStrictEqual(votesOf(room), { Alice: '5', Bob: '8' });
     assert.deepStrictEqual(room.results.map(p => p.vote), ['5', '8']);
     assert.strictEqual(room.canUndo, false);
+    assert.strictEqual(room.round, 0, 'the same round again');
   });
 
   test('halfway a round it keeps newer cards and follows a seat to its new connection', async () => {
