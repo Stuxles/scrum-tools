@@ -11,6 +11,7 @@ Scrum Poker separates three things that used to be bundled into one role: **who 
 | **Select / Deselect Estimation Cards** | ✅ Yes | ✅ Yes | ❌ (View only) | ❌ Not a person |
 | **Reveal All Votes (`reveal`)** | ✅ Yes | ❌ No | ❌ No | ✅ Yes |
 | **Start New Round (`reset`)** | ✅ Yes | ✅ After the reveal | ✅ After the reveal | ✅ Yes |
+| **Undo a New Round (`undo-reset`)** | ✅ Yes | ❌ No | ❌ No | ✅ Yes |
 | **Update Current Ticket / Story Title** | ✅ Yes (Live input) | ❌ Read-only banner | ❌ Read-only banner | ✅ Yes (Live input) |
 | **Change Card Deck (`change-deck`)** | ✅ Yes | ❌ No | ❌ No | ✅ Yes |
 | **Toggle Auto-Reveal** | ✅ Yes | ❌ No | ❌ No | ✅ Yes |

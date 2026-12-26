@@ -139,6 +139,8 @@ export const translations = {
 
     // Dynamic & Toasts
     'toast-new-round': 'Nieuwe ronde gestart',
+    'toast-new-round-by': '{name} is een nieuwe ronde gestart',
+    'undo-btn': 'Ongedaan maken',
     'toast-total-disagreement': '🔥 Niemand is het eens. Niemand. Succes met de discussie.',
     'toast-jackpot': '🎰 De automaat zegt: {card}',
     'toast-code-copied': 'Roomcode {id} gekopieerd ✓',
@@ -376,6 +378,8 @@ export const translations = {
 
     // Dynamic & Toasts
     'toast-new-round': 'New round started',
+    'toast-new-round-by': '{name} started a new round',
+    'undo-btn': 'Undo',
     'toast-total-disagreement': '🔥 Nobody agrees. Nobody. Good luck with that.',
     'toast-jackpot': '🎰 The machine says: {card}',
     'toast-code-copied': 'Room code {id} copied ✓',

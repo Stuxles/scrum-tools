@@ -18,7 +18,7 @@ import { fetchQr }            from '../room/qr-module.js';
 import { initQuickActions }   from '../room/quick-actions.js';
 import { eligibleVoters, isLobby } from '../utils/stats.js';
 import { openModal, closeModal } from '../utils/modal.js';
-import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts, showNextStep } from '../room/shared-controls.js';
+import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts, initUndoRound, showNextStep } from '../room/shared-controls.js';
 
 export function initPresenterPage(socket, urlRoomId) {
   if (!urlRoomId) {
@@ -126,6 +126,8 @@ export function initPresenterPage(socket, urlRoomId) {
 
   revealBtn.addEventListener('click', () => emitRoom('reveal'));
   resetBtn.addEventListener('click',  () => emitRoom('reset'));
+
+  initUndoRound({ socket, onUndo: () => emitRoom('undo-reset') });
 
   // Unlike the other options this one belongs to the room, so it renders from
   // room state.

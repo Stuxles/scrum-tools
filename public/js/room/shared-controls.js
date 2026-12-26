@@ -180,6 +180,22 @@ export function maybeCelebrateReveal(round, { chaosToastDuration } = {}) {
 }
 
 /**
+ * Tell whoever runs the room that a new round started, with a button to take it
+ * back.
+ * @param {{ socket: import('socket.io-client').Socket, onUndo: () => void }} opts
+ */
+export function initUndoRound({ socket, onUndo }) {
+  let shown;
+  socket.on('round-started', ({ by }) => {
+    shown?.remove();
+    shown = toast(by ? t('toast-new-round-by', { name: by }) : t('toast-new-round'), 'info', 10000,
+      { label: t('undo-btn'), onClick: onUndo });
+  });
+  // Somebody else undid it, or there is a newer round to protect.
+  socket.on('room-state', ({ room }) => { if (!room.canUndo) shown?.remove(); });
+}
+
+/**
  * After the reveal a new round is the only step left, so that button takes the
  * accent colour and Reveal steps aside.
  * @param {HTMLElement} revealBtn

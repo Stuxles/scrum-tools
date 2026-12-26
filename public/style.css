@@ -295,6 +295,14 @@ select.input optgroup { background: var(--bg-raised); color: var(--text-500); fo
   font-weight: 500;
   animation: toastIn 0.3s ease, toastOut 0.3s ease calc(var(--toast-life) - 0.3s) forwards;
 }
+.toast:has(.btn) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 8px 8px 20px;
+  pointer-events: auto;
+}
+.toast .btn { flex: none; }
 /* Opaque, because a toast can land on top of anything. */
 .toast-error, .toast-success, .toast-info {
   background: color-mix(in srgb, var(--toast-tint) 18%, var(--bg-raised));

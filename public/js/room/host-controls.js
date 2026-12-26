@@ -5,7 +5,7 @@ import { t }               from '../utils/i18n.js';
 import { eligibleVoters }  from '../utils/stats.js';
 import { toast }           from '../utils/toast.js';
 import { initQrModule }    from './qr-module.js';
-import { initDeckModal, initFacilitatorShortcuts, getDeckLabel, showNextStep } from './shared-controls.js';
+import { initDeckModal, initFacilitatorShortcuts, initUndoRound, getDeckLabel, showNextStep } from './shared-controls.js';
 
 /**
  * @param {object} opts
@@ -51,7 +51,6 @@ export function initHostControls({ socket, roomId, getRoom, isHost, onVotesClear
     isRevealing = false;
     onVotesCleared();
     socket.emit('reset', { roomId: room.id });
-    toast(t('toast-new-round'), 'success');
   }
 
   function toggleAutoReveal() {
@@ -78,6 +77,8 @@ export function initHostControls({ socket, roomId, getRoom, isHost, onVotesClear
   document.getElementById('sm-change-deck-btn').addEventListener('click', deckModal.open);
   headerDeckBtn.addEventListener('click', deckModal.open);
   document.getElementById('mobile-deck-btn').addEventListener('click', deckModal.open);
+
+  initUndoRound({ socket, onUndo: () => socket.emit('undo-reset', { roomId }) });
 
   initFacilitatorShortcuts({
     canAct:   () => Boolean(isHost() && getRoom()),

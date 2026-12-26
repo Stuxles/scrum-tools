@@ -68,6 +68,10 @@ sequenceDiagram
     S-->>SM: broadcast('room-state', resetRoom)
     S-->>A: broadcast('room-state', resetRoom)
     S-->>B: broadcast('room-state', resetRoom)
+    S-->>P: emit('round-started', { by: 'SM' })
+    Note over P: Toast with an undo button for 10 seconds (also for the host)
+    P->>S: emit('undo-reset', { roomId })
+    Note over S: undoNewRound(): the previous votes and results are back.<br/>Possible until the next reveal or deck change.
 ```
 
 ---
