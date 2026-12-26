@@ -59,8 +59,6 @@
   border: var(--t-edge-w) solid var(--glass-border);
   box-shadow: var(--t-panel-shadow);
 }
-:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-bar   { background: var(--bg-surface); }
-:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-panel { background: var(--bg-raised); }
 :is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .tab-btn.active::after { background: var(--t-fill); }
 :is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .results-stats,
 :is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .vote-status-bar:not(.voted-state),
@@ -77,15 +75,6 @@
 }
 :is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .input:focus {
   border-color: var(--purple-500);
-  box-shadow: 0 0 0 3px var(--accent-glow2);
-}
-:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) select.input option {
-  background: var(--bg-raised);
-  color: var(--text-100);
-}
-:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) select.input optgroup {
-  background: var(--bg-raised);
-  color: var(--text-500);
 }
 :is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .create-mode-option {
   background: var(--t-field);
@@ -128,9 +117,6 @@
 :is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .room-code-pill { font-family: var(--font-mono); }
 
 /* Bars */
-:is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-track, .vote-progress-track, .presenter-progress .progress-track) {
-  background: var(--t-track);
-}
 :is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) :is(.dist-bar-fill, .vote-progress-fill, .presenter-progress .progress-fill) {
   background: var(--t-fill);
 }
@@ -140,10 +126,6 @@
   background: var(--t-avatar-bg);
   color: var(--t-avatar-ink);
   border-radius: var(--t-avatar-radius);
-}
-/* Not on a phone, where the badge has colours of its own (style.css). */
-@media (min-width: 701px) {
-  :is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .participant-status.not-voted { background: var(--t-track); }
 }
 :is([data-theme|="flow"], [data-theme="table"], [data-theme="paper"], [data-theme="blueprint"]) .online-dot { box-shadow: none; }
 

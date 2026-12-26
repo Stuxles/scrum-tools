@@ -52,6 +52,18 @@
   --amber:  #fbbf24;
   --red:    #f87171;
   --blue:   #60a5fa;
+  /* Channels for a tint behind them. A theme with a darker green or red for text
+     keeps these, because a tint of the dark one looks grey. */
+  --green-rgb: 52,211,153;
+  --red-rgb:   248,113,113;
+
+  /* The empty part of a bar, and the badge of someone still thinking. */
+  --t-track: rgba(255,255,255,0.06);
+
+  /* What changes on hover, press and select. Not `all`: that also animates the
+     focus ring. */
+  --t-state: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+    box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
 
   /* Type, by role. The card faces, the hero and the presenter screen scale with
      their own space and set their own size. */
@@ -170,7 +182,7 @@ body {
   font-family: inherit;
   font-size: var(--fs-ui);
   font-weight: 600;
-  transition: all 0.2s ease;
+  transition: var(--t-state);
   white-space: nowrap;
   user-select: none;
   justify-content: center;
@@ -198,12 +210,12 @@ body {
 }
 
 .btn-danger {
-  background: rgba(248,113,113,0.12);
-  border: 1px solid rgba(248,113,113,0.25);
+  background: rgba(var(--red-rgb),0.12);
+  border: 1px solid rgba(var(--red-rgb),0.25);
   color: var(--red);
 }
 .btn-danger:hover:not(:disabled) {
-  background: rgba(248,113,113,0.2);
+  background: rgba(var(--red-rgb),0.2);
 }
 
 .btn-icon {
@@ -824,11 +836,11 @@ html.australia-mode body {
   font-size: var(--fs-ui);
 }
 .participant-status.voted {
-  background: rgba(52,211,153,0.15);
+  background: rgba(var(--green-rgb),0.15);
   color: var(--green);
 }
 .participant-status.not-voted {
-  background: rgba(255,255,255,0.05);
+  background: var(--t-track);
   color: var(--text-500);
 }
 .participant-status.revealed-vote {
@@ -941,7 +953,7 @@ html.australia-mode body {
   font-weight: 700;
   color: var(--text-300);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: var(--t-state);
   user-select: none;
   position: relative;
   overflow: hidden;
@@ -1017,8 +1029,8 @@ html.australia-mode body {
   margin-bottom: 4px;
 }
 .vote-status-bar.voted-state {
-  border-color: rgba(52,211,153,0.3);
-  background: rgba(52,211,153,0.07);
+  border-color: rgba(var(--green-rgb),0.3);
+  background: rgba(var(--green-rgb),0.07);
   color: var(--green);
 }
 
@@ -1062,7 +1074,7 @@ html.australia-mode body {
   width: 200px;
   height: 26px;
   line-height: 1;
-  transition: all 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, width 0.2s;
   font-family: inherit;
 }
 .story-title-input:focus {
@@ -1327,7 +1339,7 @@ html.australia-mode body {
 .dist-bar-track {
   flex: 1;
   height: 8px;
-  background: rgba(255,255,255,0.06);
+  background: var(--t-track);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -1459,7 +1471,7 @@ html.australia-mode body {
 }
 .vote-progress-track {
   height: 6px;
-  background: rgba(255,255,255,0.06);
+  background: var(--t-track);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -1654,6 +1666,7 @@ html.australia-mode body {
   --glass:        rgba(255,255,255,0.72);
   --glass-border: rgba(0,0,0,0.09);
   --glass-hover:  rgba(255,255,255,0.92);
+  --t-track:      rgba(0,0,0,0.06);
 
   --text-100: #111827;
   --text-300: #374151;
@@ -1691,15 +1704,9 @@ html.australia-mode body {
 
 [data-theme="light"] .room-header {
   background: rgba(244,245,251,0.92);
-  border-bottom-color: var(--glass-border);
 }
-[data-theme="light"] .participants-panel {
+[data-theme="light"] :is(.participants-panel, .sm-panel) {
   background: rgba(236,238,248,0.85);
-  border-right-color: var(--glass-border);
-}
-[data-theme="light"] .sm-panel {
-  background: rgba(236,238,248,0.85);
-  border-left-color: var(--glass-border);
 }
 [data-theme="light"] .participant-item:hover { background: rgba(0,0,0,0.04); }
 [data-theme="light"] .room-code-pill {
@@ -1709,16 +1716,11 @@ html.australia-mode body {
 [data-theme="light"] .input {
   background: rgba(255,255,255,0.9);
   border-color: rgba(0,0,0,0.12);
-  color: var(--text-100);
 }
 [data-theme="light"] .input:focus { border-color: var(--purple-500); }
-[data-theme="light"] .story-title-input { background: #ffffff; color: var(--text-100); }
-[data-theme="light"] select.input option { background: #fff; color: #111; }
-[data-theme="light"] select.input optgroup { background: #fff; color: #6b7280; }
+[data-theme="light"] .story-title-input { background: #ffffff; }
 [data-theme="light"] .vote-card {
   background: #ffffff;
-  border-color: rgba(0,0,0,0.10);
-  color: var(--text-300);
   box-shadow: 0 2px 8px rgba(0,0,0,0.07);
 }
 [data-theme="light"] .vote-card:hover:not(.selected):not(.disabled) {
@@ -1730,38 +1732,24 @@ html.australia-mode body {
 [data-theme="light"] .results-stats {
   background: rgba(255,255,255,0.8);
 }
-[data-theme="light"] :is(.dist-bar-track, .vote-progress-track, .presenter-progress .progress-track) { background: rgba(0,0,0,0.06); }
 [data-theme="light"] .modal-overlay { background: rgba(244,245,251,0.75); }
 [data-theme="light"] .modal-box {
-  background: #ffffff;
-  border-color: var(--glass-border);
   box-shadow: 0 20px 60px rgba(0,0,0,0.14);
 }
-[data-theme="light"] .tab-bar   { background: #eceef8; }
-[data-theme="light"] .tab-panel { background: #ffffff; }
 [data-theme="light"] .index-card {
   background: rgba(255,255,255,0.85);
   box-shadow: 0 20px 60px rgba(0,0,0,0.10);
 }
-[data-theme="light"] .qr-section { background: rgba(255,255,255,0.7); }
 [data-theme="light"] ::-webkit-scrollbar-thumb       { background: rgba(0,0,0,0.12); }
 [data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.20); }
 [data-theme="light"] .mobile-sm-bar {
   background: rgba(244,245,251,0.97);
-  border-top-color: var(--glass-border);
 }
 [data-theme="light"] .btn-secondary {
   background: rgba(0,0,0,0.05);
-  border-color: rgba(0,0,0,0.10);
-  color: var(--text-300);
 }
 [data-theme="light"] .btn-secondary:hover:not(:disabled) {
   background: rgba(0,0,0,0.09);
-  color: var(--text-100);
-}
-[data-theme="light"] .vote-status-bar {
-  background: rgba(255,255,255,0.7);
-  border-color: rgba(0,0,0,0.10);
 }
 
 /* Theme & Language toggle buttons */
@@ -1777,7 +1765,7 @@ html.australia-mode body {
   align-items: center;
   justify-content: center;
   font-size: var(--fs-body);
-  transition: all 0.2s;
+  transition: var(--t-state);
   flex-shrink: 0;
 }
 .lang-toggle:hover { background: var(--glass-hover); color: var(--text-100); }
@@ -2240,7 +2228,7 @@ html.australia-mode body {
   margin-top: 14px;
   height: 12px;
   border-radius: var(--r-full);
-  background: rgba(255,255,255,0.07);
+  background: var(--t-track);
   overflow: hidden;
 }
 .presenter-progress .progress-fill {
