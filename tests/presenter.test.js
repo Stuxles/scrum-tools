@@ -380,10 +380,24 @@ describe('Presenter screens (displays are not participants)', () => {
     bob.emit('vote', { roomId, vote: '5' });
     bob.emit('reveal', { roomId });
     bob.emit('change-deck', { roomId, deckType: 'tshirt' });
+    bob.emit('reset', { roomId });
     await new Promise(r => setTimeout(r, 120));
 
     assert.strictEqual(rooms[roomId].revealed, false, 'a plain participant may not reveal');
     assert.strictEqual(rooms[roomId].deckType, 'standard', 'nor change the deck');
+    assert.strictEqual(rooms[roomId].participants[bob.id].vote, '5', 'nor wipe a round that is still open');
+
+    alice.emit('reveal', { roomId });
+    await waitForRoomState(bob, (r) => r.revealed);
+    const next = waitForRoomState(alice, (r) => !r.revealed);
+    creator.emit('reset', { roomId });
+    bob.emit('update-name', { roomId, name: 'Bobby' });
+    await waitForRoomState(alice, (r) => r.participants.some(p => p.name === 'Bobby'));
+    assert.strictEqual(rooms[roomId].revealed, true, 'someone outside the room may not either');
+
+    bob.emit('reset', { roomId });
+    await next;
+    assert.strictEqual(rooms[roomId].participants[bob.id].hasVoted, false, 'after the reveal anyone may move on');
   });
 
   test('opening a screen never disturbs the seats already in the room', async () => {

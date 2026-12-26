@@ -180,6 +180,19 @@ export function maybeCelebrateReveal(round, { chaosToastDuration } = {}) {
 }
 
 /**
+ * After the reveal a new round is the only step left, so that button takes the
+ * accent colour and Reveal steps aside.
+ * @param {HTMLElement} revealBtn
+ * @param {HTMLElement} resetBtn
+ * @param {boolean}     revealed
+ */
+export function showNextStep(revealBtn, resetBtn, revealed) {
+  revealBtn.classList.toggle('hidden', revealed);
+  resetBtn.classList.toggle('btn-primary', revealed);
+  resetBtn.classList.toggle('btn-secondary', !revealed);
+}
+
+/**
  * Keyboard shortcuts for facilitators (Scrum Master on the room page, or
  * anyone at the presenter screen):
  *   - `R`: Reveal votes

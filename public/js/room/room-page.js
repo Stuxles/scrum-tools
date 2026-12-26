@@ -43,6 +43,7 @@ export function initRoomPage(socket, urlRoomId) {
   const onlineIndicator  = headerOnline.closest('.online-indicator');
   const participantsList = document.getElementById('participants-list');
   const cardDeck         = document.getElementById('card-deck');
+  const nextRoundBtn     = document.getElementById('next-round-btn');
 
   const votingEls = {
     cardDeck,
@@ -104,6 +105,7 @@ export function initRoomPage(socket, urlRoomId) {
     const round = room.results ? { ...room, participants: room.results } : room;
     renderResults(resultsEls, round);
     quickActions.render(round, isMaster);
+    nextRoundBtn.classList.toggle('hidden', isMaster);
 
     if (!hasCelebrated) {
       maybeCelebrateReveal(round);
@@ -185,6 +187,8 @@ export function initRoomPage(socket, urlRoomId) {
       releaseWakeLock();
     }
   });
+
+  nextRoundBtn.addEventListener('click', () => socket.emit('reset', { roomId: urlRoomId }));
 
   document.getElementById('header-room-code').addEventListener('click', () => {
     copyToClipboard(urlRoomId, () => toast(t('toast-code-copied', { id: urlRoomId }), 'success'));

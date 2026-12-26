@@ -18,7 +18,7 @@ import { fetchQr }            from '../room/qr-module.js';
 import { initQuickActions }   from '../room/quick-actions.js';
 import { eligibleVoters, isLobby } from '../utils/stats.js';
 import { openModal, closeModal } from '../utils/modal.js';
-import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts } from '../room/shared-controls.js';
+import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts, showNextStep } from '../room/shared-controls.js';
 
 export function initPresenterPage(socket, urlRoomId) {
   if (!urlRoomId) {
@@ -274,6 +274,7 @@ export function initPresenterPage(socket, urlRoomId) {
     progressWrap.classList.toggle('hidden', !hasPeople);
 
     revealBtn.disabled = room.revealed || voted === 0;
+    showNextStep(revealBtn, resetBtn, room.revealed);
 
     tableWrap.classList.toggle('hidden', !hasPeople || room.revealed);
     if (!room.revealed) {

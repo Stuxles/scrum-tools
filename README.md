@@ -25,7 +25,7 @@ A modern, interactive, and real-time **Scrum Poker web application** designed fo
 - **👑 Facilitator Controls** — from the presenter screen *and* from the host's own device:
   - Progress bar with live voting status (*e.g., 4/5 voted*).
   - **Reveal** (one-time action per round to prevent accidental double-clicks).
-  - **New Round / Reset** (clears votes for all participants).
+  - **New Round / Reset** (clears votes for all participants). After a reveal every phone has a **Next round** button too, so the team never waits for a facilitator who forgot.
   - Keyboard shortcuts for the host and on the presenter screen: `R` reveals, `N` starts a new round.
   - Deck changes, the current ticket title and auto-reveal.
   - Participant management (kick members, or hand the host role to someone else).

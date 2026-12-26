@@ -143,7 +143,7 @@ body {
   .results-cards-grid.is-flipping-in .result-card,
   .results-cards-grid.is-flipping-in ~ .results-stats :is(*, .dist-bar-fill),
   .participant-status.revealed-vote,
-  .quick-actions { animation: none !important; }
+  .quick-actions, .next-round-btn { animation: none !important; }
 }
 
 /* Glass Panel */
@@ -1080,6 +1080,18 @@ html.australia-mode body {
 }
 .participant-status.revealed-vote,
 .quick-actions { animation: fadeIn 0.25s ease var(--reveal-time) backwards; }
+/* Stays in sight while the results scroll. `visibility` in the keyframe keeps a
+   late tap on a card from landing here before the results are in. */
+.next-round-btn {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  align-self: center;
+  width: min(100%, 320px);
+  min-height: 48px;
+  animation: nextRoundIn 0.25s ease var(--reveal-time) backwards;
+}
+@keyframes nextRoundIn { from { opacity: 0; visibility: hidden; } }
 @keyframes settleIn { from { opacity: 0; transform: translateY(8px); } }
 @keyframes barGrow  { from { transform: scaleX(0); } }
 

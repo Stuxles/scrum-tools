@@ -1,4 +1,4 @@
-/** Running the session: every command here is open to the host and to presenter screens. */
+/** Running the session: open to the host and to presenter screens, plus a new round for everyone. */
 
 import { rooms, canControlRoom, startNewRound } from '../../store/rooms.js';
 import { DECKS, DECK_MIN_CARDS, parseCustomDeck, parseRoomTheme } from '../../config.js';
@@ -20,11 +20,18 @@ export function handleReveal(socket, { roomId }) {
   broadcastRoomState(roomId);
 }
 
-/** @param {import('socket.io').Socket} socket */
+/**
+ * Start a new round (`reset`). Once the cards are on the table anyone in the
+ * room may move on, so the team never waits for a facilitator who forgot.
+ *
+ * @param {import('socket.io').Socket} socket
+ */
 export function handleReset(socket, { roomId }) {
   roomId = normalizeRoomId(roomId);
   const room = rooms[roomId];
-  if (!room || !canControlRoom(room, socket.id)) return;
+  if (!room) return;
+  const mayMoveOn = room.revealed && room.participants[socket.id];
+  if (!mayMoveOn && !canControlRoom(room, socket.id)) return;
 
   info('reset', `${roomId}: new round`);
   startNewRound(room);

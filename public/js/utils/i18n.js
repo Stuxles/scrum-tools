@@ -122,6 +122,7 @@ export const translations = {
     'sm-section-actions': 'Acties',
     'sm-reveal-btn': 'Reveal',
     'sm-reset-btn': 'Nieuwe ronde',
+    'next-round-btn': 'Volgende ronde',
     // The presenter's own labels: it carries the glyph in a separate element
     // so it can drop the label in the collapsed rail.
     'sm-reveal-label': 'Reveal',
@@ -360,6 +361,7 @@ export const translations = {
     'sm-section-actions': 'Actions',
     'sm-reveal-btn': 'Reveal',
     'sm-reset-btn': 'New round',
+    'next-round-btn': 'Next round',
     'sm-reveal-label': 'Reveal',
     'sm-reset-label': 'New round',
     'sm-auto-reveal': 'Auto-reveal',
