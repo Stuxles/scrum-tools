@@ -7,6 +7,7 @@
 
 import { toast }                    from '../utils/toast.js';
 import { getSavedName, saveName }   from '../utils/preferences.js';
+import { showFieldError }           from '../utils/fieldError.js';
 import { t }                        from '../utils/i18n.js';
 import { roomThemeKey }             from '../theme.js';
 import { normalizeRoomCode }        from '../utils/roomCode.js';
@@ -112,8 +113,7 @@ export function initIndexPage(socket, urlRoomId) {
 
     const seatMeHere = modeHere.checked;
     if (seatMeHere && !createName.value.trim()) {
-      toast(t('toast-enter-name'), 'error');
-      createName.focus();
+      showFieldError(createName, t('toast-enter-name'));
       return;
     }
 
@@ -121,8 +121,7 @@ export function initIndexPage(socket, urlRoomId) {
     if (deckType === 'custom') {
       custom = parseCardList(customCards.value);
       if (custom.length < MIN_CUSTOM_CARDS) {
-        toast(t('toast-min-cards'), 'error');
-        customCards.focus();
+        showFieldError(customCards, t('toast-min-cards'));
         return;
       }
     }
@@ -176,17 +175,13 @@ export function initIndexPage(socket, urlRoomId) {
     try {
       const res = await fetch(`/api/rooms/${encodeURIComponent(code)}`);
       if (res.ok) { window.location.href = url; return; }
-      fail(t(res.status === 404 ? 'toast-room-not-found' : 'toast-server-offline', { id: code }));
+      if (res.status === 404) showFieldError(input, t('toast-room-not-found', { id: code }));
+      else toast(t('toast-server-offline'), 'error');
     } catch {
-      fail(t('toast-server-offline'));
+      toast(t('toast-server-offline'), 'error');
     }
-
-    function fail(message) {
-      toast(message, 'error');
-      btn.disabled    = false;
-      btn.textContent = t(btnKey);
-      input.focus();
-    }
+    btn.disabled    = false;
+    btn.textContent = t(btnKey);
   }
 
   // Join room
@@ -194,8 +189,8 @@ export function initIndexPage(socket, urlRoomId) {
     const name = joinName.value.trim();
     const code = normalizeRoomCode(joinCodeInput.value);
 
-    if (!name) { toast(t('toast-enter-name'), 'error'); joinName.focus();      return; }
-    if (!code) { toast(t('toast-enter-code'), 'error'); joinCodeInput.focus(); return; }
+    if (!name) { showFieldError(joinName, t('toast-enter-name')); return; }
+    if (!code) { showFieldError(joinCodeInput, t('toast-enter-code')); return; }
 
     saveName(name);
     openRoom({ code, btn: joinBtn, btnKey: 'btn-join', input: joinCodeInput, url: `/room.html?id=${encodeURIComponent(code)}&autojoin=1` });
@@ -209,7 +204,7 @@ export function initIndexPage(socket, urlRoomId) {
   // Present an existing room
   function doPresent() {
     const code = normalizeRoomCode(presentCode.value);
-    if (!code) { toast(t('toast-enter-code'), 'error'); presentCode.focus(); return; }
+    if (!code) { showFieldError(presentCode, t('toast-enter-code')); return; }
     openRoom({ code, btn: presentBtn, btnKey: 'btn-present', input: presentCode, url: `/presenter.html?id=${encodeURIComponent(code)}` });
   }
 

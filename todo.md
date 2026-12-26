@@ -14,16 +14,10 @@ and why. Completed items are at the bottom.
 
 ## 🎯 Features
 
-### 1. Round history + export
-**Value: high.** Today every "new round" wipes the results without keeping
-anything. A team that estimates 10 stories has nothing to show afterwards.
-
-- Log per round: `storyTitle`, individual votes, average/median, timestamp.
-- Visible in a panel or modal for the Scrum Master.
-- A "Copy as Markdown" / "Download as CSV" button, for the sprint notes.
-- Builds directly on the existing `storyTitle` feature.
-- Watch out: keeping history in memory per room means it disappears on a
-  restart (see #5).
+### 1. Round history: what is still open
+**Value: low.** The rounds can be viewed and copied as a Markdown table (see
+**Done**). Not built: a CSV download, timestamps, and the estimate the team
+agreed on (see "Agreed estimate" below).
 
 ### 3. Per-round timer
 **Value: medium.** The classic planning-poker feature for keeping discussions
@@ -151,6 +145,23 @@ participant list, the stats block, the header and the QR panel. At
 ---
 
 ## ✅ Done
+
+### The rest of the design critique (December 2026)
+
+- **Round history.** Every revealed round is kept per room (at most 200, in
+  memory). The options modal lists them and copies them as a Markdown table.
+  Undoing a new round takes it out again. Served by `GET /api/rooms/:id/history`
+  on request, because in the room state it would go out with every vote.
+- **The issue title** is cleared by the round after a reveal, is confirmed only
+  once the server has it, and shows on a phone too.
+- **Presenter on a laptop.** A long room name is cut off instead of pushing the
+  buttons to a second row, many different votes go in two columns, and cards and
+  names are larger where there is room.
+- **QR codes** are dark on light in every theme, with the standard margin of 4.
+- **Forms** say what is wrong under the field.
+- **Cards without a number** say what they mean, controls use line icons
+  (`public/icons.svg`), and the row buttons in the participants list are one tab
+  stop, with the arrow keys to move between them.
 
 ### After the reveal, and clearer joining (December 2026)
 

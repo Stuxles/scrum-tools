@@ -25,6 +25,7 @@ A modern, interactive, and real-time **Scrum Poker web application** designed fo
 - **👑 Facilitator Controls** — from the presenter screen *and* from the host's own device:
   - Progress bar with live voting status (*e.g., 4/5 voted*).
   - **Reveal** (one-time action per round to prevent accidental double-clicks). The button shows how many votes are in while someone is missing, and whoever was too late can still add a card.
+  - **Rounds so far**: view every revealed round from the settings, and copy them as a Markdown table.
   - **New Round / Reset** (clears votes for all participants). After a reveal every phone has a **Next round** button too, so the team never waits for a facilitator who forgot. Started one by accident? The presenter screen and the host can undo it, votes included.
   - Keyboard shortcuts for the host and on the presenter screen: `R` reveals, `N` starts a new round.
   - Deck changes, the current ticket title and auto-reveal.
@@ -151,6 +152,7 @@ npm test
 | `tests/presenter.test.js` | **Presenter screens** | `watch-room` attaches a display without seating anyone, displays stay out of `room.participants`, see no votes before the reveal, and may still drive the room (`canControlRoom`) while a plain participant may not. Also covers multiple screens on one room, `room-closed`, a screen keeping the room alive after the last participant leaves (for two hours at most), and the per-room screen cap. |
 | `tests/undoRound.test.js` | **Undoing a new round** | Restores votes and results, keeps cards picked since, survives a reconnect, and stays with the host and presenter screens |
 | `tests/lateVote.test.js` | **Late votes, namesakes & spread** | A missing card can be added after the reveal but never changed, two people with one name get a number, and how far the estimates are apart |
+| `tests/roundHistory.test.js` | **Round history** | Which rounds are kept, the issue title across rounds and undo, the limit, and the Markdown table |
 | `tests/robustness.test.js` | **Resilience / Hardening** | Malformed & missing socket payloads, prototype-key room IDs (`__proto__`, `constructor`, …) and `roomId` case-normalization — proving a single bad client message can never crash the server. |
 | `tests/rateLimiter.test.js` | **REST Rate Limiting** | Per-IP fixed-window limiter: requests under quota pass, exceeding it returns `429` with `Retry-After`, the window resets, and separate IPs are tracked independently. |
 | `tests/roomId.test.js` | **Room Codes** | `generateRoomId` only emits the curated Crockford Base32 alphabet (no ambiguous `I`/`L`/`O`/`U`), is always uppercase, and produces distinct codes; `normalizeRoomId` trims/uppercases correctly. |

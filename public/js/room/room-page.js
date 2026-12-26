@@ -12,6 +12,7 @@ import { toast }              from '../utils/toast.js';
 import { requestWakeLock, releaseWakeLock } from '../utils/wakeLock.js';
 import { initHostControls }   from './host-controls.js';
 import { initJoinFlow }       from './join-flow.js';
+import { initHistory } from './history.js';
 import { initQuickActions }   from './quick-actions.js';
 import { renderResults }      from './render-results.js';
 import { renderParticipants } from './render-users.js';
@@ -81,6 +82,7 @@ export function initRoomPage(socket, urlRoomId) {
     isHost:         () => isMaster,
     onVotesCleared: () => { myVote = null; unconfirmed = null; },
   });
+  initHistory(urlRoomId);
   const joinFlow      = initJoinFlow(socket, urlRoomId);
 
   // Rendering

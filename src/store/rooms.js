@@ -6,7 +6,8 @@
  *             deckType: string, deck: string[], revealed: boolean, theme: string,
  *             participants: Record<string,Participant>, displays: Set<string>,
  *             createdAt: number, lastParticipantAt?: number,
- *             round?: number, previousRound?: { revealed: boolean, results: object[]|null }|null,
+ *             round?: number, previousRound?: { revealed: boolean, results: object[]|null, storyTitle?: string }|null,
+ *             history?: Array<{ storyTitle: string, votes: Array<{ name: string, vote: string }> }>,
  *             disconnectTimer?: ReturnType<typeof setTimeout>,
  *             cleanupTimer?: ReturnType<typeof setTimeout>,
  *             masterGraceTimer?: ReturnType<typeof setTimeout>,
@@ -62,11 +63,32 @@ export function clearVote(participant) {
   participant.hasVoted = false;
 }
 
+/** Bounds the memory of one room. Nobody estimates this many issues in a session. */
+const MAX_HISTORY = 200;
+
+/** @param {Room} room */
+function currentOutcome(room) {
+  return {
+    storyTitle: room.storyTitle || '',
+    votes: room.results.filter(p => p.hasVoted).map(({ name, vote }) => ({ name, vote })),
+  };
+}
+
+/**
+ * Every revealed round so far, the one on the table included.
+ * @param {Room} room
+ */
+export function roundHistory(room) {
+  const past = room.history ?? [];
+  return room.revealed && room.results ? [...past, currentOutcome(room)] : past;
+}
+
 /**
  * Hide the results and wipe every vote.
  * @param {Room} room
  */
 export function startNewRound(room) {
+  room.history       = roundHistory(room).slice(-MAX_HISTORY);
   room.revealed      = false;
   room.results       = null;
   room.previousRound = null;
@@ -85,10 +107,11 @@ export function startUndoableRound(room) {
   const seats = Object.values(room.participants);
   if (!room.revealed && !seats.some(p => p.hasVoted)) return false;
 
-  const previousRound = { revealed: room.revealed, results: room.results ?? null };
+  const previousRound = { revealed: room.revealed, results: room.results ?? null, storyTitle: room.storyTitle };
   for (const p of seats) p.previousVote = p.vote;
   startNewRound(room);
   room.previousRound = previousRound;
+  if (previousRound.revealed) room.storyTitle = ''; // estimated, so the next cards are for another issue
   return true;
 }
 
@@ -98,7 +121,7 @@ export function startUndoableRound(room) {
  * @param {Room} room
  */
 export function undoNewRound(room) {
-  const { revealed, results } = room.previousRound;
+  const { revealed, results, storyTitle } = room.previousRound;
   for (const p of Object.values(room.participants)) {
     if (p.isSpectator || (!revealed && p.hasVoted)) continue;
     p.vote     = p.previousVote ?? null;
@@ -106,6 +129,10 @@ export function undoNewRound(room) {
   }
   room.revealed      = revealed;
   room.results       = results;
+  if (revealed) {
+    room.storyTitle = storyTitle;
+    room.history.pop();
+  }
   room.round        -= 1;
   room.previousRound = null;
 }

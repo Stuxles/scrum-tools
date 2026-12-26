@@ -3,6 +3,7 @@
 import { t } from '../utils/i18n.js';
 import { toast } from '../utils/toast.js';
 import { confirmDialog } from '../utils/modal.js';
+import { icon } from '../utils/icons.js';
 
 /**
  * Rows are updated in place, keyed by participant id. A room-state arrives on
@@ -43,6 +44,29 @@ export function renderParticipants(participantsList, room, socket, caps = {}) {
 
   // Whatever is left in the map is no longer in the room.
   for (const li of existing.values()) li.remove();
+
+  keepOneTabStop(participantsList);
+}
+
+const actionsIn = (list) => [...list.querySelectorAll('.transfer-btn, .kick-btn')];
+
+/** Tab enters the row buttons once and the arrows move between them, or a team of twelve is twelve stops. */
+function keepOneTabStop(list, wanted = null) {
+  const buttons = actionsIn(list);
+  const stop    = wanted ?? buttons.find(b => b.tabIndex === 0 && b === document.activeElement) ?? buttons[0];
+  for (const b of buttons) b.tabIndex = b === stop ? 0 : -1;
+  if (list._arrowsBound) return;
+  list._arrowsBound = true;
+  list.addEventListener('keydown', (e) => {
+    const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
+    const all  = actionsIn(list);
+    const at   = all.indexOf(document.activeElement);
+    if (!step || at === -1) return;
+    e.preventDefault();
+    const next = all[(at + step + all.length) % all.length];
+    keepOneTabStop(list, next);
+    next.focus();
+  });
 }
 
 /**
@@ -77,7 +101,8 @@ function createRow(participantsList, socket) {
   youText.className = 'participant-name-you';
   youText.style.color = 'var(--purple-300)';
   const crown = document.createElement('span');
-  crown.className = 'participant-name-crown';
+  crown.className = 'participant-name-crown hidden';
+  crown.append(icon('crown'));
 
   nameRow.append(nameText, youText, crown);
 
@@ -92,7 +117,7 @@ function createRow(participantsList, socket) {
 
   const transferBtn = document.createElement('button');
   transferBtn.className = 'btn btn-secondary btn-icon transfer-btn';
-  transferBtn.textContent = '👑';
+  transferBtn.append(icon('crown'));
   transferBtn.addEventListener('click', async () => {
     const { id, name, roomId } = li.dataset;
     if (await confirmDialog(t('confirm-transfer-sm', { name }), { title: t('confirm-transfer-title'), confirmText: t('confirm-transfer-ok') })) {
@@ -160,7 +185,7 @@ function updateRow(li, p, room, isSelf, { canKick, canTransfer }) {
   const nameRow = li.querySelector('.participant-name');
   setText(nameRow.children[0], name);
   setText(nameRow.children[1], isSelf ? ` ${t('user-you')}` : '');
-  setText(nameRow.children[2], p.isMaster ? ' 👑' : '');
+  nameRow.children[2].classList.toggle('hidden', !p.isMaster);
 
   setText(
     li.querySelector('.participant-role'),
@@ -173,7 +198,7 @@ function updateRow(li, p, room, isSelf, { canKick, canTransfer }) {
   let statusTitle;
   if (p.isSpectator) {
     statusClass = 'spectator-mode';
-    statusText  = '👁️';
+    statusText  = '';
     statusTitle = t('role-spectator');
   } else if (room.revealed && p.hasVoted) {
     statusClass = 'revealed-vote';
@@ -192,6 +217,7 @@ function updateRow(li, p, room, isSelf, { canKick, canTransfer }) {
     status.className = `participant-status ${statusClass}`;
   }
   setText(status, statusText);
+  if (p.isSpectator && !status.firstChild) status.append(icon('eye'));
   setAttr(status, 'title', statusTitle);
 
   // `isSelf` is what stops the host offering to kick themselves. On a

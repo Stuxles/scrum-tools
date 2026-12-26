@@ -14,22 +14,20 @@ export function initStoryTitle({ socket, getRoom }) {
   const input    = document.getElementById('story-title-input');
   const saveBtn  = document.getElementById('story-btn-save');
   const clearBtn = document.getElementById('story-btn-clear');
+  const phone    = document.getElementById('phone-story');
 
-  function save() {
+  let unsaved = null; // sent, but not yet seen in a room-state
+
+  function send(storyTitle) {
     const room = getRoom();
     if (!room) return;
-    const storyTitle = input.value.trim();
+    if (!socket.connected) { toast(t('toast-disconnect'), 'error'); return; }
+    unsaved = storyTitle;
     socket.emit('update-story-title', { roomId: room.id, storyTitle });
-    toast(storyTitle ? t('story-saved') : t('story-cleared'), 'success');
   }
 
-  function clear() {
-    const room = getRoom();
-    if (!room) return;
-    input.value = '';
-    socket.emit('update-story-title', { roomId: room.id, storyTitle: '' });
-    toast(t('story-cleared'), 'info');
-  }
+  const save  = () => send(input.value.trim());
+  const clear = () => send('');
 
   saveBtn.addEventListener('click', save);
   clearBtn.addEventListener('click', clear);
@@ -42,6 +40,13 @@ export function initStoryTitle({ socket, getRoom }) {
 
   function render(room, isMaster) {
     const title = (room.storyTitle || '').trim();
+    if (unsaved === title) {
+      toast(t(title ? 'story-saved' : 'story-cleared'), 'success');
+      unsaved = null;
+    }
+
+    phone.textContent = title;
+    phone.classList.toggle('hidden', !title);
 
     banner.classList.remove('hidden');
     editor.classList.toggle('hidden', !isMaster);

@@ -15,6 +15,7 @@ import { onThemeChange, wearRoomTheme } from '../theme.js';
 import { renderParticipants } from '../room/render-users.js';
 import { renderResults, cardSizeFor, setCardCount } from '../room/render-results.js';
 import { fetchQr }            from '../room/qr-module.js';
+import { initHistory }        from '../room/history.js';
 import { initQuickActions }   from '../room/quick-actions.js';
 import { eligibleVoters, isLobby } from '../utils/stats.js';
 import { openModal, closeModal } from '../utils/modal.js';
@@ -31,7 +32,6 @@ export function initPresenterPage(socket, urlRoomId) {
   const onlineCount     = document.getElementById('presenter-online-count');
   const qrImg           = document.getElementById('presenter-qr');
   const qrPlaceholder   = document.getElementById('presenter-qr-placeholder');
-  const qrUrl           = document.getElementById('presenter-url');
   const side            = document.getElementById('presenter-side');
   const sideToggle      = document.getElementById('presenter-side-toggle');
   const sideToggleGlyph = document.getElementById('presenter-side-toggle-glyph');
@@ -68,12 +68,16 @@ export function initPresenterPage(socket, urlRoomId) {
   const optionsModal    = document.getElementById('options-modal');
   const optionsCloseBtn = document.getElementById('options-close-btn');
 
-  lobbyHint.textContent = t('presenter-lobby-hint', { host: window.location.host });
+  // The address in the QR code, which behind a proxy is not the one of this screen.
+  let joinHost = window.location.host;
+  const renderLobbyHint = () => { lobbyHint.textContent = t('presenter-lobby-hint', { host: joinHost }); };
+  renderLobbyHint();
 
   let currentRoom = null;
   let inLobby     = true;
   let isOnline    = true;
   const quickActions = initQuickActions();
+  initHistory(urlRoomId);
 
   // Plenty of teams never name the ticket, so the field stays collapsed until
   // someone opens it or a title arrives from the server.
@@ -94,7 +98,8 @@ export function initPresenterPage(socket, urlRoomId) {
       qrImg.src = data.qr;
       qrImg.classList.remove('hidden');
       qrPlaceholder.classList.add('hidden');
-      qrUrl.textContent = data.url;
+      joinHost = new URL(data.url).host;
+      renderLobbyHint();
     } catch {
       qrPlaceholder.textContent = t('qr-not-available');
     }
@@ -145,13 +150,13 @@ export function initPresenterPage(socket, urlRoomId) {
     toast(next ? t('toast-auto-reveal-on') : t('toast-auto-reveal-off'), 'info');
   });
 
+  let unsavedStory = null; // to confirm once the server has it
   const saveStory = () => emitRoom('update-story-title', { storyTitle: storyInput.value.trim() });
   storyInput.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
-    saveStory();
-    storyInput.blur();
-    toast(storyInput.value.trim() ? t('story-saved') : t('story-cleared'), 'success');
+    unsavedStory = storyInput.value.trim();
+    storyInput.blur(); // which saves
   });
   storyInput.addEventListener('blur', () => {
     saveStory();
@@ -166,10 +171,10 @@ export function initPresenterPage(socket, urlRoomId) {
   });
   storyClearBtn.addEventListener('click', () => {
     storyInput.value = '';
+    unsavedStory = '';
     saveStory();
     storyOpen = false;          // collapse again
     renderStoryVisibility();
-    toast(t('story-cleared'), 'info');
   });
 
   const deckModalCtl = initDeckModal({
@@ -255,9 +260,14 @@ export function initPresenterPage(socket, urlRoomId) {
     renderLobby();
 
     roomName.textContent = room.name;
+    roomName.title       = room.name;
     roomCode.textContent = room.id;
     onlineCount.textContent = `${room.participants.length}`;
 
+    if (unsavedStory === (room.storyTitle || '')) {
+      toast(t(unsavedStory ? 'story-saved' : 'story-cleared'), 'success');
+      unsavedStory = null;
+    }
     // Don't fight the facilitator for the caret while they are typing.
     if (document.activeElement !== storyInput) storyInput.value = room.storyTitle || '';
     renderStoryVisibility();
@@ -284,6 +294,7 @@ export function initPresenterPage(socket, urlRoomId) {
     progressWrap.classList.toggle('hidden', !hasPeople);
 
     revealBtn.disabled = !isOnline || room.revealed || voted === 0;
+    resetBtn.disabled  = !isOnline || (!room.revealed && voted === 0);
     revealText.textContent = revealLabel(voted, voters.length);
     showNextStep(revealBtn, resetBtn, room.revealed);
 
@@ -353,7 +364,7 @@ export function initPresenterPage(socket, urlRoomId) {
     isOnline = online;
     onlineIndicator?.classList.toggle('is-offline', !online);
     offlineBar.classList.toggle('hidden', online);
-    for (const btn of [resetBtn, autoRevealBtn, deckBtn, storyAddBtn]) btn.disabled = !online;
+    for (const btn of [autoRevealBtn, deckBtn, storyAddBtn]) btn.disabled = !online;
     storyWrap.inert = participantsList.inert = !online;
     if (currentRoom) renderRoom(currentRoom);
   }
@@ -378,7 +389,7 @@ export function initPresenterPage(socket, urlRoomId) {
     quickActions.refresh();
     if (currentRoom) applyRoomState(currentRoom);
     renderLobby();
-    lobbyHint.textContent = t('presenter-lobby-hint', { host: window.location.host });
+    renderLobbyHint();
     sharedOptions.refresh();
   });
 }

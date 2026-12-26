@@ -6,6 +6,7 @@ import {
   getSavedName, saveName, getSessionToken, getSpectatorPref, setSpectatorPref,
 } from '../utils/preferences.js';
 import { toast }          from '../utils/toast.js';
+import { showFieldError } from '../utils/fieldError.js';
 
 /**
  * @param {import('socket.io-client').Socket} socket
@@ -24,7 +25,7 @@ export function initJoinFlow(socket, roomId) {
 
   function join(rawName, isSpectator) {
     const name = rawName.trim();
-    if (!name) { toast(t('toast-enter-name'), 'error'); nameInput.focus(); return; }
+    if (!name) { showFieldError(nameInput, t('toast-enter-name')); return; }
     saveName(name);
     setSpectatorPref(roomId, isSpectator);
     emitJoin(name, isSpectator);
@@ -62,7 +63,7 @@ export function initJoinFlow(socket, roomId) {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const data = await r.json();
       applyRoomTheme(data.theme, roomId);
-      roomLabel.textContent = `📍 ${data.name || roomId}`;
+      roomLabel.textContent = data.name || roomId;
       spectatorChk.checked  = getSpectatorPref(roomId);
       nameInput.value       = getSavedName();
 

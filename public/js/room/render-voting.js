@@ -1,6 +1,9 @@
 /** The voting phase: the card deck and the line that says what you picked. */
 
-import { t } from '../utils/i18n.js';
+import { t, getLang } from '../utils/i18n.js';
+
+/** What the cards without a number mean. */
+const SPECIAL_CARDS = { '♾️': 'card-infinite', '∞': 'card-infinite', '❓': 'card-unknown', '?': 'card-unknown', '☕': 'card-break' };
 
 /**
  * Renders the voting card deck for participants.
@@ -29,7 +32,7 @@ export function renderCardDeck(cardDeck, deck, myVote, revealed, onVote) {
 
   // Only rebuild when the deck itself changed. This runs on every room-state,
   // and a tap would miss a card that was replaced in the same frame.
-  const signature = JSON.stringify(deck);
+  const signature = JSON.stringify([deck, getLang()]);
   if (cardDeck.dataset.deck === signature && cardDeck.children.length === deck.length) {
     selectVoteCard(cardDeck, revealed ? null : myVote);
     for (const btn of cardDeck.children) {
@@ -46,12 +49,19 @@ export function renderCardDeck(cardDeck, deck, myVote, revealed, onVote) {
     const btn = document.createElement('button');
     btn.className = 'vote-card';
     btn.dataset.val = val;
-    btn.setAttribute('aria-label',   t('aria-vote-card', { val }));
     // A toggle, not a radio: picking the same card again takes the vote back.
     btn.setAttribute('aria-pressed', String(myVote === val));
     const span = document.createElement('span');
     span.textContent = val;
     btn.appendChild(span);
+    if (Object.hasOwn(SPECIAL_CARDS, val)) {
+      const meaning = document.createElement('small');
+      meaning.textContent = t(SPECIAL_CARDS[val]);
+      btn.appendChild(meaning);
+      btn.setAttribute('aria-label', t('aria-vote-special', { val, meaning: meaning.textContent }));
+    } else {
+      btn.setAttribute('aria-label', t('aria-vote-card', { val }));
+    }
 
     if (revealed) {
       btn.classList.add('disabled');
