@@ -26,9 +26,9 @@ import { openModal, closeModal, getOpenModal } from '../utils/modal.js';
  */
 export function getDeckLabel(type) {
   const labels = {
-    standard:  t('deck-standard').split(' — ')[0],
-    fibonacci: t('deck-fibonacci').split(' — ')[0],
-    tshirt:    t('deck-tshirt').split(' — ')[0],
+    standard:  t('deck-standard').split(': ')[0],
+    fibonacci: t('deck-fibonacci').split(': ')[0],
+    tshirt:    t('deck-tshirt').split(': ')[0],
     custom:    t('deck-custom').replace('…', ''),
   };
   return labels[type] || type;
