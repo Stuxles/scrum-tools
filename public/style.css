@@ -2165,6 +2165,8 @@ html.australia-mode body {
   font-size: var(--fs-ui);
 }
 
+.presenter-link { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 12px; }
+
 .presenter-stage { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .presenter-progress,
 .presenter-people,
@@ -2208,7 +2210,7 @@ html.australia-mode body {
 }
 .is-lobby .presenter-invite::before { content: ''; }
 .is-lobby .presenter-invite::before, .is-lobby .presenter-invite > * { grid-column: 2; }
-.is-lobby .presenter-invite > :is(.presenter-qr, .presenter-qr-placeholder) { grid-column: 1; grid-row: 1 / -1; align-self: center; }
+.is-lobby .presenter-invite > .presenter-qr-block { grid-column: 1; grid-row: 1 / -1; align-self: center; }
 .is-lobby .presenter-qr, .is-lobby .presenter-qr-placeholder { width: min(58vh, 38vw); max-width: none; text-align: center; }
 .is-lobby .presenter-invite .presenter-section-title {
   font-size: clamp(1.5rem, 2.8vw, 2.6rem);
@@ -2472,6 +2474,7 @@ html.australia-mode body {
 /* The lobby on a phone or a narrow window: the code under the QR. */
 @media (max-width: 700px) {
   .is-lobby .presenter-invite { display: block; text-align: center; }
+  .is-lobby .presenter-link { margin-bottom: 16px; }
   .is-lobby .presenter-qr, .is-lobby .presenter-qr-placeholder { width: min(100%, 300px); margin: 16px auto; }
 }
 

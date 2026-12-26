@@ -9,6 +9,7 @@
  * @param {string} urlRoomId
  */
 
+import { copyToClipboard }    from '../utils/clipboard.js';
 import { toast }              from '../utils/toast.js';
 import { t }                  from '../utils/i18n.js';
 import { onThemeChange, wearRoomTheme } from '../theme.js';
@@ -33,6 +34,8 @@ export function initPresenterPage(socket, urlRoomId) {
   const onlineCount     = document.getElementById('presenter-online-count');
   const qrImg           = document.getElementById('presenter-qr');
   const qrPlaceholder   = document.getElementById('presenter-qr-placeholder');
+  const linkWrap        = document.getElementById('presenter-link');
+  const linkUrl         = document.getElementById('presenter-url');
   const side            = document.getElementById('presenter-side');
   const sideToggle      = document.getElementById('presenter-side-toggle');
   const sideToggleGlyph = document.getElementById('presenter-side-toggle-glyph');
@@ -99,6 +102,8 @@ export function initPresenterPage(socket, urlRoomId) {
       qrImg.src = data.qr;
       qrImg.classList.remove('hidden');
       qrPlaceholder.classList.add('hidden');
+      linkUrl.textContent = data.url;
+      linkWrap.classList.remove('hidden');
       joinHost = new URL(data.url).host;
       renderLobbyHint();
     } catch {
@@ -107,6 +112,10 @@ export function initPresenterPage(socket, urlRoomId) {
   }
 
   onThemeChange(() => loadQR());
+
+  document.getElementById('presenter-copy-link-btn').addEventListener('click', () => {
+    copyToClipboard(linkUrl.textContent, () => toast(t('toast-link-copied'), 'success'));
+  });
 
   // In the lobby the invitation is the whole screen, so there is nothing to fold.
   // After that the sidebar only folds away by hand, because the next person to

@@ -325,12 +325,14 @@
   line-height: 1;
   color: inherit;
 }
-/* Same selectors as the rule above, so the corners win over its `inset`. */
+/* Same selectors as the rule above, so the corners win over its `inset`.
+   Percentages of a 60x84 card and not --u: that is counted in cqw, which in here
+   is the card's own width. */
 [data-theme="table"] .vote-card::before,
 [data-theme="table"] .vote-card:hover:not(.selected):not(.disabled)::before,
-[data-theme="table"] .result-card-face:not(.no-vote)::before { top: calc(7 * var(--u, 1px)); left: calc(7 * var(--u, 1px)); }
+[data-theme="table"] .result-card-face:not(.no-vote)::before { top: max(7px, 8.34%); left: max(7px, 11.67%); }
 [data-theme="table"] .vote-card::after,
-[data-theme="table"] .result-card-face:not(.no-vote)::after { bottom: calc(7 * var(--u, 1px)); right: calc(7 * var(--u, 1px)); transform: rotate(180deg); }
+[data-theme="table"] .result-card-face:not(.no-vote)::after { bottom: max(7px, 8.34%); right: max(7px, 11.67%); transform: rotate(180deg); }
 /* The coffee cup is no letter, so it is drawn on the empty first line. A
    picture cannot take the ink from the card, hence one in black and one in red. */
 [data-theme="table"] :is(.vote-card, .result-card:nth-child(n) .result-card-face)[data-corner=""] { --cup: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1c1c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1'/%3E%3C/svg%3E"); }
