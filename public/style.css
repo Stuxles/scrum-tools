@@ -1479,10 +1479,11 @@ html.australia-mode body {
      tints, so it stays readable on the avatar in light and dark themes. */
   .participant-item .participant-status {
     position: absolute;
-    right: -2px;
-    bottom: -2px;
-    width: 22px;
-    height: 22px;
+    /* Far enough out to leave both initials readable. */
+    right: -5px;
+    bottom: -8px;
+    width: 24px;
+    height: 24px;
     min-width: 0;
     padding: 0;
     aspect-ratio: 1;
@@ -1490,7 +1491,7 @@ html.australia-mode body {
     /* Sized so the widest real card still fits: XXL from the t-shirt deck. A
        long custom card is clipped to keep the circle. The full value is on the
        result card and in the expanded chip. */
-    font-size: 0.58rem;
+    font-size: 0.62rem;
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.02em;
