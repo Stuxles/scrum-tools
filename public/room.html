@@ -226,10 +226,10 @@
         <!-- Thema Lichte / Donkere modus -->
         <div class="option-row">
           <div>
-            <div class="option-row-title" data-i18n="options-label-theme">Thema</div>
+            <div class="option-row-title" id="theme-select-label" data-i18n="options-label-theme">Thema</div>
             <div class="option-row-sub" id="options-sub-theme" data-i18n="options-sub-theme">Kies de stijl van de app</div>
           </div>
-          <select class="input theme-select" id="theme-select" data-i18n-title="theme-toggle-title" title="Kies thema"></select>
+          <select class="input theme-select" id="theme-select" aria-labelledby="theme-select-label" aria-describedby="options-sub-theme" data-i18n-title="theme-toggle-title" title="Kies thema"></select>
         </div>
 
         <!-- Quick-action template (host only, see room/quick-actions.js) -->
@@ -305,7 +305,7 @@
       </div>
 
       <div class="header-room-info">
-        <span class="room-name-display" id="header-room-name" title=""></span>
+        <h1 class="room-name-display" id="header-room-name" title=""></h1>
         <button class="room-code-pill" id="header-room-code" title="Roomcode kopiëren"
           data-i18n-title="room-code-title">
           <span id="room-code-text">——</span>

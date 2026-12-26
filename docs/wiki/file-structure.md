@@ -86,6 +86,7 @@ The server is in `server.js` and `src/`, the pages are in `public/`. The browser
 │           ├── fieldError.js      Error text under a form field
 │           ├── i18n.js            All texts in Dutch and English
 │           ├── icons.js           Draws an icon from icons.svg
+│           ├── keepFocus.js       Moves focus to a heading when its button goes away
 │           ├── konami.js          Recognises the Konami code
 │           ├── modal.js           Dialogs: focus, Escape, confirming
 │           ├── preferences.js     What the browser remembers: name, tokens, options

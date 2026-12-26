@@ -21,11 +21,8 @@ export function renderResults(ctx, room) {
 
   const isNewReveal = resultsPhase.classList.contains('hidden');
 
-  // Hiding the card you just pressed would drop the keyboard back to the top of the page.
-  const hadFocus = votingPhase.contains(document.activeElement);
   votingPhase.classList.add('hidden');
   resultsPhase.classList.remove('hidden');
-  if (hadFocus) resultsPhase.querySelector('h2').focus({ preventScroll: true });
 
   // The same people the progress bar counted, so the two cannot disagree.
   const eligible = eligibleVoters(room.participants);

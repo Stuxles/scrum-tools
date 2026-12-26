@@ -122,6 +122,9 @@ body {
   overflow-x: hidden;
 }
 
+/* The gap keeps the ring apart from a button's own thick border, as in Flow. */
+:focus-visible { outline: 3px solid var(--purple-400); outline-offset: 3px; }
+
 /* Animated background */
 /* Behind everything: with no backdrop-filter on the panels there is no
    stacking context lifting them over a z-index 0 layer. */
@@ -244,6 +247,7 @@ body {
 }
 :is(.input, .story-title-input)::placeholder { color: var(--text-500); }
 .input:focus {
+  outline: 2px solid transparent; /* drawn in Windows contrast mode, where the glow is not */
   border-color: var(--purple-400);
   box-shadow: 0 0 0 3px var(--accent-glow2);
 }
@@ -604,6 +608,8 @@ html.australia-mode body {
   position: relative;
 }
 .tab-btn.active { color: var(--text-100); }
+/* Inside, because the card cuts off what sticks out. */
+.tab-btn:focus-visible { outline-offset: -5px; border-radius: var(--r-md); }
 .tab-btn.active::after {
   content: '';
   position: absolute;
@@ -1060,6 +1066,7 @@ html.australia-mode body {
   font-family: inherit;
 }
 .story-title-input:focus {
+  outline: 2px solid transparent;
   border-color: var(--purple-400);
   box-shadow: 0 0 0 3px var(--accent-glow2);
   width: 250px;
@@ -2471,4 +2478,13 @@ html.australia-mode body {
 @media (max-width: 700px) {
   .is-lobby .presenter-invite { display: block; text-align: center; }
   .is-lobby .presenter-qr, .is-lobby .presenter-qr-placeholder { width: min(100%, 300px); margin: 16px auto; }
+}
+
+/* Windows contrast mode replaces our colours, and with them the tint that marks
+   a choice. */
+@media (forced-colors: active) {
+  .btn-primary, .reveal-btn { border: 2px solid ButtonText !important; }
+  .vote-card.selected, .theme-tile.is-active .theme-tile-btn { border: 4px solid Highlight !important; }
+  .tab-btn.active::after,
+  .vote-progress-fill, .progress-fill, .dist-bar-fill { background: Highlight !important; }
 }
