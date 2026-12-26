@@ -103,7 +103,7 @@
 
     <!-- Opt-in: plenty of teams never name the ticket, so this only shows once
          someone opens it from the options modal. -->
-    <div class="presenter-story hidden" id="presenter-story">
+    <div class="presenter-story hidden" id="presenter-story" role="region" aria-labelledby="story-label">
       <span class="story-banner-label" id="story-label" data-i18n="story-label">Actueel issue:</span>
       <input type="text" id="presenter-story-input" aria-labelledby="story-label" class="input presenter-story-input"
         placeholder="Bijv. Login refactor (#104)" maxlength="200" data-i18n-placeholder="story-placeholder" />
@@ -117,8 +117,8 @@
       <!-- People: own column, so a long list never pushes the cards -->
       <!-- Participants left and controls right, the same sides as on the room
            page. -->
-      <aside class="presenter-people glass" id="presenter-participants-wrap">
-        <h2 class="presenter-section-title" data-i18n="panel-title-participants">Deelnemers</h2>
+      <aside class="presenter-people glass" id="presenter-participants-wrap" aria-labelledby="participants-title">
+        <h2 class="presenter-section-title" id="participants-title" data-i18n="panel-title-participants">Deelnemers</h2>
         <p class="presenter-empty-text" id="presenter-empty" data-i18n="presenter-empty">Nog niemand binnen</p>
         <ul class="participants-list" id="participants-list" role="list"></ul>
       </aside>
@@ -143,7 +143,7 @@
              then flip over in the results below, at the same height: both
              panels open with just their title. -->
         <div class="presenter-table glass hidden" id="presenter-table">
-          <h2 class="presenter-section-title" data-i18n="presenter-table-title">Aan tafel</h2>
+          <h2 class="presenter-section-title" tabindex="-1" data-i18n="presenter-table-title">Aan tafel</h2>
           <div class="waiting-grid" id="waiting-grid" role="list"></div>
         </div>
 
@@ -151,7 +151,7 @@
 
         <div id="results-phase" class="results-section glass hidden">
           <div class="presenter-results-head">
-            <h2 class="presenter-section-title" data-i18n="results-phase-title">Resultaten</h2>
+            <h2 class="presenter-section-title" tabindex="-1" data-i18n="results-phase-title">Resultaten</h2>
             <p class="results-verdict" id="results-verdict"></p>
           </div>
           <!-- The shared renderer writes the count here, but the progress panel
@@ -220,10 +220,10 @@
 
           <div class="option-row">
             <div>
-              <div class="option-row-title" data-i18n="options-label-theme">Thema</div>
+              <div class="option-row-title" id="theme-select-label" data-i18n="options-label-theme">Thema</div>
               <div class="option-row-sub" id="options-sub-theme" data-i18n="options-sub-theme">Kies de stijl van de app</div>
             </div>
-            <select class="input theme-select" id="theme-select" data-i18n-title="theme-toggle-title" title="Kies thema"></select>
+            <select class="input theme-select" id="theme-select" aria-labelledby="theme-select-label" aria-describedby="options-sub-theme" data-i18n-title="theme-toggle-title" title="Kies thema"></select>
           </div>
 
           <div class="option-row">

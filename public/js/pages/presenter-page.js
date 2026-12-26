@@ -18,6 +18,7 @@ import { fetchQr }            from '../room/qr-module.js';
 import { initHistory }        from '../room/history.js';
 import { initQuickActions }   from '../room/quick-actions.js';
 import { eligibleVoters, isLobby } from '../utils/stats.js';
+import { keepFocus }          from '../utils/keepFocus.js';
 import { openModal, closeModal } from '../utils/modal.js';
 import { initSharedOptions, initDeckModal, getDeckLabel, maybeCelebrateReveal, initFacilitatorShortcuts, initUndoRound, revealLabel, showNextStep } from '../room/shared-controls.js';
 
@@ -257,6 +258,10 @@ export function initPresenterPage(socket, urlRoomId) {
   }
 
   function renderRoom(room) {
+    keepFocus(() => renderParts(room), () => (room.revealed ? resultsPhase : tableWrap).querySelector('h2'));
+  }
+
+  function renderParts(room) {
     renderLobby();
 
     roomName.textContent = room.name;

@@ -6,6 +6,7 @@
 import { applyRoomTheme }     from '../theme.js';
 import { copyToClipboard }    from '../utils/clipboard.js';
 import { t }                  from '../utils/i18n.js';
+import { keepFocus }          from '../utils/keepFocus.js';
 import { onKonami }           from '../utils/konami.js';
 import { setSessionToken }    from '../utils/preferences.js';
 import { toast }              from '../utils/toast.js';
@@ -50,6 +51,7 @@ export function initRoomPage(socket, urlRoomId) {
   const lateVoteDeck     = document.getElementById('late-vote-deck');
   const announcement     = document.getElementById('round-announcement');
   const nextRoundBtn     = document.getElementById('next-round-btn');
+  const resultsPhaseTitle = document.getElementById('results-phase-title');
 
   const votingEls = {
     cardDeck,
@@ -87,6 +89,10 @@ export function initRoomPage(socket, urlRoomId) {
 
   // Rendering
   function applyRoomState(room) {
+    keepFocus(() => renderRoom(room), () => (room.revealed ? resultsPhaseTitle : votingEls.votingPhaseTitle));
+  }
+
+  function renderRoom(room) {
     currentRoom = room;
     applyRoomTheme(room.theme, urlRoomId); // no-op if you picked your own
 

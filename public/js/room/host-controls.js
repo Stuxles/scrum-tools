@@ -40,8 +40,6 @@ export function initHostControls({ socket, roomId, getRoom, isHost, onVotesClear
     if (!room || room.revealed || revealBtn.disabled || mobileRevealBtn.disabled || isRevealing) return;
     isRevealing   = true;
     room.revealed = true;
-    revealBtn.disabled       = true;
-    mobileRevealBtn.disabled = true;
     socket.emit('reveal', { roomId: room.id });
   }
 
