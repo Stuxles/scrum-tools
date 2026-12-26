@@ -734,7 +734,7 @@ html.australia-mode body {
 /* Room Body */
 .room-body {
   display: grid;
-  grid-template-columns: 260px 1fr 280px;
+  grid-template-columns: clamp(260px, 16.25rem, 22vw) 1fr clamp(280px, 17.5rem, 22vw);
   flex: 1;
   overflow: hidden;
   gap: 0;
@@ -1484,7 +1484,7 @@ html.australia-mode body {
 /* RESPONSIVE */
 @media (max-width: 1024px) {
   .room-body {
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: clamp(220px, 13.75rem, 30vw) 1fr;
   }
   .sm-panel {
     display: none;
@@ -2015,8 +2015,10 @@ html.australia-mode body {
 
 /* On a screen wide enough to be an actual presenter display, pin the page to
    the viewport and let each column scroll on its own. Nobody is going to walk
-   over to a projector to scroll it. */
-@media (min-width: 1251px) {
+   over to a projector to scroll it. The em makes a larger text size in the
+   browser count as a narrower screen, or the cards end up in a sliver between
+   the two side columns. */
+@media (min-width: 1251px) and (min-width: 68em) {
   .presenter-page { height: 100vh; height: 100dvh; overflow: hidden; padding-bottom: 24px; }
   /* `overflow-y: auto` alone turns overflow-x into `auto` too, so a single
      pixel of overshoot hangs a horizontal scrollbar under a column. These
@@ -2048,7 +2050,7 @@ html.australia-mode body {
 .presenter-header-right .online-indicator { font-size: var(--fs-body); }
 
 /* A long room name is cut off, so the controls keep their place. */
-@media (min-width: 1251px) {
+@media (min-width: 1251px) and (min-width: 68em) {
   .presenter-header { flex-wrap: nowrap; }
   .presenter-header-right { flex-shrink: 0; }
 }
@@ -2118,7 +2120,7 @@ html.australia-mode body {
 
 /* Without a set row the columns grow past the pinned page, which cuts them off
    instead of letting them scroll. */
-@media (min-width: 1251px) {
+@media (min-width: 1251px) and (min-width: 68em) {
   .presenter-main { grid-template-rows: minmax(0, 1fr); }
 }
 
@@ -2372,16 +2374,16 @@ html.australia-mode body {
 
 /* Too narrow for three columns: keep the cards and the invite side by side
    and drop the participants underneath, full width. */
-@media (max-width: 1250px) {
-  .presenter-main   { grid-template-columns: minmax(0, 1fr) minmax(230px, 260px); }
+@media (max-width: 1250px), (max-width: 67.99em) {
+  .presenter-main   { grid-template-columns: minmax(0, 1fr) minmax(230px, 16.25rem); }
   .presenter-stage  { grid-column: 1; grid-row: 1; }
   .presenter-side   { grid-column: 2; grid-row: 1; }
   .presenter-people { grid-column: 1 / -1; grid-row: 2; max-height: 320px; }
-  .presenter-main.is-lobby { grid-template-columns: 220px minmax(0, 1fr); }
+  .presenter-main.is-lobby { grid-template-columns: 13.75rem minmax(0, 1fr); }
   .is-lobby .presenter-people { grid-column: 1; grid-row: 1; align-self: stretch; max-height: none; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .presenter-page { padding: 16px; }
   .presenter-main { grid-template-columns: minmax(0, 1fr); }
   /* One column: cards first, then the invite, then the list. */
@@ -2397,12 +2399,12 @@ html.australia-mode body {
 
 /* Collapsed sidebar.
    These have to come after the breakpoint rules above, which set the expanded column widths. */
-@media (min-width: 1251px) {
+@media (min-width: 1251px) and (min-width: 68em) {
   .presenter-main:has(.presenter-side.hidden) {
     grid-template-columns: minmax(210px, 16.25rem) minmax(0, 1fr);
   }
 }
-@media (min-width: 901px) and (max-width: 1250px) {
+@media (min-width: 56.26em) and (max-width: 1250px), (min-width: 56.26em) and (max-width: 67.99em) {
   .presenter-main:has(.presenter-side.hidden) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2431,7 +2433,7 @@ html.australia-mode body {
 /* The presenter screen on a laptop or a TV. The cards take one row up to eight
    people and two above that, the progress takes one line, and the distribution
    sits next to the average, so all of it shows without scrolling. */
-@media (min-width: 1251px) {
+@media (min-width: 1251px) and (min-width: 68em) {
   /* A TV is read from across the room: text and spacing grow with the screen. */
   html:has(.presenter-page) { font-size: max(100%, min(1.05vw, 2.1vh)); }
   .presenter-main { grid-template-columns: minmax(210px, 16.25rem) minmax(0, 1fr) minmax(240px, 17.5rem); }
