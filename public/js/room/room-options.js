@@ -22,6 +22,8 @@ export function initRoomOptions({ socket, roomId, getRoom }) {
   const roleIcon     = document.getElementById('options-role-icon');
   const claimRow     = document.getElementById('options-row-claim-sm');
   const claimBtn     = document.getElementById('btn-claim-sm');
+  const claimSub     = document.getElementById('claim-sm-sub');
+  const claimText    = document.getElementById('claim-sm-text');
 
   document.getElementById('header-options-btn').addEventListener('click', () => openModal(optionsModal));
   document.getElementById('options-close-btn').addEventListener('click', () => closeModal(optionsModal));
@@ -51,7 +53,7 @@ export function initRoomOptions({ socket, roomId, getRoom }) {
 
   claimBtn.addEventListener('click', async () => {
     if (!getRoom()) return;
-    if (!await confirmDialog(t('confirm-claim-sm'), { title: t('confirm-claim-title'), confirmText: t('claim-sm-btn-text') })) return;
+    if (!await confirmDialog(t('confirm-claim-sm'), { title: t('confirm-claim-title'), confirmText: claimText.textContent })) return;
     closeModal(optionsModal);
     socket.emit('claim-master', { roomId: getRoom().id });
   });
@@ -70,6 +72,12 @@ export function initRoomOptions({ socket, roomId, getRoom }) {
 
     claimBtn.classList.toggle('hidden', isMaster);
     claimRow.classList.toggle('hidden', isMaster);
+    // "Take over" only makes sense when there is somebody to take over from.
+    const isTaken = Boolean(getRoom()?.masterId);
+    claimSub.dataset.i18n  = isTaken ? 'options-sub-claim' : 'options-sub-claim-free';
+    claimText.dataset.i18n = isTaken ? 'claim-sm-btn-text' : 'claim-sm-btn-free';
+    claimSub.textContent   = t(claimSub.dataset.i18n);
+    claimText.textContent  = t(claimText.dataset.i18n);
   }
 
   return { render };
