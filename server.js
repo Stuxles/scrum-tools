@@ -90,5 +90,6 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`    Local  :  http://localhost:${PORT}`);
   console.log(`    Network:  ${PUBLIC_URL}`);
   console.log(`    Proxy  :  ${proxyState}`);
-  console.log(`    (Tip: set PUBLIC_URL via an env variable for reverse proxies or a Docker bridge)\n`);
+  if (!process.env.PUBLIC_URL) console.log('    (Tip: set PUBLIC_URL via an env variable for reverse proxies or a Docker bridge)');
+  console.log();
 });
