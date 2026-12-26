@@ -78,6 +78,7 @@ The server is in `server.js` and `src/`, the pages are in `public/`. The browser
 │       │   ├── quick-actions.js   GitLab quick actions     (also on the presenter screen)
 │       │   └── shared-controls.js Deck picker, undo, shortcuts, personal options (also there)
 │       └── utils/
+│           ├── cardFace.js        How a card looks: its text, or a drawn mark
 │           ├── clipboard.js       Copying, also on plain HTTP
 │           ├── confetti.js        Confetti
 │           ├── customDeck.js      Reads the field for your own cards

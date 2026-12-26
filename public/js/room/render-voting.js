@@ -1,9 +1,7 @@
 /** The voting phase: the card deck and the line that says what you picked. */
 
 import { t, getLang } from '../utils/i18n.js';
-
-/** What the cards without a number mean. */
-const SPECIAL_CARDS = { '♾️': 'card-infinite', '∞': 'card-infinite', '❓': 'card-unknown', '?': 'card-unknown', '☕': 'card-break' };
+import { cardHtml, cardCorner, cardMeaning } from '../utils/cardFace.js';
 
 /**
  * Renders the voting card deck for participants.
@@ -49,13 +47,14 @@ export function renderCardDeck(cardDeck, deck, myVote, revealed, onVote) {
     const btn = document.createElement('button');
     btn.className = 'vote-card';
     btn.dataset.val = val;
+    btn.dataset.corner = cardCorner(val);
     // A toggle, not a radio: picking the same card again takes the vote back.
     btn.setAttribute('aria-pressed', String(myVote === val));
     const span = document.createElement('span');
-    span.textContent = val;
+    span.innerHTML = cardHtml(val);
     btn.appendChild(span);
-    if (Object.hasOwn(SPECIAL_CARDS, val)) {
-      const meaning = t(SPECIAL_CARDS[val]);
+    const meaning = cardMeaning(val);
+    if (meaning) {
       btn.title = meaning;
       btn.setAttribute('aria-label', t('aria-vote-special', { val, meaning }));
     } else {

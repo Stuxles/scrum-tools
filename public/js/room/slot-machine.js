@@ -8,6 +8,8 @@
  * someone else's number.
  */
 
+import { cardHtml } from '../utils/cardFace.js';
+
 const TICK_MS = 70;
 const SPIN_MS = 1400;
 const JACKPOT_MS = 1400;
@@ -37,18 +39,18 @@ export function spinDeck(cardDeck, deck, onLand) {
   }
 
   const labels   = cards.map(c => c.firstElementChild).filter(Boolean);
-  const original = labels.map(l => l.textContent);
+  const original = labels.map(l => l.innerHTML);
 
   cardDeck.classList.add('is-spinning');
   const ticker = setInterval(() => {
     for (const label of labels) {
-      label.textContent = deck[Math.floor(Math.random() * deck.length)];
+      label.innerHTML = cardHtml(deck[Math.floor(Math.random() * deck.length)]);
     }
   }, TICK_MS);
 
   setTimeout(() => {
     clearInterval(ticker);
-    labels.forEach((label, i) => { label.textContent = original[i]; });
+    labels.forEach((label, i) => { label.innerHTML = original[i]; });
     cardDeck.classList.remove('is-spinning');
 
     const winner = cards.find(c => c.dataset.val === landed);

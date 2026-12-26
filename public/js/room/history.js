@@ -1,6 +1,8 @@
 /** The rounds so far, opened from the options modal, with a button to copy them. */
 
 import { t }               from '../utils/i18n.js';
+import { cardHtml }        from '../utils/cardFace.js';
+import { escHtml }         from '../utils/escHtml.js';
 import { toast }           from '../utils/toast.js';
 import { copyToClipboard } from '../utils/clipboard.js';
 import { openModal, closeModal } from '../utils/modal.js';
@@ -26,7 +28,7 @@ export function initHistory(roomId) {
     stats.textContent = avg === null ? '' : t('history-stats', { avg, median });
     const votes = document.createElement('p');
     votes.className   = 'history-votes';
-    votes.textContent = round.votes.map(v => `${v.name} ${v.vote}`).join(', ');
+    votes.innerHTML   = round.votes.map(v => `${escHtml(v.name)} ${cardHtml(v.vote)}`).join(', ');
     li.append(title, stats, votes);
     return li;
   }

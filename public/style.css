@@ -394,6 +394,7 @@ h2[tabindex="-1"]:focus { outline: none; }
 .history-votes { flex-basis: 100%; font-size: var(--fs-ui); color: var(--text-500); overflow-wrap: anywhere; }
 
 /* Options Modal Rows */
+#options-modal .modal-box { max-width: 40rem; }
 .options-group {
   margin-top: 20px;
   padding-bottom: 4px;
@@ -781,7 +782,7 @@ html.australia-mode body {
 .participant-item:hover { background: var(--glass); }
 
 .participant-avatar {
-  width: 34px; height: 34px;
+  width: 2.125rem; height: 2.125rem;
   border-radius: 50%;
   background: rgba(var(--accent-rgb),0.18);
   display: flex;
@@ -972,10 +973,20 @@ html.australia-mode body {
   transform: none;
 }
 
-/* Special card styles */
-.vote-card[data-val="☕"] span,
-.vote-card[data-val="❓"] span,
-.vote-card[data-val="♾️"] span { font-size: 1.5rem; }
+/* The cards without a number, drawn in the colour of the text (cardFace.js). */
+.card-mark {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Beside a thin handwritten number. */
+:is([data-theme="paper"], [data-theme="blueprint"]) .card-mark { stroke-width: 1.6; }
+:is(.vote-card, .result-card-face) .card-mark { display: block; width: 1.1em; height: 1.1em; }
 
 /* Vote indicator & Deck Wrapper */
 #deck-wrapper {
@@ -1967,11 +1978,15 @@ html.australia-mode body {
 .presenter-page :is(.results-cards-grid, .waiting-grid)[data-size="md"] { --gap: 10px; --row: 16px; --card-w: clamp(68px, 5.2vw, 150px); }
 .presenter-page :is(.results-cards-grid, .waiting-grid)[data-size="sm"] { --gap: 8px; --row: 12px; --card-w: clamp(54px, 4vw, 116px); }
 
+/* One pixel of a 60px phone card. Radius, border and frame are counted in it,
+   so a bigger card is the same card and not one with a thinner edge. */
+.presenter-page :is(.results-cards-grid, .waiting-grid) { --u: max(1px, calc(var(--card-w) / 60)); }
 .presenter-page .result-card-face {
   width: var(--card-w);
   height: calc(var(--card-w) * 1.4);
   font-size: calc(var(--card-w) * 0.36);
-  border-radius: 16px;
+  border-width: calc(2 * var(--u));
+  border-radius: calc(10 * var(--u));
 }
 .presenter-page .result-card-name {
   font-size: clamp(0.875rem, calc(var(--card-w) * 0.11), 0.95rem);
@@ -2259,7 +2274,7 @@ html.australia-mode body {
   position: relative;
   width: var(--card-w);
   aspect-ratio: 5 / 7;
-  border-radius: var(--t-card-radius, var(--r-lg));
+  border-radius: calc(var(--t-card-r, 10) * var(--u));
   border: 2px dashed var(--text-700);
 }
 /* Still thinking: three dots in the empty slot. */
@@ -2285,8 +2300,8 @@ html.australia-mode body {
   content: '';
   position: absolute;
   inset: 8%;
-  border: 2px solid rgba(255,255,255,0.35);
-  border-radius: calc(var(--t-card-radius, var(--r-lg)) * 0.6);
+  border: var(--u) solid rgba(255,255,255,0.35);
+  border-radius: calc(var(--t-card-r, 10) * var(--u) * 0.6);
 }
 .waiting-name {
   max-width: 100%;

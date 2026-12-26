@@ -170,7 +170,7 @@
   background: var(--t-card-bg);
   color: var(--t-card-ink);
   border: var(--t-card-edge);
-  border-radius: var(--t-card-radius);
+  border-radius: calc(var(--t-card-r) * var(--u, 1px));
   box-shadow: var(--t-card-shadow);
   font-family: var(--font-num);
 }
@@ -259,19 +259,26 @@
   --t-card-ink: #1c1c1c;
   --t-card-red: #b3202a;
   --t-card-edge: 1px solid #d8cdb0;
-  --t-card-radius: 8px;
-  --t-card-frame: inset 0 0 0 4px #f8f2e2, inset 0 0 0 5px rgba(179,32,42,0.22);
-  --t-card-shadow: var(--t-card-frame), 0 2px 0 rgba(0,0,0,0.22), 0 8px 18px rgba(0,0,0,0.32);
+  --t-card-r: 8;
+
   --t-card-back:
     repeating-linear-gradient(45deg,  rgba(248,242,226,0.24) 0 2px, transparent 2px 9px),
     repeating-linear-gradient(-45deg, rgba(248,242,226,0.24) 0 2px, transparent 2px 9px),
     #8e1b24;
 
   --t-avatar-bg:
-    radial-gradient(circle, #b3202a 0 50%, #f6efdc 51% 56%, transparent 57%),
+    radial-gradient(circle, #b3202a 0 53%, #f6efdc 54% 58%, transparent 59%),
     repeating-conic-gradient(#f6efdc 0 22.5deg, #b3202a 22.5deg 45deg);
   --t-avatar-ink: #fff8ea;
   --t-avatar-radius: 50%;
+}
+
+/* Also on the presenter's grids: a variable is worked out where it is declared,
+   and only there is --u the size of the cards on screen. */
+[data-theme="table"],
+[data-theme="table"] .presenter-page :is(.results-cards-grid, .waiting-grid) {
+  --t-card-frame: inset 0 0 0 calc(4 * var(--u, 1px)) #f8f2e2, inset 0 0 0 calc(5 * var(--u, 1px)) rgba(179,32,42,0.22);
+  --t-card-shadow: var(--t-card-frame), 0 2px 0 rgba(0,0,0,0.22), 0 8px 18px rgba(0,0,0,0.32);
 }
 
 [data-theme="table"] .room-header { border-bottom: 2px solid #b8893b; }
@@ -279,7 +286,7 @@
 [data-theme="table"] .header-brand { font-weight: 700; color: #f0dfb0; }
 [data-theme="table"] .hero-title { font-weight: 800; letter-spacing: -0.01em; }
 [data-theme="table"] :is(.phase-title, .modal-title, .presenter-room-name) { font-weight: 700; }
-[data-theme="table"] .participant-avatar { text-shadow: 0 1px 1px rgba(0,0,0,0.5); }
+[data-theme="table"] .participant-avatar { font-size: 0.75rem; text-shadow: 0 1px 1px rgba(0,0,0,0.5); }
 
 /* The logo is a card dealt slightly askew. */
 [data-theme="table"] .hero-logo {
@@ -288,7 +295,7 @@
   background: var(--t-card-bg);
   color: var(--t-card-ink);
   font-family: var(--font-num);
-  border-radius: var(--t-card-radius);
+  border-radius: calc(var(--t-card-r) * var(--u, 1px));
   box-shadow: var(--t-card-shadow);
   transform: rotate(-8deg);
   animation: none;
@@ -314,13 +321,13 @@
 [data-theme="table"] .presenter-page .result-card-face:not(.no-vote)::after { font-size: 0.3em; }
 
 /* Corner indices: the value and the suit, top-left and upside down
-   bottom-right. Read from data-val, so they need no extra markup. */
+   bottom-right. Read from data-corner, so they need no extra markup. */
 [data-theme="table"] .vote-card::before,
 [data-theme="table"] .vote-card::after,
 [data-theme="table"] .vote-card:hover:not(.selected):not(.disabled)::before,
 [data-theme="table"] .result-card-face:not(.no-vote)::before,
 [data-theme="table"] .result-card-face:not(.no-vote)::after {
-  content: attr(data-val) "\A" var(--suit, "");
+  content: attr(data-corner) "\A" var(--suit, "");
   display: block;
   position: absolute;
   inset: auto;
@@ -339,9 +346,29 @@
 /* Same selectors as the rule above, so the corners win over its `inset`. */
 [data-theme="table"] .vote-card::before,
 [data-theme="table"] .vote-card:hover:not(.selected):not(.disabled)::before,
-[data-theme="table"] .result-card-face:not(.no-vote)::before { top: 7px; left: 7px; }
+[data-theme="table"] .result-card-face:not(.no-vote)::before { top: calc(7 * var(--u, 1px)); left: calc(7 * var(--u, 1px)); }
 [data-theme="table"] .vote-card::after,
-[data-theme="table"] .result-card-face:not(.no-vote)::after { bottom: 7px; right: 7px; transform: rotate(180deg); }
+[data-theme="table"] .result-card-face:not(.no-vote)::after { bottom: calc(7 * var(--u, 1px)); right: calc(7 * var(--u, 1px)); transform: rotate(180deg); }
+/* The coffee cup is no letter, so it is drawn on the empty first line. A
+   picture cannot take the ink from the card, hence one in black and one in red. */
+[data-theme="table"] :is(.vote-card, .result-card:nth-child(n) .result-card-face)[data-corner=""] { --cup: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1c1c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1'/%3E%3C/svg%3E"); }
+[data-theme="table"] :is(.vote-card:nth-child(even), .result-card:nth-child(even) .result-card-face)[data-corner=""] { --cup: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3202a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1'/%3E%3C/svg%3E"); }
+[data-theme="table"] .vote-card[data-corner=""]:is(*, :hover:not(.selected):not(.disabled))::before,
+[data-theme="table"] .vote-card[data-corner=""]::after,
+[data-theme="table"] .result-card-face[data-corner=""]:is(*, :not(.no-vote))::before,
+[data-theme="table"] .result-card-face[data-corner=""]:is(*, :not(.no-vote))::after {
+  min-width: 1.15em;
+  background: var(--cup) top center / 1.15em 1.15em no-repeat;
+  line-height: 1.15;
+}
+/* On a small phone, or with a big team on the presenter screen, the corners get
+   too small to read and crowd the number, so the card goes without. */
+[data-theme="table"] :is(.vote-card, .result-card-face) { container-type: inline-size; }
+@container (max-width: 55px) {
+  [data-theme="table"] :is(.vote-card, .result-card-face)::before,
+  [data-theme="table"] :is(.vote-card, .result-card-face)::after { display: none !important; }
+  [data-theme="table"] .vote-card > span { font-size: 0.9em; }
+}
 /* The slot machine spins the centre label only, so an index would show
    the real value under a borrowed one. */
 [data-theme="table"] .card-deck.is-spinning .vote-card::before,
@@ -491,7 +518,7 @@
     #fffef8;
   --t-card-ink: #1d3a8a;
   --t-card-edge: 1px solid #ddd3bb;
-  --t-card-radius: 2px;
+  --t-card-r: 2;
   --t-card-shadow: 2px 3px 0 rgba(27,42,78,0.16);
 
   --t-avatar-bg: #fffdf7;
@@ -516,7 +543,7 @@
   background: var(--t-card-bg);
   color: #c8323c;
   border: var(--t-card-edge);
-  border-radius: var(--t-card-radius);
+  border-radius: calc(var(--t-card-r) * var(--u, 1px));
   box-shadow: var(--t-card-shadow);
   padding-top: 18px;
   transform: rotate(-4deg);
@@ -660,7 +687,7 @@
   --t-card-bg: rgba(232,241,255,0.05);
   --t-card-ink: #f4f8ff;
   --t-card-edge: 1.5px solid #e8f1ff;
-  --t-card-radius: 0;
+  --t-card-r: 0;
   --t-card-shadow: none;
 
   --t-avatar-bg: transparent;
@@ -713,7 +740,7 @@
 [data-theme="blueprint"] .result-card-face:not(.no-vote)::after {
   content: '';
   position: absolute;
-  inset: 4px;
+  inset: calc(4 * var(--u, 1px));
   border: 1px solid currentColor;
   opacity: 0.55;
   pointer-events: none;
@@ -724,9 +751,9 @@
   content: '';
   display: block;
   position: absolute;
-  inset: 11px 10px auto 10px;
+  inset: calc(11 * var(--u, 1px)) calc(10 * var(--u, 1px)) auto;
   width: auto;
-  height: 7px;
+  height: calc(7 * var(--u, 1px));
   border-radius: 0;
   opacity: 0.8;
   border-left: 1px solid currentColor;
@@ -877,7 +904,7 @@
   --t-card-bg: #ffffff;
   --t-card-ink: #333840;
   --t-card-edge: 1.5px solid #eaebed;
-  --t-card-radius: 15px;
+  --t-card-r: 15;
   --t-card-shadow: none;
 
   --t-avatar-bg: #eaebed;
@@ -986,12 +1013,12 @@
    upwards while the connector lights. It is clipped in place, so it never
    slides over the name underneath. */
 @keyframes flowRise {
-  from { clip-path: inset(100% 0 0 0 round 15px); }
-  to   { clip-path: inset(0 0 0 0 round 15px); }
+  from { clip-path: inset(100% 0 0 0 round calc(15 * var(--u))); }
+  to   { clip-path: inset(0 0 0 0 round calc(15 * var(--u))); }
 }
 [data-theme|="flow"] .waiting-seat.is-voted .waiting-card::after {
-  inset: auto 26% 14px;
-  height: 3px;
+  inset: auto 26% calc(12 * var(--u));
+  height: calc(3 * var(--u));
   border: none;
   border-radius: 3px;
   background: #ea515c;
@@ -1002,7 +1029,7 @@
    coral bar under the number. */
 [data-theme|="flow"] .vote-card { font-size: 1.6rem; font-weight: 700; }
 [data-theme|="flow"] .result-card-face { font-size: 1.6rem; font-weight: 700; }
-[data-theme|="flow"] .presenter-page .result-card-face { font-size: calc(var(--card-w) * 0.36); border-radius: 15px; }
+[data-theme|="flow"] .presenter-page .result-card-face { font-size: calc(var(--card-w) * 0.36); }
 [data-theme|="flow"] .vote-card:hover:not(.selected):not(.disabled) {
   border-color: #595e66;
   transform: translateY(-4px);

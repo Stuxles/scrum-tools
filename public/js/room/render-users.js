@@ -4,6 +4,7 @@ import { t } from '../utils/i18n.js';
 import { toast } from '../utils/toast.js';
 import { confirmDialog } from '../utils/modal.js';
 import { icon } from '../utils/icons.js';
+import { cardHtml } from '../utils/cardFace.js';
 
 /**
  * Rows are updated in place, keyed by participant id. A room-state arrives on
@@ -215,8 +216,10 @@ function updateRow(li, p, room, isSelf, { canKick, canTransfer }) {
   }
   if (status.className !== `participant-status ${statusClass}`) {
     status.className = `participant-status ${statusClass}`;
+    status.replaceChildren();
   }
-  setText(status, statusText);
+  const statusHtml = cardHtml(statusText);
+  if (!p.isSpectator && status.innerHTML !== statusHtml) status.innerHTML = statusHtml;
   if (p.isSpectator && !status.firstChild) status.append(icon('eye'));
   setAttr(status, 'title', statusTitle);
 

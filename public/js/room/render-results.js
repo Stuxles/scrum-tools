@@ -1,7 +1,7 @@
 /** The revealed round: everyone's card and the statistics. */
 
-import { escHtml } from '../utils/escHtml.js';
 import { t }       from '../utils/i18n.js';
+import { cardHtml, cardCorner } from '../utils/cardFace.js';
 import { computeVoteStats, eligibleVoters, voteSpread } from '../utils/stats.js';
 import { estimateCards } from '../utils/quickActions.js';
 
@@ -108,10 +108,11 @@ function renderCards(grid, eligible, animate, spread) {
     const want = p.hasVoted ? 'result-card-face' : 'result-card-face no-vote';
     if (face.className !== want) face.className = want;
     const faceText = p.hasVoted ? (p.vote || '—') : '—';
-    if (face.textContent !== faceText) face.textContent = faceText;
-    // Themes read the value back for decoration, e.g. the card table's corner
-    // indices (themes.css), which have no markup of their own.
-    if (face.dataset.val !== faceText) face.dataset.val = faceText;
+    const faceHtml = cardHtml(faceText);
+    if (face.innerHTML !== faceHtml) face.innerHTML = faceHtml;
+    // For the card table's corner indices (themes.css), which have no markup
+    // of their own.
+    face.dataset.corner = cardCorner(faceText);
 
     const nameEl = card.children[1];
     if (nameEl.textContent !== p.name) {
@@ -162,7 +163,7 @@ function renderStats(container, room) {
   if (nonNum.length > 0) {
     const counts  = Object.create(null); // card labels as keys, see computeVoteStats
     for (const v of nonNum) counts[v] = (counts[v] || 0) + 1;
-    const display = Object.entries(counts).map(([v, c]) => `${escHtml(v)}×${c}`).join(' ');
+    const display = Object.entries(counts).map(([v, c]) => `${cardHtml(v)}×${c}`).join(' ');
     html += `
       <div class="stat-item">
         <div class="stat-value" style="font-size:1.2rem;">${display}</div>
@@ -183,7 +184,7 @@ function renderStats(container, room) {
         const pct = Math.round((c / maxCount) * 100);
         return `
           <div class="dist-row">
-            <span class="dist-val">${escHtml(v)}</span>
+            <span class="dist-val">${cardHtml(v)}</span>
             <div class="dist-bar-track"><div class="dist-bar-fill" style="width:${pct}%"></div></div>
             <span class="dist-count">${c}×</span>
           </div>`;
