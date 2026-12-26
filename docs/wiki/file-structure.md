@@ -1,127 +1,134 @@
-# 📂 Complete Repository File Structure & Module Directory
+# File structure
 
-This document provides a comprehensive, exhaustive breakdown of every directory and file inside the **Scrum Poker** codebase. The repository strictly separates server-side Node.js/Express/Socket.IO logic (`src/` & `server.js`) from client-side vanilla ES Modules (`public/`).
-
----
-
-## 🌳 Full Directory & File Tree
+The server is in `server.js` and `src/`, the pages are in `public/`. The browser gets the files in `public/` as they are, because there is no build step.
 
 ```text
-scrum-poker-collab/
-├── 📄 server.js                          # Main backend HTTP & Socket.IO server entrypoint
-├── 📄 Dockerfile                         # Lightweight Alpine Node.js container build script
-├── 📄 docker-compose.yml                 # Docker Compose multi-container deployment & healthcheck
-├── 📄 package.json                       # Node.js project manifest & script commands (`start`, `dev`)
-├── 📄 package-lock.json                  # Exact dependency version lockfile
-├── 📄 README.md                          # Project overview, installation instructions & wiki index
-├── 📄 .gitignore                         # Git exclusion rules (`node_modules`, `.env`)
-├── 📄 .dockerignore                      # Docker build context exclusion rules
+├── server.js                    Starts Express and Socket.IO
+├── Dockerfile
+├── docker-compose.yml
+├── package.json                 Version, dependencies, npm scripts
+├── README.md                    What it is, how to run and configure it
+├── CLAUDE.md, AGENTS.md         Working rules for this repository
+├── todo.md                      Ideas and finished work
 │
-├── 📁 docs/wiki/                         # 📚 Technical Documentation & Mermaid Diagrams Wiki
-│   ├── index.md                          # Wiki home page & high-level system diagram
-│   ├── architecture.md                   # ES Module topology, data sanitization & rate limiting
-│   ├── lifecycle.md                      # Room state transitions, 30m unattended grace & 24h cleanup
-│   ├── socket-flows.md                   # Sequence diagrams for voting rounds & kick actions
-│   ├── roles.md                          # SM vs Voter vs Spectator permission matrix & progress logic
-│   └── file-structure.md                 # (This file) Comprehensive directory & module breakdown
+├── .github/
+│   ├── workflows/
+│   │   ├── docker-build.yml     Tests, version bump, release and Docker image
+│   │   └── pr-title-check.yml   Checks that a PR title is a Conventional Commit
+│   ├── scripts/
+│   │   └── release-notes.js     Writes the text of a GitHub release
+│   └── pull_request_template.md
 │
-├── 📁 src/                               # ⚙️ Backend Node.js / Express / Socket.IO Source Code
-│   ├── 📄 config.js                      # Single source of truth for ALL server settings: env vars, rate limits, timers (grace/cleanup/QR), decks
-│   ├── 📁 routes/
-│   │   └── 📄 api.js                     # RESTful API endpoints (`/api/rooms/:id` verification, `/health`), per-IP rate limited
-│   ├── 📁 socket/
-│   │   ├── 📄 index.js                   # Socket.IO bootstrap, safe dispatch (payload guard + error isolation) & 35 req/sec rate limiter
-│   │   └── 📁 handlers/
-│   │       ├── 📄 connectionHandlers.js  # Leaving: disconnect, expired seats (`PARTICIPANT_GRACE_MS`) & kick-user
-│   │       ├── 📄 masterHandlers.js      # The Scrum Master role: `claim-master`, `sm-transfer-master` & handover after `MASTER_GRACE_MS`
-│   │       ├── 📄 roomHandlers.js        # `create-room`, `join-room`, `watch-room`, `update-name`
-│   │       ├── 📄 smHandlers.js          # Room commands (`reveal`, `reset`, `change-deck`, `update-story-title`, `toggle-auto-reveal`, `set-room-theme`)
-│   │       └── 📄 voteHandlers.js        # `vote`, `toggle-spectator`
-│   ├── 📁 store/
-│   │   └── 📄 rooms.js                   # In-memory rooms (null-prototype), `sanitizeRoom`, `canControlRoom` & changes to one room (`assignMaster`, `startNewRound`)
-│   └── 📁 utils/
-│       ├── 📄 autoReveal.js              # Revealing a round, by hand or once everyone has voted
-│       ├── 📄 broadcast.js               # `broadcastRoomState` (participants + presenter screens) & `emitToSocket`
-│       ├── 📄 cleanText.js               # Trims and caps user-supplied text
-│       ├── 📄 clientIp.js                # Client address behind reverse proxies (`TRUST_PROXY`)
-│       ├── 📄 gzipStatic.js              # Serves the HTML, CSS and JS in public/ gzipped
-│       ├── 📄 requestOrigin.js           # Which web pages may open a socket
-│       ├── 📄 roomLifecycle.js           # `closeRoom`, 24h cleanup & empty-room countdown
-│       ├── 📄 roomId.js                  # 6-character room code generator (Crockford Base32, no I/L/O/U) & `normalizeRoomId`
-│       ├── 📄 rateLimiter.js             # Two-layer REST rate limiter (`createRateLimiter`): per-IP ceiling + per-(IP, room) budget
-│       ├── 📄 sessionToken.js            # Per-session reconnect tokens — how a returning client proves identity instead of matching display names
-│       └── 📄 logger.js                  # Leveled, column-aligned, TTY-colored console wrapper (`debug`/`info`/`warn`/`error`) used by every server log line
+├── docs/wiki/                   This documentation
 │
-└── 📁 public/                            # 🎨 Client-Side Frontend (Static HTML, CSS Variables, ES Modules)
-    ├── 📄 index.html                     # Landing / Home page (`/` -> create, join or present a room)
-    ├── 📄 room.html                      # Active planning room page (`/room.html?id=...`)
-    ├── 📄 presenter.html                 # Presenter screen (`/presenter.html?id=...`) — a display, not a participant
-    ├── 📄 fonts.css                      # Font faces, all served from `fonts/`
-    ├── 📁 fonts/                         # Font files and their licences
-    ├── 📄 style.css                      # Global stylesheet (Dark/Light themes, glassmorphism, animations)
-    └── 📁 js/                            # Client-Side ES Modules (`type="module"`)
-        ├── 📄 config.js                  # Central frontend configuration (`export const APP_NAME = 'Scrum Poker'`)
-        ├── 📄 main.js                    # Global client bootstrap & Socket.IO client initialization
-        ├── 📄 theme.js                   # Dark/Light mode theme switcher (`localStorage` + DOM classes)
-        ├── 📁 pages/
-        │   ├── 📄 index-page.js          # Landing page controller (create / join / present tabs)
-        │   └── 📄 presenter-page.js      # Presenter screen controller (live state + facilitator controls)
-        ├── 📁 room/
-        │   ├── 📄 room-page.js           # Room coordinator: owns the state, updates the parts below, handles socket events
-        │   ├── 📄 join-flow.js           # Join modal, `?autojoin=1` and rejoining after a drop
-        │   ├── 📄 host-controls.js       # Host panel: reveal, new round, auto-reveal, deck, progress bar
-        │   ├── 📄 room-options.js        # Options modal: name, role, claim host, leave
-        │   ├── 📄 story-title.js         # Story title: editor for the host, text for everyone else
-        │   ├── 📄 render-users.js        # Sidebar participant list, status icons (👑/👁️/✓), SM kick button (`✕`)
-        │   ├── 📄 render-voting.js       # Card deck grid generation, vote selection/deselection, spectator banner
-        │   ├── 📄 render-results.js      # Post-reveal grid, automated consensus analysis, average/median & bar chart
-        │   ├── 📄 qr-module.js           # Full-screen interactive QR code generator & invite link sharing
-        │   ├── 📄 history.js             # The rounds so far, in a modal with a copy button
-        │   ├── 📄 shared-controls.js     # Shared by room + presenter: options toggles, deck modal, celebrations, R/N shortcuts
-        │   ├── 📄 quick-actions.js       # Host-only "copy for the issue" line after a reveal (GitLab quick actions)
-        │   └── 📄 slot-machine.js        # Easter egg: the deck as a slot machine
-        └── 📁 utils/
-            ├── 📄 clipboard.js           # Copy text, with a fallback for plain HTTP
-            ├── 📄 confetti.js            # Consensus confetti & disagreement burst
-            ├── 📄 customDeck.js          # Reads the custom deck field
-            ├── 📄 escHtml.js             # HTML escaping (XSS prevention)
-            ├── 📄 konami.js              # Konami code listener
-            ├── 📄 preferences.js         # localStorage: name, seat tokens, spectator, personal toggles
-            ├── 📄 wakeLock.js            # Keeps the screen on during a session
-            ├── 📄 i18n.js                # Bilingual dictionary (`EN` / `NL`), `t(key)` formatter, DOM auto-translator
-            ├── 📄 modal.js               # Modal focus trap, Escape, focus restore, themed `confirmDialog()`
-            ├── 📄 quickActions.js        # Pure quick-action helpers: suggested card, `{value}` template fill
-            ├── 📄 toast.js               # Non-blocking animated floating toast notification system (`toast(msg, type)`)
-            ├── 📄 fieldError.js         # Error text under a form field, tied to it for screen readers
-            ├── 📄 icons.js              # Line icons from `public/icons.svg`
-            ├── 📄 roundHistory.js       # Round history as a Markdown table, no DOM dependency
-            ├── 📄 roomCode.js            # `normalizeRoomCode`: uppercase, O → 0, I/L → 1. Shared with the server
-            └── 📄 stats.js               # Pure vote-statistics calculation (`computeVoteStats`), no DOM dependency
+├── src/
+│   ├── config.js                All settings: environment variables, limits, timers, decks
+│   ├── routes/
+│   │   └── api.js               REST API: health, config, room info, history, QR code
+│   ├── socket/
+│   │   ├── index.js             Connects events to handlers, event limit, error handling
+│   │   └── handlers/
+│   │       ├── roomHandlers.js        Creating, joining and watching a room, changing your name
+│   │       ├── voteHandlers.js        Voting and spectating
+│   │       ├── smHandlers.js          Reveal, new round, undo, deck, title, auto-reveal, theme
+│   │       ├── masterHandlers.js      Taking, handing over and losing the host role
+│   │       └── connectionHandlers.js  Disconnects, expired seats, removing someone
+│   ├── store/
+│   │   └── rooms.js             The rooms, and what may be sent to whom
+│   └── utils/
+│       ├── autoReveal.js        Revealing a round, by hand or automatically
+│       ├── broadcast.js         Sends the room state to everyone in a room
+│       ├── cleanText.js         Trims and shortens text from users
+│       ├── clientIp.js          The client's address behind a proxy
+│       ├── gzipStatic.js        Serves HTML, CSS and JavaScript gzipped
+│       ├── logger.js            Log lines, as text or JSON
+│       ├── rateLimiter.js       Request limit for the REST API
+│       ├── requestOrigin.js     Which web pages may connect
+│       ├── roomId.js            Creates and reads room codes
+│       ├── roomLifecycle.js     When a room is deleted
+│       └── sessionToken.js      Tokens to recognise returning clients
+│
+├── public/
+│   ├── index.html               Start page: create, join or present a room
+│   ├── room.html                Room page, where people vote
+│   ├── presenter.html           Presenter screen
+│   ├── style.css                Layout, and the Classic theme
+│   ├── themes.css               Flow, Card table, Paper and Blueprint
+│   ├── fonts.css, fonts/        Fonts and their licences
+│   ├── icons.svg                Line icons
+│   └── js/
+│       ├── config.js            App name, shared with the server
+│       ├── main.js              Starts the right page
+│       ├── theme.js             Theme picker and the room's theme
+│       ├── pages/
+│       │   ├── index-page.js      Start page
+│       │   └── presenter-page.js  Presenter screen
+│       ├── room/
+│       │   ├── room-page.js       Room page: holds the room state and updates the parts
+│       │   ├── join-flow.js       Asking for a name, joining and rejoining
+│       │   ├── host-controls.js   Host panel
+│       │   ├── room-options.js    Your name, your role, taking the host role, leaving
+│       │   ├── story-title.js     Issue title
+│       │   ├── render-voting.js   The cards to vote with
+│       │   ├── slot-machine.js    Easter egg
+│       │   ├── render-users.js    Participants list        (also on the presenter screen)
+│       │   ├── render-results.js  Cards and statistics     (also on the presenter screen)
+│       │   ├── qr-module.js       QR code                  (also on the presenter screen)
+│       │   ├── history.js         Rounds so far            (also on the presenter screen)
+│       │   ├── quick-actions.js   GitLab quick actions     (also on the presenter screen)
+│       │   └── shared-controls.js Deck picker, undo, shortcuts, personal options (also there)
+│       └── utils/
+│           ├── clipboard.js       Copying, also on plain HTTP
+│           ├── confetti.js        Confetti
+│           ├── customDeck.js      Reads the field for your own cards
+│           ├── escHtml.js         Escapes HTML
+│           ├── fieldError.js      Error text under a form field
+│           ├── i18n.js            All texts in Dutch and English
+│           ├── icons.js           Draws an icon from icons.svg
+│           ├── konami.js          Recognises the Konami code
+│           ├── modal.js           Dialogs: focus, Escape, confirming
+│           ├── preferences.js     What the browser remembers: name, tokens, options
+│           ├── quickActions.js    Suggested card and template for the quick actions
+│           ├── roomCode.js        Reads a typed room code, shared with the server
+│           ├── roundHistory.js    Rounds as a Markdown table
+│           ├── stats.js           Statistics and who counts as a voter, shared with the server
+│           ├── toast.js           Short messages
+│           └── wakeLock.js        Keeps the screen on
+│
+└── tests/                       Run with npm test
+    ├── support/socketServer.js  A real server with real clients, for the socket tests
+    └── *.test.js
 ```
 
----
+## Tests
 
-## 🔍 Module Responsibility Matrix
-
-```mermaid
-graph TD
-    subgraph Server["Backend Layer (Node.js / Socket.IO)"]
-        S_Entry["server.js"] --> S_Socket["src/socket/index.js"]
-        S_Entry --> S_Rest["REST Routes (src/routes/api.js)"]
-        S_Socket --> S_Handlers["Handlers (room, vote, sm, master, connection)"]
-        S_Handlers --> S_Store["Rooms Store (src/store/rooms.js)"]
-        S_Rest --> S_Store
-        S_Handlers --> S_Broadcast["Broadcast & Sanitize (src/utils/broadcast.js)"]
-    end
-
-    subgraph Client["Frontend Layer (Vanilla ES Modules)"]
-        C_Index["index.html / pages/index-page.js"] --> C_SocketClient["Socket.IO Client (main.js)"]
-        C_Room["room.html / room/room-page.js"] --> C_SocketClient
-        C_Room --> C_Renderers["Renderers (render-users.js, render-voting.js, render-results.js, qr-module.js)"]
-        C_Renderers & C_Room --> C_Utils["Shared (i18n.js, toast.js, preferences.js, theme.js)"]
-    end
-
-    S_Broadcast -->|"WebSocket Events: room-state, kicked, room-joined"| C_SocketClient
-    C_SocketClient -->|"WebSocket Emits: join-room, vote, reveal, kick-user"| S_Socket
-    C_Room -->|"REST: room info, QR code, health"| S_Rest
-```
+| File | What it covers |
+| :--- | :--- |
+| `api.test.js` | REST API, including which addresses a QR code may point to |
+| `bugfixes.test.js` | Bugs found in earlier reviews, each as the situation that caused it |
+| `clientIp.test.js` | The client's address behind one or more proxies |
+| `config.test.js` | Settings, decks, room themes, and that both languages have the same texts |
+| `gzipStatic.test.js` | Gzipped files, and that no page loads anything from another site |
+| `i18n.test.js` | Texts per theme, and that the text in the HTML matches the translations |
+| `konami.test.js` | Recognising the Konami code |
+| `lateVote.test.js` | Votes after the reveal, people with the same name, how far votes are apart |
+| `logger.test.js` | Log format, colours, levels and cleaning up user input |
+| `participantGrace.test.js` | Keeping a seat, coming back, and the host role after an outage |
+| `preferences.test.js` | Escaping HTML, and the personal options |
+| `presenter.test.js` | Presenter screens, how long they hold a room, and the room's theme |
+| `qrModule.test.js` | Fetching the QR code |
+| `quickActions.test.js` | Suggested card and template for GitLab |
+| `rateLimiter.test.js` | REST request limit |
+| `releaseNotes.test.js` | Text of a GitHub release |
+| `requestOrigin.test.js` | Which sites may connect |
+| `robustness.test.js` | Broken and hostile messages |
+| `roomId.test.js` | Creating and reading room codes |
+| `roundHistory.test.js` | Which rounds are kept, and the Markdown table |
+| `serverMessages.test.js` | Every server error reaches a Dutch user in Dutch |
+| `socket.test.js` | Whole sessions with real connections |
+| `socketRateLimit.test.js` | Event limit per connection |
+| `stats.test.js` | Average, median, agreement and disagreement |
+| `store.test.js` | Hiding votes and deleting rooms |
+| `theme.test.js` | Theme choice, Random, and the copy of the theme list in each page |
+| `undoRound.test.js` | Undoing a new round |
+| `voting.test.js` | Voting and spectating, one rule per test |

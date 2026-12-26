@@ -1,201 +1,199 @@
-# ⚡ Real-Time Socket.IO Sequence Flows
+# Socket events
 
-All communication during active planning rounds happens over bi-directional **Socket.IO** WebSockets. This document breaks down the exact interaction sequences for creating, joining, voting, revealing, kicking, spectator toggling, and Scrum Master handoff.
+Everything that happens in a room goes over Socket.IO. The browser sends an event, the server changes the room and then sends the new `room-state` to everyone. Each viewer gets their own version, [without the votes they may not see yet](./architecture.md#keeping-votes-hidden).
 
----
+## All events
 
-## 🃏 Voting Round Sequence (Join → Vote → Reveal → Reset)
+### From the browser
 
-The sequence below traces the journey of a presenter screen (`P`), a Host (`SM`), a Voter (`Voter B`), and the `Server` during a standard planning estimation cycle.
+Every event except `create-room` carries a `roomId`.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant P as Presenter screen 📺
-    actor SM as Host 👑
-    actor B as Voter B 🃏
-    participant S as Node.js Server (`rooms.js`)
+| Event | Other fields | Handler |
+| :--- | :--- | :--- |
+| `create-room` | `deckType`, `customCards`, `roomName`, `theme` | `roomHandlers.js` |
+| `join-room` | `name`, `isSpectator`, `sessionToken` | `roomHandlers.js` |
+| `watch-room` | | `roomHandlers.js` |
+| `update-name` | `name` | `roomHandlers.js` |
+| `vote` | `vote`, or `null` to take it back | `voteHandlers.js` |
+| `toggle-spectator` | `isSpectator` | `voteHandlers.js` |
+| `reveal`, `reset`, `undo-reset` | | `smHandlers.js` |
+| `change-deck` | `deckType`, `customCards` | `smHandlers.js` |
+| `update-story-title` | `storyTitle` | `smHandlers.js` |
+| `toggle-auto-reveal` | `autoReveal` | `smHandlers.js` |
+| `set-room-theme` | `theme` | `smHandlers.js` |
+| `claim-master` | | `masterHandlers.js` |
+| `sm-transfer-master` | `targetId` | `masterHandlers.js` |
+| `kick-user` | `targetId` | `connectionHandlers.js` |
 
-    Note over P,S: Room Creation — no display name, nobody is seated
-    P->>S: emit('create-room', { deckType, customCards, roomName })
-    S-->>P: emit('room-created', { roomId })
-    Note over P: Browser navigates to /presenter.html?id=roomId
+[Roles and permissions](./roles.md#who-may-do-what) lists who may send what. In most cases the server ignores an event the sender is not allowed to send.
 
-    Note over P,S: The screen attaches as a display, not a participant
-    P->>S: emit('watch-room', { roomId })
-    S-->>P: emit('room-watched', sanitizeRoom(room, null))
-    Note over S: socket.join(roomId) + room.displays.add(socket.id)
-    Note over P: The screen may still drive the room — canControlRoom()
+### From the server
 
-    Note over SM,S: Joining the Room (first joiner claims the vacant host role, unless a presenter screen is attached)
-    SM->>S: emit('join-room', { roomId, name, isSpectator: false })
-    S-->>SM: emit('room-joined', { room, isMaster: true, sessionToken })
-    S-->>P: broadcast('room-state', sanitizeRoom(room, null))
+| Event | Sent to | Contents |
+| :--- | :--- | :--- |
+| `room-created` | the creator | `roomId` |
+| `room-joined` | whoever joined | `room`, `isMaster`, `sessionToken` |
+| `room-watched` | the new screen | `room` |
+| `room-state` | everyone in the room | `room` |
+| `round-started` | the host and all screens | `by`: who started it, or `null` for yourself or a screen |
+| `became-master` | the new host | |
+| `kicked` | whoever was removed | `reason: 'superseded'` when their seat moved to another tab |
+| `room-closed` | all screens | `roomId` |
+| `error` | the sender | `message`, in English. The browser translates it |
 
-    B->>S: emit('join-room', { roomId, name: 'Bob', isSpectator: false })
-    S-->>B: emit('room-joined', { room, isMaster: false, sessionToken })
-    S-->>SM: broadcast('room-state', sanitizedRoom)
-    S-->>P: broadcast('room-state', sanitizeRoom(room, null))
-
-    Note over SM,S: Live Ticket Title Broadcast
-    SM->>S: emit('update-story-title', { roomId, title: 'JIRA-204: Login Refactor' })
-    S-->>SM: broadcast('room-state', { storyTitle: 'JIRA-204: Login Refactor' })
-    S-->>A: broadcast('room-state', { storyTitle: 'JIRA-204: Login Refactor' })
-    S-->>B: broadcast('room-state', { storyTitle: 'JIRA-204: Login Refactor' })
-
-    Note over SM,S: Secret Estimation Voting Phase
-    A->>S: emit('vote', { roomId, vote: '8' })
-    Note over S: Sanitize: A sees '8', SM & B see `vote: null, hasVoted: true`
-    S-->>A: emit('room-state', { A.vote: '8' })
-    S-->>SM: emit('room-state', { A.vote: null, hasVoted: true })
-    S-->>B: emit('room-state', { A.vote: null, hasVoted: true })
-
-    B->>S: emit('vote', { roomId, vote: '13' })
-    S-->>B: emit('room-state', { B.vote: '13' })
-    S-->>SM: emit('room-state', { B.vote: null, hasVoted: true })
-    S-->>A: emit('room-state', { B.vote: null, hasVoted: true })
-
-    Note over SM,S: Simultaneous Reveal Phase
-    SM->>S: emit('reveal', { roomId })
-    Note over S: room.revealed = true → unmask all votes!
-    S-->>SM: emit('room-state', { A.vote: '8', B.vote: '13', revealed: true })
-    S-->>A: emit('room-state', { A.vote: '8', B.vote: '13', revealed: true })
-    S-->>B: emit('room-state', { A.vote: '8', B.vote: '13', revealed: true })
-
-    Note over SM,S: New Round Reset
-    SM->>S: emit('reset', { roomId })
-    Note over S: Clear all p.vote = null, p.hasVoted = false, revealed = false
-    S-->>SM: broadcast('room-state', resetRoom)
-    S-->>A: broadcast('room-state', resetRoom)
-    S-->>B: broadcast('room-state', resetRoom)
-    S-->>P: emit('round-started', { by: 'SM' })
-    Note over P: Toast with an undo button for 10 seconds (also for the host)
-    P->>S: emit('undo-reset', { roomId })
-    Note over S: undoNewRound(): the previous votes and results are back.<br/>Possible until the next reveal or deck change.
-```
-
----
-
-## 🚫 User Kick Sequence (`handleKickUser`)
-
-When a Scrum Master needs to remove an unwanted, duplicate, or glitching participant from the room, the following sequence executes.
+## A round
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor SM as Scrum Master 👑
-    participant S as Node.js Server (`connectionHandlers.js`)
-    actor Target as Target Participant ❌
-    actor Other as Other Participants 👥
+    participant P as Presenter screen
+    participant S as Server
+    actor A as Anna
+    actor B as Bob
 
-    SM->>SM: Click ✕ button on Target's sidebar row
-    SM->>SM: Browser confirms: "Are you sure you want to remove Target?"
-    SM->>S: emit('kick-user', { roomId, targetId: Target.id })
-    
-    Note over S: Verify: room.masterId == SM.socket.id && targetId != SM.socket.id
-    S->>Target: emit('kicked', {})
-    S->>Target: Target.leave(roomId)
-    Note over S: delete room.participants[targetId]
+    Note over P,S: Set up
+    P->>S: create-room { deckType, roomName, theme }
+    S-->>P: room-created { roomId }
+    Note over P: opens /presenter.html?id=roomId
+    P->>S: watch-room { roomId }
+    S-->>P: room-watched { room }
 
-    S-->>SM: broadcast('room-state', updatedRoom)
-    S-->>Other: broadcast('room-state', updatedRoom)
+    Note over S,B: Join
+    A->>S: join-room { roomId, name }
+    S-->>A: room-joined { room, isMaster: false, sessionToken }
+    S-->>P: room-state
+    B->>S: join-room { roomId, name }
+    S-->>B: room-joined { room, isMaster: false, sessionToken }
+    S-->>P: room-state
+    S-->>A: room-state
 
-    Note over Target: Target handles 'kicked' event
-    Target->>Target: _isInScrumRoom = false, currentRoom = null
-    Target->>Target: Show Toast: "You have been removed from the room."
-    Target->>Target: setTimeout(redirect to '/', 2000ms)
-```
+    Note over P,B: Vote
+    A->>S: vote { roomId, vote: '8' }
+    S-->>A: room-state (Anna: '8')
+    S-->>B: room-state (Anna: has voted)
+    S-->>P: room-state (Anna: has voted)
 
----
+    Note over P,B: Reveal. Bob has not voted yet
+    P->>S: reveal { roomId }
+    S-->>P: room-state (Anna: '8')
+    S-->>A: room-state (Anna: '8')
+    S-->>B: room-state (Anna: '8')
+    B->>S: vote { roomId, vote: '13' }
+    Note over S: a missing card may still be added
+    S-->>P: room-state (Anna: '8', Bob: '13')
+    S-->>A: room-state (Anna: '8', Bob: '13')
+    S-->>B: room-state (Anna: '8', Bob: '13')
 
-## 👁️ Spectator Toggle Sequence (`toggle-spectator`)
-
-Any non-master participant can switch between **Voter** and **Spectator** dynamically without leaving or reloading the page.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor P as Participant (Current: Voter 🃏)
-    participant S as Node.js Server (`voteHandlers.js`)
-    actor SM as Scrum Master 👑
-
-    P->>P: Click Header Toggle Button ("Spectator 👁️")
-    P->>P: Save preference to localStorage ('scrum_is_spectator' = true)
-    P->>S: emit('toggle-spectator', { roomId, isSpectator: true })
-
-    Note over S: p.isSpectator = true<br/>If p had voted, p.vote is cleared (`hasVoted = false`)
-    S-->>P: emit('room-state', { isSpectator: true })
-    S-->>SM: emit('room-state', { isSpectator: true })
-
-    Note over SM: SM UI recalculates progress bar excluding P (`!p.isSpectator`)
-    Note over P: P UI replaces card deck with Spectator Banner ("You are observing as a Spectator")
-```
-
----
-
-## 👑 Scrum Master Handoff (`sm-transfer-master`, `claim-master`, disconnect grace)
-
-The Scrum Master role can change hands three ways. Note that `claim-master` is intentionally **open to any participant** — the room code is the trust boundary, not the role. See [Roles & Permissions](./roles.md) for the full trust model.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor SM as Scrum Master 👑
-    actor P as Participant 🃏
-    participant S as Node.js Server (`masterHandlers.js`)
-
-    Note over SM,S: Path 1 — Explicit Transfer (SM hands off)
-    SM->>S: emit('sm-transfer-master', { roomId, targetId: P.id })
-    Note over S: Verify room.masterId == SM.id && P is a participant
-    S->>P: emit('became-master', {})
-    S-->>SM: broadcast('room-state', { P.isMaster: true })
-    S-->>P: broadcast('room-state', { P.isMaster: true })
-
-    Note over P,S: Path 2 — Claim (any participant may take over)
-    P->>S: emit('claim-master', { roomId })
-    Note over S: Clears masterGraceTimer if pending; no ownership check
-    S->>P: emit('became-master', {})
-    S-->>P: broadcast('room-state', { P.isMaster: true })
-
-    Note over SM,S: Path 3 — Disconnect Grace (SM drops unexpectedly)
-    SM--xS: socket 'disconnect' (other participants remain)
-    Note over S: Start masterGraceTimer = setTimeout(30s)
-    alt Original SM rejoins with their session token within 30s
-        SM->>S: emit('join-room', { roomId, name, sessionToken })
-        Note over S: token matches masterToken → reclaim role, cancel timer
-        S-->>SM: emit('room-joined', { room, isMaster: true, sessionToken })
-    else 30 seconds elapse
-        Note over S: masterId = first remaining connected participant
-        S->>P: emit('became-master', {})
-        S-->>P: broadcast('room-state', updatedRoom)
+    Note over P,B: Next round. After a reveal anyone may start it
+    A->>S: reset { roomId }
+    S-->>P: room-state (no votes)
+    S-->>A: room-state (no votes)
+    S-->>B: room-state (no votes)
+    S-->>P: round-started { by: 'Anna' }
+    Note over P: message with an undo button, for 10 seconds
+    opt Started by accident
+        P->>S: undo-reset { roomId }
+        S-->>P: room-state (the votes are back)
+        S-->>A: room-state (the votes are back)
+        S-->>B: room-state (the votes are back)
     end
 ```
 
----
+Without a presenter screen, Anna would have been the host because she joined first. She would then get `isMaster: true` and could send `reveal` herself.
 
-## 🎨 Room Theme (`set-room-theme`)
+With auto-reveal on, the server reveals as soon as everyone it is waiting for has voted.
 
-The theme on the presenter screen is the room's default look. A participant who never picked a theme by hand follows it; one who did keeps their own, and that is decided on their device (`hasOwnChoice()` in `public/js/theme.js`), never on the server.
+## Removing someone
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant D as Presenter screen
+    actor H as Host or presenter screen
     participant S as Server
-    participant P as Participant
+    actor T as Target
 
-    Note over S: create-room { theme } → room.theme (start screen's pick, else 'dark')
-    D->>S: emit('watch-room', { roomId })
-    S-->>D: emit('room-watched', { room })
-    Note over D: wearRoomTheme(): the screen always wears room.theme
-    Note over P: applyRoomTheme(): no own pick → data-theme = room.theme
-    D->>S: emit('set-room-theme', { roomId, theme }) on every pick
-    S-->>D: broadcast('room-state', { theme })
-    S-->>P: broadcast('room-state', { theme })
+    Note over H: confirms in a dialog
+    H->>S: kick-user { roomId, targetId }
+    Note over S: sender may control the room,<br/>target sits in it and is not the sender
+    S-->>T: kicked
+    Note over S: seat and vote are removed
+    S-->>H: room-state, also to everyone else
+    Note over T: shows a message and goes to the start page after 2 seconds
 ```
 
-- While a screen is attached only a screen may set it, so the host switching their own phone does not repaint everyone. Without a screen the host's picks set it.
-- `GET /api/rooms/:id` carries the theme too, so the room page wears it while the join modal is still up.
-- The pickers on the start screen and the presenter screen pick a room's theme, never your own: nothing is written to `localStorage` there, so browsing the tiles does not pin you to a theme. Only the room page's picker sets your own.
-- On the room page the theme picker starts with **Room theme (…)**. Picking it clears your own pick, so you follow the room again.
-- `'random'` is never a room theme: the screen sends the theme it rolled.
+A kick has no grace period: the seat is gone at once. The person can join again with the room code, but as a new participant.
+
+## Watching instead of voting
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Participant
+    participant S as Server
+    actor O as Everyone else
+
+    Note over P: remembered on this device, per room
+    P->>S: toggle-spectator { roomId, isSpectator: true }
+    Note over S: the vote is cleared.<br/>With auto-reveal on, this can complete the round
+    S-->>P: room-state
+    S-->>O: room-state
+```
+
+The choice is stored as `scrum_spectator_<ROOMID>` in `localStorage`, so it survives a reconnect and does not carry over to other rooms. The host can do this too.
+
+## Changing host
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor H as Host
+    participant S as Server
+    actor P as Participant
+
+    alt The host hands it over
+        H->>S: sm-transfer-master { roomId, targetId }
+        Note over S: the target has to be connected
+        S-->>P: became-master
+    else A participant takes it
+        P->>S: claim-master { roomId }
+        S-->>P: became-master
+    else The host drops off
+        H--xS: disconnect
+        Note over S: the role is reserved for 30 seconds
+        alt The host is back in time
+            H->>S: join-room { roomId, name, sessionToken }
+            S-->>H: room-joined { room, isMaster: true, sessionToken }
+        else Not back, and no presenter screen
+            Note over S: first connected participant
+            S-->>P: became-master
+        end
+    end
+    S-->>P: room-state, also to everyone else
+```
+
+Taking the role needs no permission from the current host. [Room lifecycle](./lifecycle.md#when-the-host-drops-off) has the details of the 30 seconds.
+
+## The room's theme
+
+Participants see the theme of the presenter screen, unless they picked one themselves. That choice is made and remembered on their own device (`hasOwnChoice()` in `public/js/theme.js`). The server does not know about it.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant P as Presenter screen
+    participant S as Server
+    actor A as Participant
+
+    P->>S: create-room { theme }
+    Note over S: stored as room.theme, 'dark' if unknown
+    P->>S: set-room-theme { roomId, theme }
+    S-->>P: room-state
+    S-->>A: room-state
+    Note over A: follows it, unless they picked their own
+```
+
+- While a screen is attached, only a screen can change the room's theme. Without one, the host's choice sets it.
+- `GET /api/rooms/:id` returns the theme too, so the room page already has the right look while it asks for a name.
+- Picking a theme on the start page or presenter screen is a choice for the room and is not saved as your own.
+- On the room page the list starts with **Room theme**. Picking it means following the room again.
+- Random is not a room theme. The screen picks one at random and sends that.
