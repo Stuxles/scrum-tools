@@ -60,6 +60,7 @@ export function initPresenterPage(socket, urlRoomId) {
   const resultsSubtitle = document.getElementById('results-subtitle');
   const resultsCardsGrid = document.getElementById('results-cards-grid');
   const resultsStats    = document.getElementById('results-stats');
+  const offlineBar      = document.getElementById('presenter-offline');
   const closedOverlay   = document.getElementById('presenter-closed');
   const optionsBtn      = document.getElementById('presenter-options-btn');
   const optionsModal    = document.getElementById('options-modal');
@@ -69,6 +70,7 @@ export function initPresenterPage(socket, urlRoomId) {
 
   let currentRoom = null;
   let inLobby     = true;
+  let isOnline    = true;
   const quickActions = initQuickActions();
 
   // Plenty of teams never name the ticket, so the field stays collapsed until
@@ -121,7 +123,7 @@ export function initPresenterPage(socket, urlRoomId) {
 
   // Controls
   const emitRoom = (event, extra = {}) => {
-    if (currentRoom) socket.emit(event, { roomId: currentRoom.id, ...extra });
+    if (currentRoom && isOnline) socket.emit(event, { roomId: currentRoom.id, ...extra });
   };
 
   revealBtn.addEventListener('click', () => emitRoom('reveal'));
@@ -275,7 +277,7 @@ export function initPresenterPage(socket, urlRoomId) {
     progressText.textContent = t('progress-text', { voted: countedDone, total: counted.length });
     progressWrap.classList.toggle('hidden', !hasPeople);
 
-    revealBtn.disabled = room.revealed || voted === 0;
+    revealBtn.disabled = !isOnline || room.revealed || voted === 0;
     showNextStep(revealBtn, resetBtn, room.revealed);
 
     tableWrap.classList.toggle('hidden', !hasPeople || room.revealed);
@@ -337,10 +339,20 @@ export function initPresenterPage(socket, urlRoomId) {
   // Re-attach on every established connection, the same way the room page
   // re-joins: `connect` covers socket.io's own reconnect as well as a manual
   // one, where the manager-level `reconnect` event covers only the former.
-  // A lost connection is the one state the count's marker reports.
   const onlineIndicator = onlineCount.closest('.online-indicator');
-  socket.on('disconnect', () => onlineIndicator?.classList.add('is-offline'));
-  socket.on('connect', () => onlineIndicator?.classList.remove('is-offline'));
+  // Nothing that needs the server responds while it is out of reach. What the
+  // screen shows stays readable.
+  function setOnline(online) {
+    isOnline = online;
+    onlineIndicator?.classList.toggle('is-offline', !online);
+    offlineBar.classList.toggle('hidden', online);
+    for (const btn of [resetBtn, autoRevealBtn, deckBtn]) btn.disabled = !online;
+    storyWrap.inert = participantsList.inert = !online;
+    if (currentRoom) renderRoom(currentRoom);
+  }
+  socket.on('disconnect', () => setOnline(false));
+  socket.on('connect_error', () => { if (isOnline) setOnline(false); });
+  socket.on('connect', () => setOnline(true));
   socket.on('connect', watch);
   if (socket.connected) watch();
 

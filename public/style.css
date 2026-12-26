@@ -1982,6 +1982,17 @@ html.australia-mode body {
   .presenter-quick-actions .quick-actions-select { width: 3.6em; padding-left: 8px; }
 }
 
+/* Toasts fade. This stays for as long as the buttons do nothing. */
+.presenter-offline {
+  padding: 10px 16px;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--red) 18%, var(--bg-raised));
+  border: 1px solid color-mix(in srgb, var(--red) 45%, var(--bg-raised));
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-align: center;
+}
+
 .presenter-story-add {
   align-self: flex-start;
   background: none;
