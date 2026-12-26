@@ -1202,6 +1202,8 @@
 [data-theme|="flow"] .participant-status.voted { background: var(--flow-teal); color: #333840; }
 [data-theme|="flow"] .vote-status-bar.voted-state { background: var(--flow-mint); border-color: var(--flow-teal); color: #333840; }
 [data-theme|="flow"] :is(.vote-progress-fill, .presenter-progress .progress-fill) { background: var(--flow-teal); }
+/* The bright turquoise is lost against the light track. */
+[data-theme="flow"] :is(.vote-progress-fill, .presenter-progress .progress-fill) { background: #0a8f7b; }
 [data-theme|="flow"] .participant-item:not(.is-away):nth-child(3n+1) .participant-avatar { background: var(--flow-mint); }
 [data-theme|="flow"] .participant-item:not(.is-away):nth-child(3n+2) .participant-avatar { background: var(--flow-sun); }
 [data-theme|="flow"] .participant-item:not(.is-away):nth-child(3n)   .participant-avatar { background: var(--flow-lilac); }

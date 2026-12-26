@@ -1730,7 +1730,7 @@ html.australia-mode body {
 [data-theme="light"] .results-stats {
   background: rgba(255,255,255,0.8);
 }
-[data-theme="light"] .dist-bar-track { background: rgba(0,0,0,0.06); }
+[data-theme="light"] :is(.dist-bar-track, .vote-progress-track, .presenter-progress .progress-track) { background: rgba(0,0,0,0.06); }
 [data-theme="light"] .modal-overlay { background: rgba(244,245,251,0.75); }
 [data-theme="light"] .modal-box {
   background: #ffffff;
