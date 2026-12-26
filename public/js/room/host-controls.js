@@ -32,21 +32,17 @@ export function initHostControls({ socket, roomId, getRoom, isHost, onVotesClear
 
   const qr = initQrModule(roomId);
 
-  let isRevealing = false; // sent, but not yet confirmed by the server
-  let isVisible   = false;
+  let isVisible = false;
 
   function reveal() {
     const room = getRoom();
-    if (!room || room.revealed || revealBtn.disabled || mobileRevealBtn.disabled || isRevealing) return;
-    isRevealing   = true;
-    room.revealed = true;
+    if (!room || revealBtn.disabled) return;
     socket.emit('reveal', { roomId: room.id });
   }
 
   function startNewRound() {
     const room = getRoom();
     if (!room) return;
-    isRevealing = false;
     onVotesCleared();
     socket.emit('reset', { roomId: room.id });
   }
@@ -102,8 +98,7 @@ export function initHostControls({ socket, roomId, getRoom, isHost, onVotesClear
     progressFill.style.width = `${pct}%`;
     progressText.textContent = t('progress-text', { voted, total });
 
-    if (room.revealed || voted === 0) isRevealing = false;
-    revealBtn.disabled       = room.revealed || isRevealing || voted === 0;
+    revealBtn.disabled       = room.revealed || voted === 0;
     mobileRevealBtn.disabled = revealBtn.disabled;
     resetBtn.disabled = mobileResetBtn.disabled = !room.revealed && voted === 0;
     revealBtn.textContent = mobileRevealBtn.textContent = revealLabel(voted, total);

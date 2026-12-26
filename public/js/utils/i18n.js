@@ -599,7 +599,7 @@ export function t(key, params = {}) {
   const lang = getLang();
   let str = themed(lang, key) || translations[lang]?.[key] || translations.nl[key] || key;
   for (const [k, v] of Object.entries(params)) {
-    str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), v);
+    str = str.replaceAll(`{${k}}`, () => v); // a function, or a $ in a name is read as a pattern
   }
   return str;
 }

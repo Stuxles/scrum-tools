@@ -37,6 +37,12 @@ describe('themed wording', () => {
     assert.strictEqual(t('progress-text', { voted: 2, total: 3 }), '2 / 3 voted');
   });
 
+  test('a $ in a name is shown as typed', () => {
+    lang = 'en';
+    theme = 'dark';
+    assert.ok(t('confirm-kick', { name: 'Cash $$ $&' }).includes('Cash $$ $&'));
+  });
+
   test('a theme name can never reach the prototype', () => {
     lang = 'nl';
     for (const junk of ['constructor', '__proto__', 'hasOwnProperty']) {

@@ -38,7 +38,7 @@ Every event except `create-room` carries a `roomId`.
 | `round-started` | the host and all screens | `by`: who started it, or `null` for yourself or a screen |
 | `became-master` | the new host | |
 | `kicked` | whoever was removed | `reason: 'superseded'` when their seat moved to another tab |
-| `room-closed` | all screens | `roomId` |
+| `room-closed` | all screens, and whoever joins or watches a room that does not exist | `roomId` |
 | `error` | the sender | `message`, in English. The browser translates it |
 
 ## A round

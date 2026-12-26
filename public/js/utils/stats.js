@@ -33,6 +33,14 @@ export function isLobby({ revealed, participants }, wasLobby) {
 }
 
 /**
+ * The whole label has to be a number. parseFloat reads the leading digits and
+ * stops, so custom cards "1 day" and "2 weeks" averaged to 1.5.
+ * @param {string} card
+ * @returns {boolean}
+ */
+export const isNumber = (card) => /^-?\d+(\.\d+)?$/.test(String(card).trim());
+
+/**
  * @param {Array<{ hasVoted: boolean, vote: string|null }>} participants
  * @returns {{
  *   votes: string[],
@@ -46,9 +54,6 @@ export function isLobby({ revealed, participants }, wasLobby) {
  */
 export function computeVoteStats(participants) {
   const votes   = participants.filter(p => p.hasVoted).map(p => p.vote);
-  // The whole label has to be a number. parseFloat reads the leading digits
-  // and stops, so custom cards "1 day" and "2 weeks" averaged to 1.5.
-  const isNumber = (v) => /^-?\d+(\.\d+)?$/.test(String(v).trim());
   const numeric  = votes.filter(isNumber).map(Number);
   const nonNum   = votes.filter(v => !isNumber(v));
 

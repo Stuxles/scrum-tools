@@ -158,7 +158,7 @@ export const DECK_MIN_CARDS       = 2;
  */
 export function parseCustomDeck(cards) {
   const cleaned = (Array.isArray(cards) ? cards : [])
-    .map(s => String(s).trim().slice(0, DECK_CARD_MAX_LENGTH))
+    .map(s => String(s).trim().slice(0, DECK_CARD_MAX_LENGTH).trim()) // the cut can leave a space, and votes are trimmed
     .filter(Boolean);
   return [...new Set(cleaned)].slice(0, DECK_MAX_CARDS);
 }

@@ -23,7 +23,7 @@ export async function copyToClipboard(text, onSuccess) {
     document.body.appendChild(ta);
     ta.select();
     try {
-      document.execCommand('copy');
+      if (!document.execCommand('copy')) throw new Error('Copy refused');
       onSuccess?.();
     } catch {
       prompt(t('prompt-copy-manual'), text);

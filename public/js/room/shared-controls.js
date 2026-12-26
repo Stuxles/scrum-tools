@@ -42,12 +42,6 @@ export function getDeckLabel(type) {
  */
 export function initSharedOptions() {
   const optionsVersion  = document.getElementById('options-version');
-  const confettiToggle  = document.getElementById('confetti-toggle');
-  const confettiLabel   = document.getElementById('confetti-label');
-  const chaosToggle     = document.getElementById('chaos-toggle');
-  const chaosLabel      = document.getElementById('chaos-label');
-  const australiaToggle = document.getElementById('australia-toggle');
-  const australiaLabel  = document.getElementById('australia-label');
 
   let appVersion = null;
   function renderVersion() {
@@ -64,47 +58,27 @@ export function initSharedOptions() {
       .catch(() => {});
   }
 
-  function renderConfettiToggle() {
-    if (!confettiLabel) return;
-    const enabled = getConfettiEnabled();
-    confettiLabel.textContent = enabled ? t('confetti-on') : t('confetti-off');
-    confettiToggle?.setAttribute('aria-pressed', String(enabled));
+  function initToggle(name, isEnabled, setEnabled) {
+    const button = document.getElementById(`${name}-toggle`);
+    const label  = document.getElementById(`${name}-label`);
+    const render = () => {
+      label.textContent = t(isEnabled() ? 'confetti-on' : 'confetti-off');
+      button.setAttribute('aria-pressed', String(isEnabled()));
+    };
+    button.addEventListener('click', () => { setEnabled(!isEnabled()); render(); });
+    return render;
   }
-  confettiToggle?.addEventListener('click', () => {
-    setConfettiEnabled(!getConfettiEnabled());
-    renderConfettiToggle();
-  });
 
-  function renderChaosToggle() {
-    if (!chaosLabel) return;
-    const enabled = getChaosEnabled();
-    chaosLabel.textContent = enabled ? t('confetti-on') : t('confetti-off');
-    chaosToggle?.setAttribute('aria-pressed', String(enabled));
-  }
-  chaosToggle?.addEventListener('click', () => {
-    setChaosEnabled(!getChaosEnabled());
-    renderChaosToggle();
-  });
-
-  function renderAustraliaToggle() {
-    if (!australiaLabel) return;
-    const enabled = getAustraliaModeEnabled();
-    australiaLabel.textContent = enabled ? t('confetti-on') : t('confetti-off');
-    australiaToggle?.setAttribute('aria-pressed', String(enabled));
-  }
-  australiaToggle?.addEventListener('click', () => {
-    const enabled = !getAustraliaModeEnabled();
-    setAustraliaModeEnabled(enabled);
-    applyAustraliaMode(enabled);
-    renderAustraliaToggle();
-  });
-
-  function refresh() {
-    renderVersion();
-    renderConfettiToggle();
-    renderChaosToggle();
-    renderAustraliaToggle();
-  }
+  const renders = [
+    renderVersion,
+    initToggle('confetti',  getConfettiEnabled, setConfettiEnabled),
+    initToggle('chaos',     getChaosEnabled,    setChaosEnabled),
+    initToggle('australia', getAustraliaModeEnabled, (enabled) => {
+      setAustraliaModeEnabled(enabled);
+      applyAustraliaMode(enabled);
+    }),
+  ];
+  const refresh = () => renders.forEach(render => render());
 
   refresh();
   return { refresh };
