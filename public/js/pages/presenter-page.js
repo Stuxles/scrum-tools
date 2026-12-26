@@ -83,7 +83,6 @@ export function initPresenterPage(socket, urlRoomId) {
   function renderStoryVisibility() {
     const show = storyOpen || Boolean((currentRoom?.storyTitle || '').trim());
     storyWrap.classList.toggle('hidden', !show);
-    storyAddBtn.classList.toggle('hidden', show);
   }
 
   // QR
@@ -152,8 +151,13 @@ export function initPresenterPage(socket, urlRoomId) {
     storyInput.blur();
     toast(storyInput.value.trim() ? t('story-saved') : t('story-cleared'), 'success');
   });
-  storyInput.addEventListener('blur', saveStory);
+  storyInput.addEventListener('blur', () => {
+    saveStory();
+    storyOpen = Boolean(storyInput.value.trim()); // left empty: give the cards their room back
+    renderStoryVisibility();
+  });
   storyAddBtn.addEventListener('click', () => {
+    closeModal(optionsModal);
     storyOpen = true;
     renderStoryVisibility();
     storyInput.focus();
@@ -346,7 +350,7 @@ export function initPresenterPage(socket, urlRoomId) {
     isOnline = online;
     onlineIndicator?.classList.toggle('is-offline', !online);
     offlineBar.classList.toggle('hidden', online);
-    for (const btn of [resetBtn, autoRevealBtn, deckBtn]) btn.disabled = !online;
+    for (const btn of [resetBtn, autoRevealBtn, deckBtn, storyAddBtn]) btn.disabled = !online;
     storyWrap.inert = participantsList.inert = !online;
     if (currentRoom) renderRoom(currentRoom);
   }

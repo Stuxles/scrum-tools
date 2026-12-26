@@ -1993,20 +1993,6 @@ html.australia-mode body {
   text-align: center;
 }
 
-.presenter-story-add {
-  align-self: flex-start;
-  background: none;
-  border: 1px dashed var(--glass-border);
-  border-radius: var(--r-sm);
-  color: var(--text-500);
-  font-family: inherit;
-  font-size: var(--fs-ui);
-  padding: 6px 12px;
-  cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
-}
-.presenter-story-add:hover { color: var(--text-300); border-color: var(--border-strong, var(--glass-hover)); }
-
 .presenter-story {
   display: flex;
   align-items: center;
@@ -2338,7 +2324,7 @@ html.australia-mode body {
 /* Fingers: everything you tap is at least 44px. Last in the
    file, because it has to beat the sizes set above. */
 @media (pointer: coarse) {
-  .btn, .lang-toggle, .theme-select, .presenter-story-add, .sm-auto-reveal, .quick-actions-select { min-height: 44px; }
+  .btn, .lang-toggle, .theme-select, .sm-auto-reveal, .quick-actions-select { min-height: 44px; }
   .btn-icon, .lang-toggle, .mobile-sm-bar .btn-icon,
   .participant-item :is(.kick-btn, .transfer-btn) { min-width: 44px; justify-content: center; }
   .options-list :is(.btn, .lang-toggle) { height: 44px !important; min-height: 44px !important; }
