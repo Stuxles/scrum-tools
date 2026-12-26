@@ -209,6 +209,16 @@ export function initRoomPage(socket, urlRoomId) {
     setTimeout(() => { window.location.href = '/'; }, 2000);
   });
 
+  socket.on('room-closed', () => {
+    isMaster    = false;
+    isJoined    = false;
+    hasSeat     = false;
+    unconfirmed = null;
+    currentRoom = null;
+    releaseWakeLock();
+    joinFlow.showClosed();
+  });
+
   socket.on('error', ({ message }) => {
     toast(message, 'error');
     // The vote may be what was refused: show what the server has.

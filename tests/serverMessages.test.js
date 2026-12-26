@@ -52,17 +52,21 @@ describe('Server error messages reach the UI translated', () => {
   test('"room does not exist" from join-room', async () => {
     const client = createClient();
     await waitForConnect(client);
+    const closed = onceEvent(client, 'room-closed'); // or the client keeps showing the old room
     client.emit('join-room', { roomId: 'NOSUCH', name: 'Alice' });
     const err = await onceEvent(client, 'error');
     assertTranslated(err.message, 'toast-room-not-found-generic');
+    await closed;
   });
 
   test('"room does not exist" from watch-room', async () => {
     const client = createClient();
     await waitForConnect(client);
+    const closed = onceEvent(client, 'room-closed'); // or the client keeps showing the old room
     client.emit('watch-room', { roomId: 'NOSUCH' });
     const err = await onceEvent(client, 'error');
     assertTranslated(err.message, 'toast-room-not-found-generic');
+    await closed;
   });
 
   test('"too few cards" from create-room', async () => {
@@ -130,6 +134,7 @@ describe('Server error messages reach the UI translated', () => {
     client.emit('join-room', { roomId, name: 'Zoe' });
     const err = await onceEvent(client, 'error');
     assertTranslated(err.message, 'toast-room-full');
+    assert.ok(room.disconnectTimer, 'someone who is turned away does not stop the empty-room countdown');
   });
 
   test('"too many presenter screens" from watch-room', async () => {

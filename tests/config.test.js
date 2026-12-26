@@ -121,6 +121,7 @@ describe('parseCustomDeck (shared custom-deck validation)', () => {
       'labels are capped at DECK_CARD_MAX_LENGTH',
     );
     assert.strictEqual(parseCustomDeck(['EENHEELLANGEKAART'])[0].length, DECK_CARD_MAX_LENGTH);
+    assert.deepStrictEqual(parseCustomDeck(['Misschien wel']), ['Misschien'], 'no space left by the cut, or nobody can vote it');
   });
 
   test('drops duplicates — two cards with the same value cannot be told apart', () => {

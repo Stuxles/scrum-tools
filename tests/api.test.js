@@ -9,7 +9,7 @@ import { APP_VERSION } from '../src/config.js';
 const app = express();
 app.use(express.json());
 app.use('/api', apiRouter);
-app.get('/health', (req, res, next) => { req.url = '/health'; apiRouter(req, res, next); });
+app.get('/health', apiRouter);
 
 describe('REST API Routes (/api & /health)', () => {
   beforeEach(() => {

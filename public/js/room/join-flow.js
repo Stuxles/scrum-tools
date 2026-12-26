@@ -7,11 +7,12 @@ import {
 } from '../utils/preferences.js';
 import { toast }          from '../utils/toast.js';
 import { showFieldError } from '../utils/fieldError.js';
+import { closeModal }     from '../utils/modal.js';
 
 /**
  * @param {import('socket.io-client').Socket} socket
  * @param {string} roomId
- * @returns {{ rejoin: () => void }}
+ * @returns {{ rejoin: () => void, showClosed: () => void }}
  */
 export function initJoinFlow(socket, roomId) {
   const roomLabel    = document.getElementById('join-modal-room');
@@ -38,7 +39,7 @@ export function initJoinFlow(socket, roomId) {
     emitJoin(getSavedName() || t('name-anonymous'), getSpectatorPref(roomId));
   }
 
-  /** An old link or QR code: say so instead of asking for a name first. */
+  /** An old link or QR code, or the server restarted: say so instead of asking for a name. */
   function showClosed() {
     const title = document.getElementById('join-modal-title');
     title.dataset.i18n     = 'presenter-closed';
@@ -49,6 +50,9 @@ export function initJoinFlow(socket, roomId) {
     joinBtn.classList.add('hidden');
     const backBtn = document.getElementById('modal-back-btn');
     backBtn.classList.replace('btn-secondary', 'btn-primary');
+    document.getElementById('room-ui').classList.add('hidden');
+    document.querySelectorAll('.modal-overlay').forEach(closeModal);
+    document.getElementById('join-modal').classList.remove('hidden');
     backBtn.focus();
   }
 
@@ -83,5 +87,5 @@ export function initJoinFlow(socket, roomId) {
   joinBtn.addEventListener('click', submit);
   nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
 
-  return { rejoin };
+  return { rejoin, showClosed };
 }

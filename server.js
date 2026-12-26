@@ -48,7 +48,7 @@ app.use(express.static(publicDir));
 app.use('/api', apiRouter);
 
 // Health check (delegates to apiRouter)
-app.get('/health', (req, res, next) => { req.url = '/health'; apiRouter(req, res, next); });
+app.get('/health', apiRouter);
 
 // 404 catch-all
 app.use((req, res) => {

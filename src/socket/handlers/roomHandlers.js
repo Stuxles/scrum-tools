@@ -105,6 +105,18 @@ export function handleCreateRoom(socket, { deckType, customCards, roomName, them
 }
 
 /**
+ * `room-closed` too, because after a server restart the client still shows a
+ * room that no longer exists.
+ *
+ * @param {import('socket.io').Socket} socket
+ * @param {string} roomId
+ */
+function refuseUnknownRoom(socket, roomId) {
+  socket.emit('error', { message: `Room "${roomId}" does not exist. Check the code.` });
+  socket.emit('room-closed', { roomId });
+}
+
+/**
  * Attach a presenter screen (`watch-room`).
  *
  * A screen receives broadcasts but is not in `room.participants`, so it falls
@@ -120,7 +132,7 @@ export function handleWatchRoom(socket, { roomId } = {}) {
   roomId = normalizeRoomId(roomId);
   const room = rooms[roomId];
   if (!room) {
-    socket.emit('error', { message: `Room "${roomId}" does not exist. Check the code.` });
+    refuseUnknownRoom(socket, roomId);
     return;
   }
 
@@ -277,14 +289,8 @@ export function handleJoinRoom(io, socket, { roomId, name, isSpectator, sessionT
 
   const room = rooms[roomId];
   if (!room) {
-    socket.emit('error', { message: `Room "${roomId}" does not exist. Check the code.` });
+    refuseUnknownRoom(socket, roomId);
     return;
-  }
-
-  // Someone is here, so the empty-room countdown stops.
-  if (room.disconnectTimer) {
-    clearTimeout(room.disconnectTimer);
-    delete room.disconnectTimer;
   }
 
   const token        = normalizeSessionToken(sessionToken);
@@ -297,6 +303,12 @@ export function handleJoinRoom(io, socket, { roomId, name, isSpectator, sessionT
     warn('limit', `room ${roomId} reached participant limit (${MAX_PARTICIPANTS_PER_ROOM})`);
     socket.emit('error', { message: `Room "${roomId}" is full (max ${MAX_PARTICIPANTS_PER_ROOM} participants).` });
     return;
+  }
+
+  // Someone is here, so the empty-room countdown stops.
+  if (room.disconnectTimer) {
+    clearTimeout(room.disconnectTimer);
+    delete room.disconnectTimer;
   }
 
   if (previousSeat) {

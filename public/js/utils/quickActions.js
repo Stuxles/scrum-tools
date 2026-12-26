@@ -10,10 +10,7 @@
  * Pure functions only: the DOM side lives in `public/js/room/quick-actions.js`.
  */
 
-import { computeVoteStats } from './stats.js';
-
-/** Same rule as `computeVoteStats`: only a plain number is averaged. */
-const NUMBER = /^-?\d+(\.\d+)?$/;
+import { computeVoteStats, isNumber } from './stats.js';
 
 /**
  * The template a host starts with: cards read as hours. One quick action per
@@ -59,7 +56,7 @@ export function suggestQuickActionValue(participants, deck) {
   const cards = estimateCards(deck);
   const { avg } = computeVoteStats(participants || []);
 
-  const numericCards = cards.filter(c => NUMBER.test(String(c).trim()));
+  const numericCards = cards.filter(isNumber);
   if (avg !== null && numericCards.length) {
     let best = null;
     let bestDist = Infinity;
