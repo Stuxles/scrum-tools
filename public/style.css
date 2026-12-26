@@ -384,6 +384,15 @@ html, button, .vote-card { touch-action: manipulation; }
 /* Focused by script when the phase changes, not a control. */
 h2[tabindex="-1"]:focus { outline: none; }
 
+.history-status:empty { display: none; }
+.history-status { color: var(--text-300); }
+.history-list { max-height: 50vh; overflow-y: auto; list-style: none; }
+.history-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 10px 0; }
+.history-list li + li { border-top: 1px solid var(--glass-border); }
+.history-title { font-weight: 600; color: var(--text-100); overflow-wrap: anywhere; }
+.history-stats { color: var(--text-300); font-variant-numeric: tabular-nums; }
+.history-votes { flex-basis: 100%; font-size: var(--fs-ui); color: var(--text-500); overflow-wrap: anywhere; }
+
 /* Options Modal Rows */
 .options-group {
   margin-top: 20px;
@@ -486,7 +495,7 @@ h2[tabindex="-1"]:focus { outline: none; }
   background: rgba(var(--accent-rgb),0.12);
 }
 .create-mode-option input { margin-top: 3px; width: 16px; height: 16px; cursor: pointer; flex: 0 0 auto; }
-.create-mode-title { display: block; font-size: var(--fs-body); font-weight: 600; color: var(--text-100); }
+.create-mode-title { display: flex; align-items: center; gap: 8px; font-size: var(--fs-body); font-weight: 600; color: var(--text-100); }
 .create-mode-sub   { display: block; font-size: var(--fs-caption); color: var(--text-500); margin-top: 2px; }
 
 /* Australia mode (personal, purely cosmetic "down under" toggle) */
@@ -558,6 +567,13 @@ html.australia-mode body {
   margin: 0 auto;
 }
 
+/* A laptop: the button to make a room has to be on screen. */
+@media (min-width: 701px) and (max-height: 800px) {
+  .hero { margin-bottom: 20px; }
+  .hero-logo { width: 48px; height: 48px; border-radius: 14px; font-size: 1.5rem; margin-bottom: 8px; }
+  .hero-title { margin-bottom: 4px; }
+}
+
 /* Card container */
 .index-card {
   border-radius: var(--r-xl);
@@ -600,6 +616,8 @@ html.australia-mode body {
 .tab-panel.hidden { display: none; }
 
 .field + .field { margin-top: 16px; }
+.field-error { margin-top: 6px; font-size: var(--fs-ui); font-weight: 600; color: var(--red); }
+.input[aria-invalid="true"] { border-color: var(--red); }
 
 .custom-cards-field { margin-top: 12px; }
 
@@ -814,6 +832,7 @@ html.australia-mode body {
   border: 1px solid rgba(var(--accent-rgb),0.3);
 }
 
+.participant-name-crown { display: inline-block; margin-left: 4px; vertical-align: -2px; color: var(--amber); }
 .participant-item .kick-btn,
 .participant-item .transfer-btn {
   padding: 4px 6px;
@@ -876,6 +895,9 @@ html.australia-mode body {
   text-align: center;
   margin-top: 4px;
 }
+
+.phone-story { max-width: 100%; font-weight: 600; color: var(--text-100); text-align: center; overflow-wrap: anywhere; }
+@media (min-width: 1101px) { .phone-story { display: none; } }
 
 /* Rows of cards: the deck, the seats and the results. The cards flow like words
    in a centred text, because only text can be balanced: nine cards wrap as 5
@@ -954,6 +976,18 @@ html.australia-mode body {
 .vote-card[data-val="☕"] span,
 .vote-card[data-val="❓"] span,
 .vote-card[data-val="♾️"] span { font-size: 1.5rem; }
+/* What it means, under the symbol. */
+.vote-card small {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 5px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+.vote-card:has(small) span { translate: 0 -6px; }
 
 /* Vote indicator & Deck Wrapper */
 #deck-wrapper {
@@ -1950,7 +1984,7 @@ html.australia-mode body {
   border-radius: 16px;
 }
 .presenter-page .result-card-name {
-  font-size: clamp(0.75rem, calc(var(--card-w) * 0.11), 0.95rem);
+  font-size: clamp(0.875rem, calc(var(--card-w) * 0.11), 0.95rem);
 }
 .presenter-page :is(.result-card, .waiting-seat) { width: calc(var(--card-w) * 1.15); }
 .presenter-page .results-stats    { padding: 24px 32px; gap: 40px; }
@@ -2001,10 +2035,17 @@ html.australia-mode body {
 .presenter-header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .presenter-header-right .online-indicator { font-size: var(--fs-body); }
 
+/* A long room name is cut off, so the controls keep their place. */
+@media (min-width: 1251px) {
+  .presenter-header { flex-wrap: nowrap; }
+  .presenter-header-right { flex-shrink: 0; }
+}
+
 /* Quick actions after a reveal: a narrow card picker joined to "Copy for
    issue", so the two read as one control next to the round actions. */
 .presenter-quick-actions { display: flex; align-items: stretch; }
 .presenter-quick-actions.hidden { display: none; }
+.quick-actions-label { align-self: center; margin-right: 8px; font-size: var(--fs-ui); color: var(--text-300); }
 .presenter-quick-actions .quick-actions-select {
   width: 4.5em;
   flex: none;
@@ -2116,12 +2157,6 @@ html.australia-mode body {
   color: var(--text-500);
   font-size: var(--fs-ui);
 }
-.presenter-url {
-  margin-top: 12px;
-  font-size: var(--fs-caption);
-  color: var(--text-500);
-  word-break: break-all;
-}
 
 .presenter-stage { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .presenter-progress,
@@ -2158,7 +2193,7 @@ html.australia-mode body {
   grid-template-columns: auto minmax(0, 24em);
   /* The spare height goes above (::before) and below the text, not between its
      lines. */
-  grid-template-rows: 1fr repeat(5, auto) 1fr;
+  grid-template-rows: 1fr repeat(4, auto) 1fr;
   gap: 0 clamp(24px, 4vw, 64px);
   justify-content: center;
   padding: clamp(20px, 3vw, 40px);
@@ -2176,8 +2211,7 @@ html.australia-mode body {
   text-wrap: balance;
   color: var(--text-100);
 }
-.is-lobby .presenter-code { font-size: clamp(2.4rem, 5vw, 4.8rem); line-height: 1.2; margin: 12px 0 0; }
-.is-lobby .presenter-url { margin: 4px 0 24px; }
+.is-lobby .presenter-code { font-size: clamp(2.4rem, 5vw, 4.8rem); line-height: 1.2; margin: 12px 0 24px; }
 
 .presenter-progress-head {
   display: flex;
@@ -2270,7 +2304,7 @@ html.australia-mode body {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
-  font-size: clamp(0.75rem, calc(var(--card-w) * 0.11), 0.95rem);
+  font-size: clamp(0.875rem, calc(var(--card-w) * 0.11), 0.95rem);
   color: var(--text-300);
 }
 .waiting-seat.is-voted .waiting-name { color: var(--text-100); }
@@ -2392,12 +2426,19 @@ html.australia-mode body {
   .presenter-page :is(.results-cards-grid, .waiting-grid) {
     --gap: 12px;
     --row: 10px;
-    --card-w: clamp(44px, min(11vh, (100cqw / var(--card-count, 8) - var(--gap)) / 1.16), 200px);
+    --card-w: clamp(44px, min(16vh, (100cqw / var(--card-count, 8) - var(--gap)) / 1.16), 200px);
   }
   .presenter-page :is(.results-cards-grid, .waiting-grid):is([data-size="md"], [data-size="sm"]) {
     --gap: 8px;
     --card-w: clamp(40px, min(7vh, (100cqw / round(up, var(--card-count, 16) / 2, 1) - var(--gap)) / 1.16), 200px);
   }
+  /* Wider than the card where the row has room, for the names. */
+  .presenter-page :is(.results-cards-grid, .waiting-grid) { --seat-w: calc(100cqw / var(--card-count, 8) - var(--gap) - 1px); }
+  .presenter-page :is(.results-cards-grid, .waiting-grid):is([data-size="md"], [data-size="sm"]) {
+    --seat-w: calc(100cqw / round(up, var(--card-count, 16) / 2, 1) - var(--gap) - 1px);
+  }
+  .presenter-page :is(.result-card, .waiting-seat) { width: clamp(calc(var(--card-w) * 1.15), var(--seat-w), 96px); }
+  .waiting-grid { margin-top: calc(26px - var(--row)); }
   .presenter-progress { display: flex; align-items: center; gap: 16px; padding-block: 10px; }
   .presenter-progress-head { display: contents; }
   .presenter-progress .progress-track { flex: 1; margin-top: 0; }
@@ -2408,6 +2449,9 @@ html.australia-mode body {
   .presenter-page .vote-distribution { flex-basis: 0; }
   .presenter-page .stat-divider { display: block; }
   .presenter-page .dist-bars { gap: 3px; }
+  /* Many different votes: two columns, so the last ones stay on screen. */
+  .presenter-page .dist-bars:has(> :nth-child(6)) { display: block; columns: 2; column-gap: 24px; }
+  .presenter-page .dist-bars:has(> :nth-child(6)) .dist-row { break-inside: avoid; margin-bottom: 3px; }
 }
 
 /* The lobby on a phone or a narrow window: the code under the QR. */

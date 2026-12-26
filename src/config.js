@@ -136,7 +136,7 @@ export const ROOM_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 // QR Code
 export const QR_CODE_SIZE_PX = 280;
-export const QR_CODE_MARGIN  = 2;
+export const QR_CODE_MARGIN  = 4; // the quiet zone the QR standard asks for
 
 // Deck Definitions
 

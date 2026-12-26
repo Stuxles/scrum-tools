@@ -56,7 +56,7 @@ describe('Config & i18n Dictionary verification', () => {
     assert.strictEqual(ROOM_CLEANUP_INTERVAL_MS, 24 * 60 * 60 * 1000, 'Room cleanup check must be 24 hours');
 
     assert.strictEqual(QR_CODE_SIZE_PX, 280);
-    assert.strictEqual(QR_CODE_MARGIN, 2);
+    assert.strictEqual(QR_CODE_MARGIN, 4);
   });
 
   test('parseParticipantGraceMinutes: safe default and env override forms', () => {

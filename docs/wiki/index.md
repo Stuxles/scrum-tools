@@ -34,7 +34,7 @@ graph TD
     end
 
     subgraph Backend["Node.js / Express / Socket.IO Server"]
-        RestApi["src/routes/api.js (REST: /api/rooms/:id, /qr, /health)"]
+        RestApi["src/routes/api.js (REST: /api/rooms/:id, /qr, /history, /health)"]
         ServerEntry["server.js / src/socket/index.js (Safe Dispatch + Rate Limiter: 35 req/s)"]
         RoomHandlers["roomHandlers.js (create, join, watch, update-name)<br/>voteHandlers.js (vote, toggle-spectator)<br/>masterHandlers.js (claim/transfer-master)"]
         SMHandlers["smHandlers.js (reveal, reset, change-deck, update-story)"]

@@ -13,6 +13,7 @@ import {
 } from '../utils/preferences.js';
 import { t } from '../utils/i18n.js';
 import { toast } from '../utils/toast.js';
+import { showFieldError } from '../utils/fieldError.js';
 import { computeVoteStats, isUnanimousConsensus, isTotalDisagreement, eligibleVoters } from '../utils/stats.js';
 import { celebrateConsensus, celebrateChaos } from '../utils/confetti.js';
 import { parseCardList, MIN_CUSTOM_CARDS } from '../utils/customDeck.js';
@@ -145,7 +146,7 @@ export function initDeckModal({ getRoom, onSave }) {
     let customCards = [];
     if (deckType === 'custom') {
       customCards = parseCardList(deckModalCustom.value);
-      if (customCards.length < MIN_CUSTOM_CARDS) { toast(t('toast-min-cards'), 'error'); return; }
+      if (customCards.length < MIN_CUSTOM_CARDS) { showFieldError(deckModalCustom, t('toast-min-cards')); return; }
     }
     onSave(deckType, customCards);
     close();

@@ -4,6 +4,7 @@ import { t }     from '../utils/i18n.js';
 import { openModal, closeModal, confirmDialog } from '../utils/modal.js';
 import { getSavedName, saveName, setSpectatorPref } from '../utils/preferences.js';
 import { toast } from '../utils/toast.js';
+import { showFieldError } from '../utils/fieldError.js';
 
 /**
  * @param {object} opts
@@ -68,7 +69,7 @@ export function initRoomOptions({ socket, roomId, getRoom }) {
     currentRole.textContent = t(isSpectator ? 'role-spectator' : 'role-voter');
     // The button says what it does, the line next to it what you are now.
     roleText.textContent    = t(isSpectator ? 'btn-switch-to-voter' : 'btn-switch-to-spectator');
-    roleIcon.textContent    = isSpectator ? '🃏' : '👁️';
+    roleIcon.setAttribute('href', `/icons.svg#${isSpectator ? 'vote' : 'eye'}`);
 
     claimBtn.classList.toggle('hidden', isMaster);
     claimRow.classList.toggle('hidden', isMaster);
@@ -96,7 +97,7 @@ function initNameModal({ socket, getRoom, optionsModal }) {
 
   function save() {
     const name = input.value.trim();
-    if (!name) { toast(t('toast-name-empty'), 'error'); return; }
+    if (!name) { showFieldError(input, t('toast-name-empty')); return; }
     saveName(name);
     const room = getRoom();
     if (room) socket.emit('update-name', { roomId: room.id, name });

@@ -76,6 +76,7 @@ scrum-poker-collab/
         │   ├── 📄 render-voting.js       # Card deck grid generation, vote selection/deselection, spectator banner
         │   ├── 📄 render-results.js      # Post-reveal grid, automated consensus analysis, average/median & bar chart
         │   ├── 📄 qr-module.js           # Full-screen interactive QR code generator & invite link sharing
+        │   ├── 📄 history.js             # The rounds so far, in a modal with a copy button
         │   ├── 📄 shared-controls.js     # Shared by room + presenter: options toggles, deck modal, celebrations, R/N shortcuts
         │   ├── 📄 quick-actions.js       # Host-only "copy for the issue" line after a reveal (GitLab quick actions)
         │   └── 📄 slot-machine.js        # Easter egg: the deck as a slot machine
@@ -91,6 +92,9 @@ scrum-poker-collab/
             ├── 📄 modal.js               # Modal focus trap, Escape, focus restore, themed `confirmDialog()`
             ├── 📄 quickActions.js        # Pure quick-action helpers: suggested card, `{value}` template fill
             ├── 📄 toast.js               # Non-blocking animated floating toast notification system (`toast(msg, type)`)
+            ├── 📄 fieldError.js         # Error text under a form field, tied to it for screen readers
+            ├── 📄 icons.js              # Line icons from `public/icons.svg`
+            ├── 📄 roundHistory.js       # Round history as a Markdown table, no DOM dependency
             ├── 📄 roomCode.js            # `normalizeRoomCode`: uppercase, O → 0, I/L → 1. Shared with the server
             └── 📄 stats.js               # Pure vote-statistics calculation (`computeVoteStats`), no DOM dependency
 ```

@@ -2,7 +2,7 @@
 
 import { Router } from 'express';
 import QRCode     from 'qrcode';
-import { rooms }  from '../store/rooms.js';
+import { rooms, roundHistory }  from '../store/rooms.js';
 import {
   PUBLIC_URL, APP_NAME, APP_VERSION, TRUST_PROXY,
   REST_RATE_LIMIT_GLOBAL_MAX, REST_RATE_LIMIT_GLOBAL_WINDOW_MS,
@@ -51,6 +51,13 @@ router.get('/rooms/:id', normalizeRoomParam, roomLimiter, (req, res) => {
   // The theme too, so the room page can put on the room's look while the join
   // modal is still up.
   res.json({ exists: true, name: room.name, theme: room.theme || 'dark' });
+});
+
+// The revealed rounds, on request: in the room state they would go out with every vote.
+router.get('/rooms/:id/history', normalizeRoomParam, roomLimiter, (req, res) => {
+  const room = rooms[req.params.id];
+  if (!room) return res.status(404).json({ error: 'Room not found' });
+  res.json({ rounds: roundHistory(room) });
 });
 
 // QR code
@@ -118,8 +125,8 @@ router.get('/rooms/:id/qr', normalizeRoomParam, roomLimiter, async (req, res) =>
 
   const url   = `${resolveQrOrigin(req).replace(/\/$/, '')}/room.html?id=${room.id}`;
   // Every picker theme gets a code in its own colours, and anything
-  // unrecognised gets dark. The character themes use dark modules on a light
-  // ground: felt on card stock, ink on paper, a print of the blueprint, dark
+  // unrecognised gets dark. Always dark modules on a light ground, because some
+  // scanners refuse the reverse: felt on card stock, ink on paper, a print of the blueprint, dark
   // grey on white for flow (light and dark).
   const QR_COLORS = {
     light:  { dark: '#0f172a', light: '#ffffff' },
@@ -127,7 +134,7 @@ router.get('/rooms/:id/qr', normalizeRoomParam, roomLimiter, async (req, res) =>
     // Dark Flow keeps a dark-on-white code too (it scans best that way),
     // in its header's deeper grey.
     'flow-dark': { dark: '#1f2226', light: '#ffffff' },
-    dark:   { dark: '#2fb3a5', light: '#121215' },
+    dark:   { dark: '#0f3d38', light: '#e8f5f3' },
     table:  { dark: '#173d2d', light: '#f8f2e2' },
     paper:  { dark: '#1d3a8a', light: '#fffdf7' },
     blueprint: { dark: '#163f73', light: '#f4f8ff' },

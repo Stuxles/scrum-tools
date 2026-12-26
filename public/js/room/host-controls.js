@@ -107,6 +107,7 @@ export function initHostControls({ socket, roomId, getRoom, isHost, onVotesClear
     if (room.revealed || voted === 0) isRevealing = false;
     revealBtn.disabled       = room.revealed || isRevealing || voted === 0;
     mobileRevealBtn.disabled = revealBtn.disabled;
+    resetBtn.disabled = mobileResetBtn.disabled = !room.revealed && voted === 0;
     revealBtn.textContent = mobileRevealBtn.textContent = revealLabel(voted, total);
     revealBtn.classList.toggle('is-ready', !room.revealed && total > 0 && voted === total);
     showNextStep(revealBtn, resetBtn, room.revealed);
