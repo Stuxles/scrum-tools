@@ -27,7 +27,7 @@ sequenceDiagram
     Note over S: socket.join(roomId) + room.displays.add(socket.id)
     Note over P: The screen may still drive the room — canControlRoom()
 
-    Note over SM,S: Joining the Room (first joiner claims the vacant host role)
+    Note over SM,S: Joining the Room (first joiner claims the vacant host role, unless a presenter screen is attached)
     SM->>S: emit('join-room', { roomId, name, isSpectator: false })
     S-->>SM: emit('room-joined', { room, isMaster: true, sessionToken })
     S-->>P: broadcast('room-state', sanitizeRoom(room, null))

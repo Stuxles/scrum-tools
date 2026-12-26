@@ -107,11 +107,13 @@ export function assignMaster(room, participant) {
 
 /**
  * Who takes over when the host is gone for good: the first participant who is
- * still connected, or null.
+ * still connected, or null. Nobody while a presenter screen is attached, because
+ * the screen runs the room and a phone would get controls it did not ask for.
  * @param {Room} room
  * @returns {Participant|null}
  */
 export function findHeir(room) {
+  if (room.displays?.size) return null;
   return Object.values(room.participants).find(isConnected) ?? null;
 }
 

@@ -139,6 +139,7 @@ export function handleWatchRoom(socket, { roomId } = {}) {
   // limited time (see scheduleEmptyRoomCleanup).
   room.displays.add(socket.id);
   socket.join(roomId);
+  if (!room.masterId) clearMasterClaim(room); // the screen runs the room again
 
   // No broadcast: nothing changed for anyone else.
   socket.emit('room-watched', { room: sanitizeRoom(room, null) });
@@ -193,7 +194,8 @@ function moveSeat(io, room, seat, socketId) {
  *
  * A token matching `masterToken` reclaims the role as long as no host is
  * present. Anyone else only gets it when no claim is open, which
- * `masterGraceTimer` tells (see scheduleMasterHandover).
+ * `masterGraceTimer` tells (see scheduleMasterHandover), and no presenter
+ * screen is running the room. They can still take it with `claim-master`.
  *
  * @param {import('../../store/rooms.js').Room} room
  * @param {string} socketId
@@ -209,7 +211,7 @@ function takeMasterRoleIfFree(room, socketId, name, token) {
     room.masterId   = socketId;
     room.masterName = name;
     info('master-grace', `${name} reclaimed SM by session token in room ${room.id}`);
-  } else if (!room.masterId || (masterAbsent && !room.masterGraceTimer)) {
+  } else if (masterAbsent && !room.masterGraceTimer && !room.displays?.size) {
     room.masterId   = socketId;
     room.masterName = name;
   }

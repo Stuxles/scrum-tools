@@ -56,7 +56,8 @@ export function handleTransferMaster(io, socket, { roomId, targetId } = {}) {
  *
  * @param {import('socket.io').Server} io
  * @param {string} roomId
- * @param {string} masterSocketId  The seat the claim belongs to.
+ * @param {string|null} masterSocketId  The seat the claim belongs to, or null
+ *   when the last presenter screen left a room without a host.
  */
 export function scheduleMasterHandover(io, roomId, masterSocketId) {
   const room = rooms[roomId];
@@ -85,6 +86,7 @@ export function runMasterHandover(io, roomId, masterSocketId) {
 
   const heir = findHeir(room);
   if (!heir) {
+    if (!masterSocketId) return; // nobody's claim to keep: the next to join gets the role
     // Nobody to hand it to. Keep the claim open, because the host may still
     // come back.
     scheduleMasterHandover(io, roomId, masterSocketId);
