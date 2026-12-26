@@ -976,18 +976,6 @@ html.australia-mode body {
 .vote-card[data-val="☕"] span,
 .vote-card[data-val="❓"] span,
 .vote-card[data-val="♾️"] span { font-size: 1.5rem; }
-/* What it means, under the symbol. */
-.vote-card small {
-  position: absolute;
-  z-index: 1;
-  inset: auto 0 5px;
-  font-size: var(--fs-caption);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  text-align: center;
-}
-.vote-card:has(small) span { translate: 0 -6px; }
 
 /* Vote indicator & Deck Wrapper */
 #deck-wrapper {
@@ -1610,9 +1598,11 @@ html.australia-mode body {
   .tab-bar { grid-auto-columns: auto; }
   .tab-btn { padding-inline: 4px; }
 }
-/* A small phone: lower cards, so more of the deck shows without scrolling. */
+/* A phone with a low page: smaller cards of the same shape, six to a row from
+   360px wide, so more of the deck shows without scrolling. */
 @media (max-width: 700px) and (max-height: 700px) {
-  .vote-card { --card-h: 62px; }
+  .card-deck { --gap: 6px; }
+  .vote-card { --card-w: clamp(49px, calc((100vw - 61px) / 6), 52px); --card-h: 72px; }
   .vote-status-bar { padding-block: 8px; }
 }
 
@@ -1624,7 +1614,7 @@ html.australia-mode body {
   #deck-wrapper { gap: 10px; margin-top: 10px; }
   .vote-status-bar { padding: 6px 16px; }
   .card-deck { --gap: 8px; }
-  .vote-card { --card-w: 52px; --card-h: 66px; font-size: 1.1rem; }
+  .vote-card { --card-w: 52px; --card-h: 72px; font-size: 1.1rem; }
 }
 
 /* Custom scrollbar */
@@ -2387,7 +2377,7 @@ html.australia-mode body {
    These have to come after the breakpoint rules above, which set the expanded column widths. */
 @media (min-width: 1251px) {
   .presenter-main:has(.presenter-side.hidden) {
-    grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+    grid-template-columns: minmax(210px, 16.25rem) minmax(0, 1fr);
   }
 }
 @media (min-width: 901px) and (max-width: 1250px) {
@@ -2416,28 +2406,36 @@ html.australia-mode body {
   .theme-accent::after { content: ''; position: absolute; inset: -11px -9px; }
 }
 
-/* A laptop as the presenter screen: wide but low. The cards take one row up to
-   eight people and two above that, the progress takes one line, and the
-   distribution sits next to the average, so all of it shows without scrolling. */
-@media (min-width: 1251px) and (max-height: 1000px) {
-  .presenter-page { gap: 14px; padding-block: 16px; }
+/* The presenter screen on a laptop or a TV. The cards take one row up to eight
+   people and two above that, the progress takes one line, and the distribution
+   sits next to the average, so all of it shows without scrolling. */
+@media (min-width: 1251px) {
+  /* A TV is read from across the room: text and spacing grow with the screen. */
+  html:has(.presenter-page) { font-size: max(100%, min(1.05vw, 2.1vh)); }
+  .presenter-main { grid-template-columns: minmax(210px, 16.25rem) minmax(0, 1fr) minmax(240px, 17.5rem); }
+  .presenter-qr { max-width: 16.25rem; }
+  /* --rest: the height that is not cards. The cards get what is left. */
+  .presenter-page { --rest: 29rem; gap: 14px; padding-block: 16px; }
+  .presenter-page:has([data-size="md"], [data-size="sm"]) { --rest: 32rem; }
+  .presenter-page:has(.presenter-story:not(.hidden)) { --story: 4.2rem; }
   .presenter-stage { gap: 12px; }
   .presenter-table { container-type: inline-size; }
   .presenter-page :is(.results-cards-grid, .waiting-grid) {
     --gap: 12px;
     --row: 10px;
-    --card-w: clamp(44px, min(16vh, (100cqw / var(--card-count, 8) - var(--gap)) / 1.16), 200px);
+    --card-w: clamp(44px, min((100vh - var(--rest) - var(--story, 0rem)) / 1.4, (100cqw / var(--card-count, 8) - var(--gap)) / 1.16), 10rem);
   }
   .presenter-page :is(.results-cards-grid, .waiting-grid):is([data-size="md"], [data-size="sm"]) {
     --gap: 8px;
-    --card-w: clamp(40px, min(7vh, (100cqw / round(up, var(--card-count, 16) / 2, 1) - var(--gap)) / 1.16), 200px);
+    --card-w: clamp(40px, min((100vh - var(--rest) - var(--story, 0rem)) / 2.8, (100cqw / round(up, var(--card-count, 16) / 2, 1) - var(--gap)) / 1.16), 10rem);
   }
   /* Wider than the card where the row has room, for the names. */
   .presenter-page :is(.results-cards-grid, .waiting-grid) { --seat-w: calc(100cqw / var(--card-count, 8) - var(--gap) - 1px); }
   .presenter-page :is(.results-cards-grid, .waiting-grid):is([data-size="md"], [data-size="sm"]) {
     --seat-w: calc(100cqw / round(up, var(--card-count, 16) / 2, 1) - var(--gap) - 1px);
   }
-  .presenter-page :is(.result-card, .waiting-seat) { width: clamp(calc(var(--card-w) * 1.15), var(--seat-w), 96px); }
+  .presenter-page :is(.result-card, .waiting-seat) { width: clamp(calc(var(--card-w) * 1.15), var(--seat-w), 6rem); }
+  .presenter-page :is(.result-card-name, .waiting-name) { font-size: clamp(0.875rem, calc(var(--card-w) * 0.13), 1.2rem); }
   .waiting-grid { margin-top: calc(26px - var(--row)); }
   .presenter-progress { display: flex; align-items: center; gap: 16px; padding-block: 10px; }
   .presenter-progress-head { display: contents; }

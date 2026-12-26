@@ -125,18 +125,11 @@ wipes active sessions.
 - **Deliberate trade-off:** the README sells "no database needed" as a feature.
   Only pick this up if it actually gets in the way in practice.
 
-### 6. Presenter screen on a big TV: the page around the cards
-**Priority: low.** Checked in headless Chrome at 1920×1080, 2560×1440 and
-3840×2160 (December 2026). The result cards now grow with the screen (see
-**Done**), but everything around them is sized in `px`/`rem`: the
-participant list, the stats block, the header and the QR panel. At
-2560×1440 that block is readable from a desk, at 3840×2160 it gets small.
+### 6. Presenter screen on a big TV: what is still open
+**Priority: low.** Everything on the presenter screen now grows with the
+window, text and side columns included. Measured in headless Chrome from
+1280×600 to 3840×2000, not yet on an actual TV.
 
-- Most TVs at 4K run with 150–200% scaling, which hands the page a CSS
-  viewport of 1920–2560 wide, where this looks fine. Only act on it after
-  an actual TV shows it too small; browser zoom (Ctrl +) is the quick fix.
-- If it is needed: a `font-size` on `.presenter-page` that scales with `vw`
-  above ~2000px, so the `rem`-based parts follow along.
 - **Empty column on an empty room.** The participants column gets `hidden`
   while nobody is there, but keeps its track in the grid. Deliberate: nothing
   jumps when the first participant arrives. Only worth addressing if that
@@ -159,14 +152,14 @@ participant list, the stats block, the header and the QR panel. At
   names are larger where there is room.
 - **QR codes** are dark on light in every theme, with the standard margin of 4.
 - **Forms** say what is wrong under the field.
-- **Cards without a number** say what they mean, controls use line icons
+- **Cards without a number** say what they mean on hover and to a screen reader, controls use line icons
   (`public/icons.svg`), and the row buttons in the participants list are one tab
   stop, with the arrow keys to move between them.
 
 ### After the reveal, and clearer joining (December 2026)
 
 - **Does the team agree?** One line with the results: all the same, close
-  together, or "from 3 to 12, ask the lowest and the highest to explain". The
+  together, or "from 3 to 12, talk it over?". The
   distance is counted in steps of the deck (`voteSpread` in
   `public/js/utils/stats.js`), so it works for T-shirt sizes too. The lowest
   and highest cards get a ring and an arrow.
